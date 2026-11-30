@@ -21,14 +21,14 @@
   <xacro:property name="m6_length" value="${0.008}"/>
   <xacro:property name="m4_tip" value="${-0.005}"/>
   <xacro:franka_robot robot_type="fr3" hand="true" ee_id="franka_hand"
-      special_connection="$(arg sensor_prefix)" xyz_ee="0 0 0" rpy_ee="0 0 ${pi/4}"
-      tcp_xyz="0 0 0.1034" tcp_rpy="0 0 0" with_sc="false"
+      special_connection="$(arg sensor_prefix)" xyz_ee="0 0 0" rpy_ee="0 0 ${3*pi/4}"
+      tcp_xyz="0 0 0.0959" tcp_rpy="0 0 0" with_sc="false"
       ros2_control="$(arg ros2_control)" robot_ip="$(arg robot_ip)"
       use_fake_hardware="$(arg use_fake_hardware)" connected_to="base"/>
-  <!-- Rotate the FT cable side by 180 degrees; compensate at the hand attachment above. -->
-  <xacro:kunwei_sensor parent="fr3_link8" sensor_frame="$(arg sensor_prefix)" yaw="${5*pi/3}"/>
+  <xacro:kunwei_sensor parent="fr3_link8" sensor_frame="$(arg sensor_prefix)"
+      xyz="0 0 0" adapter_yaw="${pi}" yaw="${pi}"/>
 
-  <!-- Visual screw envelopes; dimensions are illustrative, not calibrated inertias. -->
+  <!-- Visual screw envelopes; dimensions are illustrative. -->
   <xacro:macro name="fastener" params="name parent xyz radius length z color head_radius:=0 head_length:=0 head_z:=0">
     <joint name="${name}_joint" type="fixed">
       <parent link="${parent}"/><child link="${name}"/>
@@ -50,20 +50,20 @@
     </link>
   </xacro:macro>
   <xacro:if value="$(arg show_fasteners)">
-    <xacro:fastener name="robot_adapter_M6_1" parent="fr3_link8" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
-    <xacro:fastener name="robot_adapter_M6_2" parent="fr3_link8" xyz="-0.017677669529663684 0.017677669529663688 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
-    <xacro:fastener name="robot_adapter_M6_3" parent="fr3_link8" xyz="-0.01767766952966369 -0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
-    <xacro:fastener name="robot_adapter_M6_4" parent="fr3_link8" xyz="0.017677669529663684 -0.01767766952966369 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+    <xacro:fastener name="robot_adapter_M6_1" parent="$(arg sensor_prefix)_mount" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+    <xacro:fastener name="robot_adapter_M6_2" parent="$(arg sensor_prefix)_mount" xyz="-0.017677669529663684 0.017677669529663688 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+    <xacro:fastener name="robot_adapter_M6_3" parent="$(arg sensor_prefix)_mount" xyz="-0.01767766952966369 -0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+    <xacro:fastener name="robot_adapter_M6_4" parent="$(arg sensor_prefix)_mount" xyz="0.017677669529663684 -0.01767766952966369 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
     <xacro:fastener name="sensor_adapter_M4_1" parent="$(arg sensor_prefix)_body" xyz="0.011286664729747072 0.031009856485934975 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
     <xacro:fastener name="sensor_adapter_M4_2" parent="$(arg sensor_prefix)_body" xyz="-0.011286664729747068 0.03100985648593498 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
     <xacro:fastener name="sensor_adapter_M4_3" parent="$(arg sensor_prefix)_body" xyz="-0.03249865584940287 -0.005730389863008705 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
     <xacro:fastener name="sensor_adapter_M4_4" parent="$(arg sensor_prefix)_body" xyz="-0.021211991119655802 -0.02527946662292627 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
     <xacro:fastener name="sensor_adapter_M4_5" parent="$(arg sensor_prefix)_body" xyz="0.021211991119655795 -0.02527946662292628 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
     <xacro:fastener name="sensor_adapter_M4_6" parent="$(arg sensor_prefix)_body" xyz="0.03249865584940287 -0.0057303898630087025 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
-    <xacro:fastener name="hand_mount_M6_1" parent="$(arg sensor_prefix)" xyz="-0.017677669529663684 -0.017677669529663688 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
-    <xacro:fastener name="hand_thread_overrun_1" parent="$(arg sensor_prefix)" xyz="-0.017677669529663684 -0.017677669529663688 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
-    <xacro:fastener name="hand_mount_M6_2" parent="$(arg sensor_prefix)" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
-    <xacro:fastener name="hand_thread_overrun_2" parent="$(arg sensor_prefix)" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
+    <xacro:fastener name="hand_mount_M6_1" parent="fr3_hand" xyz="-0.025 0 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
+    <xacro:fastener name="hand_thread_overrun_1" parent="fr3_hand" xyz="-0.025 0 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
+    <xacro:fastener name="hand_mount_M6_2" parent="fr3_hand" xyz="0.025 0 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
+    <xacro:fastener name="hand_thread_overrun_2" parent="fr3_hand" xyz="0.025 0 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
   </xacro:if>
   <!-- Imported source coordinates -> Hand: hX=cadZ+20.45mm,
        hY=-cadY, hZ=cadX+17.5mm. Front shared M6 maps to Hand(+25,0). -->

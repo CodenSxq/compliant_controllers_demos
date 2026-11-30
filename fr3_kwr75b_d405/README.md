@@ -67,7 +67,9 @@ It uses TF and applies both axis rotation and the moment-arm correction: `F_tcp 
 
 ## Assembly
 
-The sensor measurement frame is 37.5 mm from the flange, with native yaw 300° and Hand yaw −15°.
+The flange-to-TCP pose is `(0, 0, 0.1334)` m with yaw −45°.
+The model seats the 6 mm adapter at the flange (`fr3_link8`). The KWR75B measurement frame (`ft_sensor`) is another 31.5 mm along +Z at the sensor's tool-side face, giving `(0, 0, 0.0375)` m relative to the flange. Its yaw is 180° with zero roll and pitch. Its +X and +Y point opposite the flange axes, and its +Z points in the same direction. The sensor yaw relative to the TCP is −135°.
+
 Use `show_fasteners:=true` to show illustrative screw paths and thread-overrun markers.
 Use `show_camera:=false` to hide the approximate camera envelope independently of `start_camera`.
 The holder registration can be adjusted with `holder_xyz` and `holder_rpy`.

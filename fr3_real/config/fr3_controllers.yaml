@@ -17,13 +17,15 @@
         type: compliant_controllers/GenericJointControllerWrapper
   franka_robot_state_broadcaster:
     ros__parameters:
+      # The default convenience_publish_rate publishes once per broadcaster update.
+      update_rate: 100
       lock_try_count: 5
       lock_sleep_interval: 5
       lock_log_error: true
       lock_update_success: false
-      convenience_publish_rate: 100
   joint_state_broadcaster:
     ros__parameters:
+      update_rate: 100
       arm_id: fr3
       joints:
       - fr3_joint1

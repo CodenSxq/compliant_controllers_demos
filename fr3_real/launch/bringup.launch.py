@@ -64,6 +64,9 @@ def arm(context):
 
     runtime = tempfile.TemporaryDirectory(prefix='fr3-real-')
     arm_config = os.path.join(runtime.name, 'arm.yaml')
+    description_path = os.path.join(runtime.name, 'robot.urdf')
+    with open(description_path, 'w', encoding='utf-8') as stream:
+        stream.write(description)
     with open(os.path.join(get_package_share_directory('fr3_real'),
                            'config', 'fr3_controllers.yaml'), encoding='utf-8') as stream:
         params = yaml.safe_load(stream)
@@ -79,17 +82,20 @@ def arm(context):
         RegisterEventHandler(OnShutdown(on_shutdown=[OpaqueFunction(function=cleanup)])),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              name='robot_state_publisher', namespace='fr3',
-             parameters=[{'robot_description': description}], output='screen'),
+             parameters=[{'robot_description': description}],
+             output='screen'),
         Node(package='controller_manager', executable='ros2_control_node', namespace='fr3',
              parameters=[arm_config, {'robot_description': description, 'robot_type': 'fr3',
                                       'load_gripper': False, 'arm_prefix': ''}],
-             remappings=[('joint_states', 'arm/joint_states')],
+             remappings=[('joint_states', 'arm/joint_states')] if sources else [],
              on_exit=Shutdown(), output='screen'),
-        Node(package='joint_state_publisher', executable='joint_state_publisher',
-             namespace='fr3', parameters=[{
-                 'source_list': ['arm/joint_states'] + sources,
-                 'rate': 30, 'use_robot_description': False,
-             }], output='screen'),
+        # Only merge when accessories supply additional joints. Pin the URDF so
+        # another description publisher cannot leave stale mimic joints behind.
+        *([Node(package='joint_state_publisher', executable='joint_state_publisher',
+                namespace='fr3', arguments=[description_path], parameters=[{
+                    'source_list': ['arm/joint_states'] + sources,
+                    'rate': 30,
+                }], output='screen')] if sources else []),
         Node(package='controller_manager', executable='spawner', namespace='fr3',
              arguments=['joint_state_broadcaster', '-c', '/fr3/controller_manager'], output='screen'),
         Node(package='controller_manager', executable='spawner', namespace='fr3',
