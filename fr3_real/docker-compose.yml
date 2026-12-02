@@ -16,7 +16,7 @@ services:
     tty: true
     stdin_open: true
     restart: "no"
-    cpuset: "${FRANKA_CPUSET:-20-27}"
+    cpuset: "${FRANKA_CPUSET:-27}"
     cap_add:
       - SYS_NICE
     ulimits:

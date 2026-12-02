@@ -80,7 +80,7 @@ def setup(context):
         ])
     else:
         arguments = {name: value(name) for name in (
-            'robot_ip', 'controller_name', 'control_frame', 'compliance_frame',
+            'robot_ip', 'controller_name', 'control_cpu', 'control_frame', 'compliance_frame',
             'robot_profile_file', 'friction_compensation_profile',
             'friction_compensation_enabled')}
         arguments.update(description_file=str(description_file),
@@ -213,6 +213,7 @@ def generate_launch_description():
         ('show_fasteners', 'false', 'Show attachment screw paths, including two camera M3 screws'),
         ('rviz', 'true', 'Start RViz'),
         ('controller_name', 'cartesian_impedance_controller', 'Passed to fr3_real in real mode'),
+        ('control_cpu', 'auto', '1 kHz control CPU: auto selects the highest eligible isolated CPU first; empty inherits'),
         ('control_frame', 'fr3_link8', 'Controller frame; e.g.fr3_hand_tcp if desired'),
         ('compliance_frame', '', 'Passed to fr3_real'),
         ('robot_profile_file', '', 'Passed to fr3_real'),

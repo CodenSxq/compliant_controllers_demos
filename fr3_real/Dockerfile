@@ -28,6 +28,7 @@ RUN git clone --depth 1 --branch "${FRANKA_ROS2_VERSION}" \
 
 COPY launch src/fr3_real/launch
 COPY config src/fr3_real/config
+COPY scripts src/fr3_real/scripts
 COPY CMakeLists.txt package.xml src/fr3_real/
 # Bringup also declares mobile and example stacks unused by bringup.launch.py.
 RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \

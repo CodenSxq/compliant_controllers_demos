@@ -23,7 +23,14 @@ Fill in `ROBOT_IP` locally with the FCI address.
 
 Set `USER_UID` and `USER_GID` to your host IDs (`id -u` / `id -g`).
 
-Adjust `FRANKA_CPUSET` to CPUs present on the control host.
+The Compose `controllers` service defaults to logical CPU 27. Set `FRANKA_CPUSET`
+in `.env` or the shell to use a different CPU or CPU range.
+
+Real bringup prints a startup audit of CPU isolation, real-time limits, and the network link.
+The 1 kHz loop selects the highest-numbered eligible online isolated CPU, or the highest
+eligible online CPU if none are isolated. Use `control_cpu:=27` to select a specific CPU
+or `control_cpu:=''` to use inherited affinity. For a standalone audit, run
+`ros2 run fr3_real rt_audit.py`.
 
 The default ROS domain is 11. Set `ROS_DOMAIN_ID` to match your other ROS processes.
 
