@@ -44,8 +44,31 @@ Build the shared controller image once from the `compliant_controllers_demos` di
 docker build -t compliant-controllers:humble-desktop-full .
 ```
 
-The build imports Git repositories from [`controllers.repos`](controllers.repos). The image retains the ROS Humble desktop/GUI dependencies used by the demos.
+The build imports the `dev` branches from [`controllers.repos`](controllers.repos).
+The demo commands use the `send_*.py` executables from
+`compliant_controllers` 0.0.3. Rebuild the shared image when upgrading from
+0.0.2. The image runs on ROS 2 Humble.
 Build dependent images again after rebuilding it.
+
+To build the shared image from the committed versions in your local workspace,
+run this from the same directory:
+
+```bash
+(
+  set -euo pipefail
+  snapshot="$(mktemp -d)"
+  trap 'rm -rf -- "$snapshot"' EXIT
+  for package in compliant_controllers compliant_controllers_msgs ros2_control_robot_dynamics; do
+    revision="$(git -C "../$package" rev-parse HEAD)"
+    mkdir -p "$snapshot/src/$package"
+    git -C "../$package" archive "$revision" | tar -x -C "$snapshot/src/$package"
+    printf '%s %s\n' "$package" "$revision" >> "$snapshot/source-revisions.txt"
+  done
+  docker build --build-arg CONTROLLER_SOURCES=workspace-sources \
+    --build-context "controller_workspace=$snapshot" \
+    -t compliant-controllers:humble-desktop-full .
+)
+```
 
 From any simulation demo directory:
 

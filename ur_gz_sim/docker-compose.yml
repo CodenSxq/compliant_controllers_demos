@@ -55,7 +55,7 @@ services:
       - |
         source /opt/ros/humble/setup.bash &&
         source /ur_ws/install/setup.bash &&
-        exec timeout 30s ros2 run compliant_controllers test_cartesian_command.py \
+        exec timeout 30s ros2 run compliant_controllers send_cartesian_command.py \
           --ros-args -r __ns:=/ \
           -p base_frame:=base_link -p ee_frame:=tool0 \
           -p dx:=0.005 -p dy:=0.0 -p dz:=0.0 \

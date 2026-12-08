@@ -1,4 +1,5 @@
-FROM osrf/ros:humble-desktop-full
+ARG CONTROLLER_SOURCES=remote-sources
+FROM osrf/ros:humble-desktop-full AS controller-deps
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
@@ -54,11 +55,19 @@ RUN apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-eigenpy \
         libboost-python-dev
 
-# Only the manifest comes from the build context; package sources come from Git.
-COPY controllers.repos /controllers_ws/controllers.repos
 WORKDIR /controllers_ws
+
+FROM controller-deps AS remote-sources
+COPY controllers.repos /controllers_ws/controllers.repos
 RUN mkdir -p src && vcs import src --input controllers.repos && \
     vcs export src --exact > sources.repos
+
+FROM scratch AS controller_workspace
+FROM controller-deps AS workspace-sources
+COPY --from=controller_workspace /src/ /controllers_ws/src/
+COPY --from=controller_workspace /source-revisions.txt /controllers_ws/source-revisions.txt
+
+FROM ${CONTROLLER_SOURCES} AS controller-base
 RUN rosdep install \
     --from-paths src \
     --ignore-src \

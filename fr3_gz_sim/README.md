@@ -59,7 +59,7 @@ docker compose --profile demo down
 
 ## Compare compliance frames
 
-The stiffness-frame test keeps the controller's current Cartesian reference and
+The stiffness sender keeps the controller's current Cartesian reference and
 sets positional stiffness to `diag(1000, 0, 1000)` N/m. Build the image once,
 then select a frame when starting or recreating the simulation:
 
@@ -81,5 +81,5 @@ After each launch, run the sender in another terminal:
 
 ```bash
 docker compose exec franka-gazebo bash -lc \
-  'source /opt/ros/humble/setup.bash && source /controllers_ws/install/setup.bash && ros2 run compliant_controllers test_compliance_frame.py'
+  'source /opt/ros/humble/setup.bash && source /controllers_ws/install/setup.bash && ros2 run compliant_controllers send_cartesian_position_stiffness.py'
 ```

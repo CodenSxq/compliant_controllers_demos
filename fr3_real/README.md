@@ -99,9 +99,9 @@ Sender (same command for each frame):
 
 ```bash
 source ~/local_ws/install/setup.bash
-ros2 run compliant_controllers test_compliance_frame.py
+ros2 run compliant_controllers send_cartesian_position_stiffness.py
 # Optional gains and namespace:
-ros2 run compliant_controllers test_compliance_frame.py --ros-args -r __ns:=/fr3 -p stiffness_x:=1000.0 -p stiffness_y:=0.0 -p stiffness_z:=1000.0
+ros2 run compliant_controllers send_cartesian_position_stiffness.py --ros-args -r __ns:=/fr3 -p stiffness_x:=1000.0 -p stiffness_y:=0.0 -p stiffness_z:=1000.0
 ```
 
 The sender waits for a subscriber on `/fr3/stiffness_pos` and publishes once.
@@ -121,5 +121,5 @@ world axes, or `LOAD_GRIPPER=true COMPLIANCE_FRAME=fr3_hand_tcp`). Run the sende
 
 ```bash
 docker compose exec controllers bash -lc \
-  'source /opt/ros/humble/setup.bash && source /controllers_ws/install/setup.bash && ros2 run compliant_controllers test_compliance_frame.py'
+  'source /opt/ros/humble/setup.bash && source /controllers_ws/install/setup.bash && ros2 run compliant_controllers send_cartesian_position_stiffness.py'
 ```

@@ -39,7 +39,7 @@ services:
       - ros2
       - run
       - compliant_controllers
-      - test_cartesian_command.py
+      - send_cartesian_command.py
       - --ros-args
       - -r
       - __ns:=/

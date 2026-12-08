@@ -37,7 +37,7 @@ services:
       - |
         echo "Waiting $${SENDER_DELAY}s before sending one +5 mm Cartesian command"
         sleep "$${SENDER_DELAY}" &&
-        exec timeout "$${SENDER_TIMEOUT}" ros2 run compliant_controllers test_cartesian_command.py \
+        exec timeout "$${SENDER_TIMEOUT}" ros2 run compliant_controllers send_cartesian_command.py \
           --ros-args -r __ns:=/fr3 \
           -p base_frame:=fr3_link0 -p ee_frame:=fr3_link8 \
           -p dx:=0.005 -p dy:=0.0 -p dz:=0.0 \

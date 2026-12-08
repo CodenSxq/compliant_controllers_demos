@@ -49,7 +49,7 @@ def main():
         if math.dist(start, settled) > 0.002:
             raise RuntimeError('Arm drifted more than 2 mm before the test command')
         subprocess.run([
-            'ros2', 'run', 'compliant_controllers', 'test_cartesian_command.py',
+            'ros2', 'run', 'compliant_controllers', 'send_cartesian_command.py',
             '--ros-args', '-r', '__ns:=/', '-p', 'base_frame:=@DEMO_BASE_FRAME@',
             '-p', 'ee_frame:=@DEMO_EE_FRAME@', '-p', 'dx:=0.005', '-p', 'dy:=0.0',
             '-p', 'dz:=0.0', '-p', 'k_lin:=300.0', '-p', 'k_rot:=20.0',
