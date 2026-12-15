@@ -28,4 +28,4 @@ RUN source install/setup.bash && colcon build --packages-select net_ft_descripti
     robotiq_description compliant_controllers_fr3 --cmake-args -DBUILD_TESTING=OFF
 COPY compliant_controllers_fr3/deploy/entrypoint.sh /fr3-entrypoint
 ENTRYPOINT ["/fr3-entrypoint"]
-CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.py", "component:=robot", "hardware:=preview"]
+CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=robot", "hardware:=preview"]

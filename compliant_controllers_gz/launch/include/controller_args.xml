@@ -1,0 +1,10 @@
+<launch>
+  <arg name="dithering_enabled" default="false" />
+  <arg name="friction_compensation_enabled" default="false" />
+  <arg name="max_step_guard_enabled" default="" />
+  <arg name="friction_model" default="auto" />
+  <arg name="friction_scale" default="1.0" />
+  <arg name="friction_use_gating" default="true" />
+  <arg name="log_file" default="" />
+  <arg name="publish_world_to_base" default="true" />
+</launch>

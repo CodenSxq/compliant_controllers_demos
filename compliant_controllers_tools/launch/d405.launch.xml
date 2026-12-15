@@ -1,0 +1,10 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+  </arg>
+  <arg name="camera_name" default="d405" />
+  <arg name="camera_namespace" default="camera" />
+  <arg name="camera_serial_no" default="auto" />
+  <arg name="mount_frame" default="d405_camera_envelope" />
+  <include file="$(dirname)/_d405.py" />
+</launch>

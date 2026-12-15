@@ -10,4 +10,4 @@ COPY --from=dependencies tool_change_interfaces src/tool_change_interfaces
 COPY --from=dependencies tool_change_manager src/tool_change_manager
 RUN source /opt/ros/humble/setup.bash && MAKEFLAGS=-j3 colcon build \
     --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.py", "hardware:=preview"]
+CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "hardware:=preview"]

@@ -46,7 +46,7 @@ Launch the robot or simulation independently, then start teleop with the same
 ROS domain and robot namespace:
 
 ```bash
-ros2 launch spacemouse_teleop bringup.launch.py
+ros2 launch spacemouse_teleop bringup.launch.xml
 ```
 
 List available options with `--show-args`.

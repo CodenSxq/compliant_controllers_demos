@@ -14,7 +14,7 @@ services:
     image: compliant-controllers:fr3-fzi
     network_mode: none
     ipc: shareable
-    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.py", "component:=model",
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=model",
               "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}"]
   robot:
     <<: *service
@@ -22,7 +22,7 @@ services:
     network_mode: service:model
     ipc: service:model
     depends_on: [model]
-    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.py", "component:=robot",
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=robot",
               "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}", "hardware:=mock",
               "start_controller:=true"]
   robotiq:

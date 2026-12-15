@@ -71,5 +71,5 @@ If dependencies are installed natively, generate the model and launch:
 
 ```bash
 python scripts/generate_model.py --output /tmp/ur5e-mujoco-model
-ros2 launch compliant_controllers_ur ur5e_mujoco.launch.py model_dir:=/tmp/ur5e-mujoco-model headless:=false
+ros2 launch compliant_controllers_ur ur5e_mujoco.launch.xml model_dir:=/tmp/ur5e-mujoco-model headless:=false
 ```

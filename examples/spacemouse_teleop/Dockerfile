@@ -33,4 +33,4 @@ COPY --from=builder /teleop_ws/install /teleop_ws/install
 ENV PYTHONPATH=/opt/python-deps
 COPY docker-entrypoint.sh /teleop-entrypoint.sh
 ENTRYPOINT ["/bin/bash", "/teleop-entrypoint.sh"]
-CMD ["ros2", "launch", "spacemouse_teleop", "bringup.launch.py", "namespace:=/", "use_sim_time:=false", "device_path:=/dev/hidraw3"]
+CMD ["ros2", "launch", "spacemouse_teleop", "bringup.launch.xml", "namespace:=/", "use_sim_time:=false", "device_path:=/dev/hidraw3"]

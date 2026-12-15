@@ -2,14 +2,13 @@ cmake_minimum_required(VERSION 3.12)
 project(compliant_controllers_fr3)
 find_package(ament_cmake REQUIRED)
 
-# Simulator images copy only their backend. A workspace installs both.
-foreach(backend gazebo mujoco)
-  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${backend}/CMakeLists.txt")
-    add_subdirectory(${backend})
-  endif()
-endforeach()
+if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo" OR IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
+  include("../common/cmake/simulators.cmake")
+  install_simulators(fr3 "FR3" fr3_link0 fr3_link8
+    "['fr3_joint1', 'fr3_joint2', 'fr3_joint3', 'fr3_joint4', 'fr3_joint5', 'fr3_joint6', 'fr3_joint7']" NO_TF_AGE)
+endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.py")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
   find_package(ament_cmake_python REQUIRED)
   ament_python_install_package(${PROJECT_NAME})
   set(share share/${PROJECT_NAME})

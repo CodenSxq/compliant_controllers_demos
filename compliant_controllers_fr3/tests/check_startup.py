@@ -10,7 +10,7 @@ import tempfile
 def check():
     if not __debug__ or os.environ.get('ROS_LOCALHOST_ONLY') != '1' or os.environ.get('ROS_DOMAIN_ID') != '192':
         raise SystemExit('Use localhost domain 192 with assertions enabled')
-    launch = ['ros2', 'launch', 'compliant_controllers_fr3', 'local.launch.py']
+    launch = ['ros2', 'launch', 'compliant_controllers_fr3', 'local.launch.xml']
     with tempfile.TemporaryDirectory() as folder:
         log = Path(folder) / 'launch.log'
 

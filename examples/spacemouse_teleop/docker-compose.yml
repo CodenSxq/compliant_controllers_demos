@@ -50,7 +50,7 @@ services:
       - ros2
       - launch
       - spacemouse_teleop
-      - bringup.launch.py
+      - bringup.launch.xml
       - namespace:=/
       - use_sim_time:=false
       - device_path:=/dev/hidraw3

@@ -1,0 +1,40 @@
+<launch>
+  <arg name="assembly" default="bare" description="Mounted tools in flange-to-tip order, e.g. kwr75b,hand,d405" />
+  <arg name="hardware" default="preview">
+    <choice value="preview" />
+    <choice value="mock" />
+    <choice value="real" />
+  </arg>
+  <arg name="component" default="all">
+    <choice value="all" />
+    <choice value="model" />
+    <choice value="robot" />
+    <choice value="accessories" />
+  </arg>
+  <arg name="tcp" default="auto" />
+  <arg name="robot_ip" default="" />
+  <arg name="driver" default="all">
+    <choice value="all" />
+    <choice value="kwr75b" />
+    <choice value="hand" />
+    <choice value="d405" />
+    <choice value="onrobot" />
+    <choice value="robotiq" />
+  </arg>
+  <arg name="com_port" default="/dev/ttyUSB0" />
+  <arg name="sensor_host" default="192.168.1.88" />
+  <arg name="sensor_port" default="5152" />
+  <arg name="camera_serial_no" default="" />
+  <arg name="onrobot_ip_address" default="" />
+  <arg name="onrobot_port" default="49152" />
+  <arg name="controller" default="cartesian_impedance_controller">
+    <choice value="cartesian_impedance_controller" />
+    <choice value="joint_impedance_controller" />
+    <choice value="none" />
+  </arg>
+  <arg name="start_controller" default="false">
+    <choice value="true" />
+    <choice value="false" />
+  </arg>
+  <include file="$(dirname)/_local.py" />
+</launch>

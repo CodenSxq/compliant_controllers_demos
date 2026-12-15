@@ -15,4 +15,4 @@ RUN source /controllers_ws/install/setup.bash && \
     colcon build --packages-select compliant_controllers_gz compliant_controllers_ur \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 
-CMD ["bash", "-c", "source /ur_ws/install/setup.bash && exec ros2 launch compliant_controllers_ur ur_gz.launch.py ur_type:=${UR_TYPE:-ur5e} gazebo_gui:=${SHOW_GAZEBO_GUI:-true} launch_rviz:=${SHOW_RVIZ:-false}"]
+CMD ["bash", "-c", "source /ur_ws/install/setup.bash && exec ros2 launch compliant_controllers_ur ur_gz.launch.xml ur_type:=${UR_TYPE:-ur5e} gazebo_gui:=${SHOW_GAZEBO_GUI:-true} launch_rviz:=${SHOW_RVIZ:-false}"]

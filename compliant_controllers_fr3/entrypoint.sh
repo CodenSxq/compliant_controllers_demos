@@ -15,7 +15,7 @@ if [[ "${1:-}" == bringup ]]; then
   if [[ -n "${COMPLIANCE_FRAME:-}" ]]; then
     args+=("compliance_frame:=${COMPLIANCE_FRAME}")
   fi
-  exec ros2 launch compliant_controllers_fr3 fr3_hardware.launch.py "${args[@]}" "$@"
+  exec ros2 launch compliant_controllers_fr3 fr3_hardware.launch.xml "${args[@]}" "$@"
 fi
 
 exec "$@"

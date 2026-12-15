@@ -1,0 +1,9 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+    <choice value="mock" />
+  </arg>
+  <arg name="namespace" default="$(env TOOL_NAMESPACE robotiq)" />
+  <arg name="com_port" default="/dev/ttyUSB0" />
+  <include file="$(dirname)/_robotiq.py" />
+</launch>

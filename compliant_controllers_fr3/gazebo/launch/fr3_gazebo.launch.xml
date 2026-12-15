@@ -1,0 +1,21 @@
+<launch>
+  <arg name="arm_id" default="fr3" description="Arm identifier" />
+  <arg name="namespace" default="" description="Robot namespace" />
+  <arg name="joint_friction" default="0.0" description="Simulated arm joint dry friction in Nm; upstream uses 0.2" />
+  <arg name="load_gripper" default="false" description="Load gripper in URDF" />
+  <arg name="extra_urdf_file" default="" description="Optional URDF fragment appended to the robot description" />
+  <arg name="franka_hand" default="franka_hand" description="Gripper variant" />
+  <arg name="startup_timeout" default="30.0" description="Maximum seconds to wait for controller initialization while Gazebo is paused" />
+  <arg name="controller_name" default="cartesian_impedance_controller" description="Primary controller to spawn" />
+  <arg name="impl_library" default="" />
+  <arg name="control_frame" default="fr3_link8" />
+  <arg name="compliance_frame" default="" description="Frame for Cartesian stiffness axes; empty uses base/world axes, or specify a fixed URDF frame such as fr3_link8 or fr3_hand_tcp" />
+  <arg name="base_frame" default="" />
+  <arg name="gravity_compensation_enabled" default="" />
+  <arg name="world" default="empty.sdf" description="Gazebo world file" />
+  <arg name="show_gazebo_gui" default="false" description="Show Gazebo GUI" />
+  <arg name="show_rviz" default="true" description="Launch RViz" />
+  <arg name="controller_debug" default="false" description="Enable debug logging for controller_manager (Gazebo process)" />
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/controller_args.xml" />
+  <include file="$(find-pkg-share compliant_controllers_fr3)/launch/_fr3_gazebo.py" />
+</launch>

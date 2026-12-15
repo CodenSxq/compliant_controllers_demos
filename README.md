@@ -23,13 +23,13 @@ Set `ROS_DOMAIN_ID` to override the Compose defaults.
 <details>
 <summary>FR3 tool presets in MuJoCo</summary>
 
-Use `local.launch.py assembly:=kwr75b_hand_d405`. The D405 body is a simplified box.
+Use `local.launch.xml assembly:=kwr75b,hand,d405`. The D405 body is a simplified box.
 
 | Bare and Hand | Kunwei | Other tools |
 |:---:|:---:|:---:|
 | <img src="docs/previews/bare-wrist.png" alt="bare in MuJoCo" width="112"><br>`bare` | <img src="docs/previews/kwr75b-wrist.png" alt="kwr75b in MuJoCo" width="112"><br>`kwr75b` | <img src="docs/previews/onrobot-wrist.png" alt="onrobot in MuJoCo" width="112"><br>`onrobot` |
-| <img src="docs/previews/hand-wrist.png" alt="hand in MuJoCo" width="112"><br>`hand` | <img src="docs/previews/kwr75b_hand-wrist.png" alt="kwr75b hand in MuJoCo" width="112"><br>`kwr75b_hand` | <img src="docs/previews/robotiq-wrist.png" alt="robotiq in MuJoCo" width="112"><br>`robotiq` |
-| <img src="docs/previews/hand_d405-wrist.png" alt="hand d405 in MuJoCo" width="112"><br>`hand_d405` | <img src="docs/previews/kwr75b_hand_d405-wrist.png" alt="kwr75b hand d405 in MuJoCo" width="112"><br>`kwr75b_hand_d405` | <img src="docs/previews/onrobot_robotiq-wrist.png" alt="onrobot robotiq in MuJoCo" width="112"><br>`onrobot_robotiq` |
+| <img src="docs/previews/hand-wrist.png" alt="hand in MuJoCo" width="112"><br>`hand` | <img src="docs/previews/kwr75b_hand-wrist.png" alt="kwr75b hand in MuJoCo" width="112"><br>`kwr75b,hand` | <img src="docs/previews/robotiq-wrist.png" alt="robotiq in MuJoCo" width="112"><br>`robotiq` |
+| <img src="docs/previews/hand_d405-wrist.png" alt="hand d405 in MuJoCo" width="112"><br>`hand,d405` | <img src="docs/previews/kwr75b_hand_d405-wrist.png" alt="kwr75b hand d405 in MuJoCo" width="112"><br>`kwr75b,hand,d405` | <img src="docs/previews/onrobot_robotiq-wrist.png" alt="onrobot robotiq in MuJoCo" width="112"><br>`onrobot,robotiq` |
 
 </details>
 
@@ -46,7 +46,7 @@ rosdep install --from-paths src/{compliant_controllers,compliant_controllers_msg
 colcon build --packages-up-to compliant_controllers_ur --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 source install/setup.bash
 export ROS_DOMAIN_ID=3
-ros2 launch compliant_controllers_ur ur_gz.launch.py ur_type:=ur5e
+ros2 launch compliant_controllers_ur ur_gz.launch.xml ur_type:=ur5e
 ```
 
 Keep `common/` alongside the robot packages. For a local FR3 preview,

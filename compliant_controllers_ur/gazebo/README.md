@@ -71,7 +71,7 @@ With the controller workspace and ROS Humble sourced:
 sudo apt install ros-humble-ur-simulation-gz
 colcon build --packages-up-to compliant_controllers_ur
 source install/setup.bash
-ros2 launch compliant_controllers_ur ur_gz.launch.py ur_type:=ur5e gazebo_gui:=true launch_rviz:=false
+ros2 launch compliant_controllers_ur ur_gz.launch.xml ur_type:=ur5e gazebo_gui:=true launch_rviz:=false
 ```
 
 ## Known issue

@@ -1,0 +1,8 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+  </arg>
+  <arg name="robot_ip" />
+  <arg name="namespace" default="fr3" />
+  <include file="$(dirname)/_franka_hand.py" />
+</launch>

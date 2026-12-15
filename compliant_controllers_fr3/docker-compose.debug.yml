@@ -8,7 +8,7 @@ services:
       - bash
       - -c
       - |
-        exec ros2 launch compliant_controllers_fr3 fr3_hardware.launch.py \
+        exec ros2 launch compliant_controllers_fr3 fr3_hardware.launch.xml \
           robot_ip:="$${ROBOT_IP}" \
           load_gripper:="$${LOAD_GRIPPER}" \
           controller_name:=cartesian_impedance_controller \

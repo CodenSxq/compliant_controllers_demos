@@ -28,4 +28,4 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
 
 COPY compliant_controllers_mujoco/docker/mujoco-entrypoint.sh /fr3-mujoco-entrypoint.sh
 ENTRYPOINT ["/fr3-mujoco-entrypoint.sh"]
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_fr3 fr3_mujoco.launch.py headless:=${MUJOCO_HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_fr3 fr3_mujoco.launch.xml headless:=${MUJOCO_HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]

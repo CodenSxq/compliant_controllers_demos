@@ -20,10 +20,10 @@ from sensor_msgs.msg import JointState
 from compliant_controllers_mujoco.profile import Profile
 
 LAUNCH = {
-    'fr3': ['fr3_gazebo.launch.py', 'show_rviz:=false', 'show_gazebo_gui:=false'],
-    'lbr': ['lbr_gazebo.launch.py', 'show_rviz:=false', 'show_gazebo_gui:=false', 'model:=iiwa14'],
-    'ur': ['ur_gz.launch.py', 'launch_rviz:=false', 'gazebo_gui:=false', 'ur_type:=ur5e'],
-    'flexiv': ['rizon4s_gz.launch.py', 'show_gazebo_gui:=false'],
+    'fr3': ['fr3_gazebo.launch.xml', 'show_rviz:=false', 'show_gazebo_gui:=false'],
+    'lbr': ['lbr_gazebo.launch.xml', 'show_rviz:=false', 'show_gazebo_gui:=false', 'model:=iiwa14'],
+    'ur': ['ur_gz.launch.xml', 'launch_rviz:=false', 'gazebo_gui:=false', 'ur_type:=ur5e'],
+    'flexiv': ['rizon4s_gz.launch.xml', 'show_gazebo_gui:=false'],
 }
 
 
@@ -34,7 +34,7 @@ def simulation(sim, robot, package, output):
         model = output / robot
         generator = Path(get_package_prefix(package)) / 'lib' / package / 'generate_model.py'
         subprocess.run([sys.executable, str(generator), '--output', str(model)], check=True)
-        args = [Profile.load(package).model + '_mujoco.launch.py', 'headless:=true',
+        args = [Profile.load(package).model + '_mujoco.launch.xml', 'headless:=true',
                 'model_dir:=' + str(model)]
     elif robot == 'flexiv':
         model = output / 'flexiv-gz'

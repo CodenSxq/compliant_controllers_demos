@@ -94,8 +94,8 @@ deployment's ROS domain. The viewer reads the URDF from the robot state
 publisher. Set `description_node` to override its real robot node name.
 
 ```bash
-ros2 launch ./visualization/fr3_view.launch.py ros_domain_id:=11 start_camera:=false
-ros2 launch ./visualization/fr3_view.launch.py target:=mujoco
+ros2 launch ./visualization/fr3_view.launch.xml ros_domain_id:=11 start_camera:=false
+ros2 launch ./visualization/fr3_view.launch.xml target:=mujoco
 ```
 
 The MuJoCo view defaults to domain 4. The real view defaults to domain 42.

@@ -10,5 +10,5 @@ services:
       HOME: /tmp
       ROS_DOMAIN_ID: "186"
       ROS_LOCALHOST_ONLY: "1"
-    command: ["ros2", "launch", "compliant_controllers_tools", "robotiq.launch.py",
+    command: ["ros2", "launch", "compliant_controllers_tools", "robotiq.launch.xml",
               "hardware:=mock"]

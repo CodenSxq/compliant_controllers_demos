@@ -5,26 +5,27 @@ import runpy
 import xml.etree.ElementTree as ET
 
 from launch import LaunchContext
-from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.launch_description_sources import get_launch_description_from_any_launch_file
+from launch.actions import DeclareLaunchArgument
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def driver(name):
-    return runpy.run_path(str(ROOT / 'launch' / (name + '.launch.py')))
+    return runpy.run_path(str(ROOT / 'launch' / ('_' + name + '.py')))
 
 
 def actions(name, **args):
     context = LaunchContext()
     context.launch_configurations.update(args)
-    description = driver(name)['generate_launch_description']()
+    description = get_launch_description_from_any_launch_file(
+        str(ROOT / 'launch' / (name + '.launch.xml'))
+    )
     for action in description.entities:
         if isinstance(action, DeclareLaunchArgument):
             action.execute(context)
-        elif isinstance(action, OpaqueFunction):
-            return action.execute(context)
-    raise AssertionError('Missing driver setup')
+    return driver(name)['setup'](context)
 
 
 @pytest.mark.parametrize('name', ['robotiq', 'onrobot', 'kunwei', 'd405'])
@@ -79,7 +80,9 @@ def test_sensor_launch_parameters(monkeypatch):
 def test_compose_namespace(name, monkeypatch):
     monkeypatch.setenv('TOOL_NAMESPACE', 'cell/accessory')
     context = LaunchContext()
-    description = driver(name)['generate_launch_description']()
+    description = get_launch_description_from_any_launch_file(
+        str(ROOT / 'launch' / (name + '.launch.xml'))
+    )
     action = next(
         item
         for item in description.entities

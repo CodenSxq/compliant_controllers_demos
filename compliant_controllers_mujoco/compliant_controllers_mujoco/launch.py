@@ -3,8 +3,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
+from launch.actions import Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -33,7 +32,11 @@ def robot_description(profile, model_dir, headless):
     return ET.tostring(robot, encoding='unicode')
 
 
-def setup(context, profile):
+def setup(context):
+    profile = Profile.load(LaunchConfiguration('robot_package').perform(context))
+    controller = LaunchConfiguration('controller_name').perform(context)
+    if controller not in profile.controllers:
+        raise ValueError(f'Unknown controller {controller} for {profile.model}. Choose from {profile.controllers}')
     model_dir = Path(LaunchConfiguration('model_dir').perform(context))
     headless = LaunchConfiguration('headless').perform(context)
     description = ParameterValue(robot_description(profile, model_dir, headless), value_type=str)
@@ -63,7 +66,7 @@ def setup(context, profile):
             executable='start_controllers.py',
             arguments=[
                 '--controller',
-                LaunchConfiguration('controller_name'),
+                controller,
                 '--model',
                 profile.model,
                 '--hardware',
@@ -86,17 +89,3 @@ def setup(context, profile):
             )
         )
     return actions
-
-
-def robot_launch(package):
-    profile = Profile.load(package)
-    return LaunchDescription(
-        [
-            DeclareLaunchArgument('headless', default_value='true', choices=['true', 'false']),
-            DeclareLaunchArgument(
-                'controller_name', default_value=profile.controllers[0], choices=profile.controllers
-            ),
-            DeclareLaunchArgument('model_dir', default_value=str(profile.share / 'model')),
-            OpaqueFunction(function=setup, args=[profile]),
-        ]
-    )

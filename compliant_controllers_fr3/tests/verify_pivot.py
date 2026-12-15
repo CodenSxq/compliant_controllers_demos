@@ -1,6 +1,14 @@
 """Verify that the isolated FR3 mock consumes FZI's model and pivot commands."""
 
-import subprocess, os, signal, time
+import os
+import runpy
+import signal
+import subprocess
+import time
+from types import SimpleNamespace
+
+from ament_index_python.packages import get_package_prefix
+from rclpy.node import Node
 from pathlib import Path
 import math
 import numpy as np
@@ -25,6 +33,20 @@ c = node.create_client(
 )
 
 
+class TestSender(Node):
+    """Wait for both the mock controller and the observer before the one-shot send."""
+
+    def create_publisher(self, *args, **kwargs):
+        publisher = super().create_publisher(*args, **kwargs)
+        if publisher.topic_name == '/fr3/cartesian_command':
+            deadline = time.monotonic() + 5
+            while publisher.get_subscription_count() < 2:
+                if time.monotonic() >= deadline:
+                    raise RuntimeError('Controller and test observer did not both subscribe')
+                rclpy.spin_once(self, timeout_sec=0.05)
+        return publisher
+
+
 def read():
     f = c.call_async(GetControllerState.Request(include_robot_description=True))
     rclpy.spin_until_future_complete(node, f, timeout_sec=2)
@@ -37,8 +59,8 @@ with Path('reports/fr3_migration/pivot/integrated.log').open('w') as log:
             'ros2',
             'launch',
             'compliant_controllers_fr3',
-            'local.launch.py',
-            'assembly:=kwr75b_hand_d405',
+            'local.launch.xml',
+            'assembly:=kwr75b,hand,d405',
             'hardware:=mock',
             'start_controller:=true',
         ],
@@ -66,23 +88,19 @@ with Path('reports/fr3_migration/pivot/integrated.log').open('w') as log:
             and '<ros2_control' not in r.robot_description
         )
         print('FZI URDF confirmed, active TCP compliance', r.control_to_compliance.translation)
-        for cmd, kp, ko in [
-            ([], 200.0, 10.0),
-            (['--send'], 1000.0, 0.0),
-            (['--reset', '--send'], 200.0, 10.0),
+        package = 'compliant_controllers_fr3'
+        script = Path(get_package_prefix(package)) / 'lib' / package / 'tcp_pivot.py'
+        run = runpy.run_path(str(script))['run']
+        for send, reset, kp, ko in [
+            (False, False, 200.0, 10.0),
+            (True, False, 1000.0, 0.0),
+            (True, True, 200.0, 10.0),
         ]:
-            # Spin the observer while the short-lived CLI is publishing.
-            with subprocess.Popen(
-                ['ros2', 'run', 'compliant_controllers_fr3', 'tcp_pivot.py', *cmd],
-                start_new_session=True,
-            ) as sender:
-                deadline = time.monotonic() + 18
-                while sender.poll() is None:
-                    if time.monotonic() >= deadline:
-                        os.killpg(sender.pid, signal.SIGKILL)
-                        raise TimeoutError(cmd)
-                    rclpy.spin_once(node, timeout_sec=0.05)
-                assert sender.returncode == 0, cmd
+            sender = TestSender('tcp_pivot', namespace='/fr3')
+            try:
+                run(sender, SimpleNamespace(send=send, reset=reset, stiffness=1000.0))
+            finally:
+                sender.destroy_node()
             r = read()
             assert list(r.stiffness) == [
                 kp if i == j and i < 3 else ko if i == j else 0.0
@@ -93,7 +111,7 @@ with Path('reports/fr3_migration/pivot/integrated.log').open('w') as log:
                 np.array(r.damping).reshape(6, 6),
                 np.diag([2 * math.sqrt(kp)] * 3 + [2 * math.sqrt(ko)] * 3),
             )
-            if '--send' in cmd:
+            if send:
                 deadline = time.monotonic() + 2
                 while not received and time.monotonic() < deadline:
                     rclpy.spin_once(node, timeout_sec=0.1)

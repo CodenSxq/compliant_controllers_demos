@@ -1,0 +1,8 @@
+<launch>
+  <arg name="show_gazebo_gui" default="false">
+    <choice value="true" />
+    <choice value="false" />
+  </arg>
+  <arg name="model_dir" default="$(find-pkg-share compliant_controllers_flexiv)/gazebo_model" />
+  <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_rizon4s_gz.py" />
+</launch>

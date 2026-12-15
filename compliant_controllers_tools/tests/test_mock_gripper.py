@@ -23,7 +23,7 @@ def test_mock_gripper(tmp_path, monkeypatch):
                 'ros2',
                 'launch',
                 'compliant_controllers_tools',
-                'robotiq.launch.py',
+                'robotiq.launch.xml',
                 'hardware:=mock',
                 'namespace:=' + namespace,
             ],

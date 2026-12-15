@@ -34,7 +34,7 @@ def verify(assembly):
         if name in addons:
             package = 'compliant_controllers_fr3' if name == 'hand' else 'compliant_controllers_tools'
             launch = {'hand': 'franka_hand', 'camera': 'd405'}.get(name, name)
-            assert cmd[:4] == ['ros2', 'launch', package, launch + '.launch.py']
+            assert cmd[:4] == ['ros2', 'launch', package, launch + '.launch.xml']
             assert 'hardware:=real' in cmd
             if name != 'hand':
                 assert service['image'] != services['robot']['image']

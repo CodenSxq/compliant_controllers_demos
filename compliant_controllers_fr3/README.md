@@ -14,12 +14,12 @@ starts an accessory driver.
 | `bare` | Flange | `fr3_link8` | — |
 | `hand` | Franka Hand | `fr3_hand_tcp` | — |
 | `kwr75b` | Kunwei | `ft_sensor` | kunwei |
-| `kwr75b_hand` | Kunwei + Hand | `fr3_hand_tcp` | kunwei |
-| `hand_d405` | Hand + D405 | `fr3_hand_tcp` | camera |
-| `kwr75b_hand_d405` | Kunwei + Hand + D405 | `fr3_hand_tcp` | kunwei, camera |
+| `kwr75b,hand` | Kunwei + Hand | `fr3_hand_tcp` | kunwei |
+| `hand,d405` | Hand + D405 | `fr3_hand_tcp` | camera |
+| `kwr75b,hand,d405` | Kunwei + Hand + D405 | `fr3_hand_tcp` | kunwei, camera |
 | `onrobot` | OnRobot HEX | `onrobot_tool_mount_link` | onrobot |
 | `robotiq` | Robotiq 2F-85 | `robotiq_85_base_link` | robotiq |
-| `onrobot_robotiq` | HEX + 2F-85 | `robotiq_85_base_link` | onrobot, robotiq |
+| `onrobot,robotiq` | HEX + 2F-85 | `robotiq_85_base_link` | onrobot, robotiq |
 
 The Robotiq base is the application default. For the HEX + 2F-85 Desk frame use
 `tcp:=franka_desk_ee_tcp`. The flange and the assembly's other fixed tips
@@ -53,7 +53,7 @@ colcon build --base-paths "$DEPS"/{manipulation_pipeline_interfaces,tool_change_
   "$DEMOS"/compliant_controllers_{fr3,tools} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
-ros2 launch compliant_controllers_fr3 local.launch.py assembly:=kwr75b_hand_d405
+ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405
 ```
 
 For a mock controller, add `hardware:=mock start_controller:=true`.
@@ -94,7 +94,7 @@ send and reset modes with mock hardware only.
 
 ## Planning catalog
 
-Run `ros2 launch compliant_controllers_fr3 catalog.launch.py` for a separate virtual rack.
+Run `ros2 launch compliant_controllers_fr3 catalog.launch.xml` for a separate virtual rack.
 Its URDF, SRDF, TF and services are scoped to `/fr3/catalog`. Each complete
 assembly has prefixed links and an illustrative dock. No motion executor,
 hardware interface or controller is loaded. For example, attach and return
