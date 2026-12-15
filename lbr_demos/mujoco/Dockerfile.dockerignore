@@ -1,0 +1,11 @@
+**
+!common/**
+!lbr_demos/CMakeLists.txt
+!lbr_demos/package.xml
+!lbr_demos/mujoco/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/build
+**/install
+**/log

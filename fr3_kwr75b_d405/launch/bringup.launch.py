@@ -99,7 +99,7 @@ def setup(context):
                          description_mappings=json.dumps(mappings), load_gripper='false',
                          extra_joint_state_sources=json.dumps(
                              ['franka_gripper/joint_states'] if start_hand else []))
-        actions.append(included('fr3_real', 'bringup.launch.py', arguments))
+        actions.append(included('fr3_demos', 'fr3_hardware.launch.py', arguments))
         if start_hand:
             actions.append(included('franka_gripper', 'gripper.launch.py', {
                 'robot_ip': value('robot_ip'), 'robot_type': 'fr3',
@@ -207,7 +207,7 @@ def setup(context):
 
 def generate_launch_description():
     defaults = [
-        ('mode', 'real', 'real starts the shared fr3_real bringup; view previews the assembly'),
+        ('mode', 'real', 'real starts the shared fr3_demos bringup; view previews the assembly'),
         ('publish_world', 'true', 'Publish the fixed world-to-base joint; false leaves base as the root'),
         ('robot_ip', '192.168.1.1', 'FCI IP or hostname'),
         ('sensor_prefix', 'ft_sensor', 'Relative ROS prefix for sensor topics, zero service and frames'),
@@ -231,14 +231,14 @@ def generate_launch_description():
         ('show_camera', 'true', 'Show source camera envelope and uncalibrated preview optical frame'),
         ('show_fasteners', 'false', 'Show attachment screw paths, including two camera M3 screws'),
         ('rviz', 'true', 'Start RViz'),
-        ('controller_name', 'cartesian_impedance_controller', 'Passed to fr3_real in real mode'),
+        ('controller_name', 'cartesian_impedance_controller', 'Passed to fr3_demos in real mode'),
         ('start_controller', 'true', 'Activate the controller after configuration'),
         ('control_cpu', 'auto', '1 kHz control CPU: auto selects the highest eligible isolated CPU first; empty inherits'),
         ('control_frame', 'fr3_link8', 'Controller frame; e.g.fr3_hand_tcp if desired'),
-        ('compliance_frame', '', 'Passed to fr3_real'),
-        ('robot_profile_file', '', 'Passed to fr3_real'),
-        ('friction_compensation_profile', 'friction_compensation_sigmoid', 'Passed to fr3_real'),
-        ('friction_compensation_enabled', 'false', 'Passed to fr3_real'),
+        ('compliance_frame', '', 'Passed to fr3_demos'),
+        ('robot_profile_file', '', 'Passed to fr3_demos'),
+        ('friction_compensation_profile', 'friction_compensation_sigmoid', 'Passed to fr3_demos'),
+        ('friction_compensation_enabled', 'false', 'Passed to fr3_demos'),
     ]
     return LaunchDescription([
         DeclareLaunchArgument(name, default_value=default, description=description)

@@ -7,13 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /demo_overlay
 COPY common/ src/common/
-COPY fr3_gz_sim src/fr3_gz_sim
+COPY fr3_demos/CMakeLists.txt fr3_demos/package.xml src/fr3_demos/
+COPY fr3_demos/gazebo/ src/fr3_demos/gazebo/
 RUN for package_dir in /controllers_ws/src/franka_*; do \
-      if [ -d "${package_dir}" ] && [ "$(basename "${package_dir}")" != fr3_gz_sim ]; then \
+      if [ -d "${package_dir}" ] && [ "$(basename "${package_dir}")" != fr3_demos ]; then \
         cp -a "${package_dir}" src/; \
       fi; \
     done
 RUN /bin/bash -c "source /opt/ros/${ROS_DISTRO}/setup.bash && \
     source /controllers_ws/install/setup.bash && \
-    colcon build --packages-up-to franka_gazebo_bringup fr3_gz_sim \
+    colcon build --packages-up-to franka_gazebo_bringup fr3_demos \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF"

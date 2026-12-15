@@ -1,0 +1,11 @@
+**
+!common/**
+!ur_demos/CMakeLists.txt
+!ur_demos/package.xml
+!ur_demos/gazebo/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/build
+**/install
+**/log

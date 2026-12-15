@@ -1,4 +1,4 @@
-"""onrobot and robotiq tools on the shared fr3_real arm bringup."""
+"""onrobot and robotiq tools on the shared fr3_demos arm bringup."""
 import json
 import os
 import tempfile
@@ -87,7 +87,7 @@ def generate_launch_description():
     return LaunchDescription(arguments + [
         OpaqueFunction(function=configure_description),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(PathJoinSubstitution([
-            FindPackageShare('fr3_real'), 'launch', 'bringup.launch.py',
+            FindPackageShare('fr3_demos'), 'launch', 'fr3_hardware.launch.py',
         ])), launch_arguments={
             'description_file': PathJoinSubstitution([
                 FindPackageShare('fr3_onrobot_robotiq'), 'urdf', 'fr3_onrobot_ft_robotiq_2f_85.urdf.xacro',

@@ -17,8 +17,8 @@ foreach(_demo_helper IN LISTS DEMO_HELPERS)
   endforeach()
   configure_file(
     "${CMAKE_CURRENT_LIST_DIR}/../scripts/${_demo_helper}.py.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/${_demo_helper}.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/${DEMO_HELPER_PREFIX}${_demo_helper}.py"
     @ONLY)
-  install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/${_demo_helper}.py"
+  install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/${DEMO_HELPER_PREFIX}${_demo_helper}.py"
     DESTINATION lib/${PROJECT_NAME})
 endforeach()

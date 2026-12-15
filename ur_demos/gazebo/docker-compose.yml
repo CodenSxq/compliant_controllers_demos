@@ -1,0 +1,64 @@
+name: ur-gz-sim
+services:
+  ur-gazebo:
+    build:
+      context: ../..
+      dockerfile: ur_demos/gazebo/Dockerfile
+      network: host
+      args:
+        BASE_IMAGE: "${UR_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
+    image: compliant-controllers:ur-gz-sim
+    container_name: compliant-demos-ur-gazebo
+    init: true
+    network_mode: host
+    ipc: host
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
+      GZ_PARTITION: "${GZ_PARTITION:-compliant-ur-sim}"
+      IGN_PARTITION: "${GZ_PARTITION:-compliant-ur-sim}"
+      UR_TYPE: "${UR_TYPE:-ur5e}"
+      SHOW_GAZEBO_GUI: "${SHOW_GAZEBO_GUI:-false}"
+      SHOW_RVIZ: "${SHOW_RVIZ:-false}"
+      DISPLAY: "${DISPLAY:-:0}"
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -lc 'source /opt/ros/humble/setup.bash &&
+          source /ur_ws/install/setup.bash &&
+          controllers=$$(ros2 control list_controllers -c /controller_manager 2>/dev/null) &&
+          echo "$$controllers" | grep -q "joint_state_broadcaster.*active" &&
+          echo "$$controllers" | grep -q "cartesian_impedance_controller.*active" &&
+          timeout 3 ros2 topic echo --once /joint_states >/dev/null 2>&1'
+      interval: 3s
+      timeout: 8s
+      retries: 20
+      start_period: 10s
+
+  demo:
+    profiles: [demo]
+    image: compliant-controllers:ur-gz-sim
+    pull_policy: never
+    init: true
+    network_mode: host
+    ipc: host
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
+    depends_on:
+      ur-gazebo:
+        condition: service_healthy
+    command:
+      - bash
+      - -c
+      - |
+        source /opt/ros/humble/setup.bash &&
+        source /ur_ws/install/setup.bash &&
+        exec timeout 30s ros2 run compliant_controllers send_cartesian_command.py \
+          --ros-args -r __ns:=/ \
+          -p base_frame:=base_link -p ee_frame:=tool0 \
+          -p dx:=0.005 -p dy:=0.0 -p dz:=0.0 \
+          -p k_lin:=300.0 -p k_rot:=20.0
+

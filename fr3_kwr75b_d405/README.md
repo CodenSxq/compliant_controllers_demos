@@ -1,4 +1,4 @@
-> **Deprecated.** Use [fr3_tools](../fr3_tools/README.md) and its `local.launch.py assembly:=kwr75b_hand_d405` preset. The legacy launch below retains its original hardware defaults.
+> **Deprecated.** Use [fr3_demos](../fr3_demos/README.md) and its `local.launch.py assembly:=kwr75b_hand_d405` preset. The legacy launch below retains its original hardware defaults.
 
 # FR3 with KWR75B
 
@@ -52,7 +52,7 @@ view mode. The Hand driver defaults to real mode only. With the sensor and
 Hand mounted, `/ft_sensor/wrench_tcp` includes the moment-arm correction.
 Optional `zero_sensor:=true` uses the current load as the software baseline.
 
-The default control frame is `fr3_link8`. The shared [FR3 bringup](../fr3_real/)
+The default control frame is `fr3_link8`. The shared [FR3 bringup](../fr3_demos/hardware.md)
 accepts `control_frame`, `compliance_frame` and `start_controller`.
 Run `python3 tests/check_mounting.py` from this package to check the mesh
 alignment and TCP offline. The illustrative Hand screws exceed the modeled

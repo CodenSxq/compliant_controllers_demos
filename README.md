@@ -1,26 +1,24 @@
-# compliant_controllers_demos
+# Compliant controller demos
 
-ROS 2 Humble demos for `compliant_controllers`. Select a package to open its setup guide.
+ROS 2 Humble examples for [compliant_controllers](https://github.com/smihael/compliant_controllers).
 
-## Robot demos
+| Robot | ROS package | Gazebo | MuJoCo |
+|---|---|:---:|:---:|
+| Franka FR3 | [`fr3_demos`](fr3_demos/) | [<img src="docs/previews/bare-gazebo.png" alt="Franka FR3 in Gazebo" width="112">](fr3_demos/gazebo/)<br>`ROS_DOMAIN_ID=1` | [<img src="docs/previews/bare-mujoco.png" alt="Franka FR3 in MuJoCo" width="112">](fr3_demos/mujoco/)<br>`ROS_DOMAIN_ID=4` |
+| KUKA LBR iiwa14 | [`lbr_demos`](lbr_demos/) | [<img src="docs/previews/lbr-gazebo.png" alt="KUKA LBR iiwa14 in Gazebo" width="112">](lbr_demos/gazebo/)<br>`ROS_DOMAIN_ID=2` | [<img src="docs/previews/lbr-mujoco.png" alt="KUKA LBR iiwa14 in MuJoCo" width="112">](lbr_demos/mujoco/)<br>`ROS_DOMAIN_ID=5` |
+| UR5e | [`ur_demos`](ur_demos/) | [<img src="docs/previews/ur-gazebo.png" alt="UR5e in Gazebo" width="112">](ur_demos/gazebo/)<br>`ROS_DOMAIN_ID=3` | [<img src="docs/previews/ur-mujoco.png" alt="UR5e in MuJoCo" width="112">](ur_demos/mujoco/)<br>`ROS_DOMAIN_ID=6` |
+| Flexiv Rizon 4s | [`flexiv_demos`](flexiv_demos/) | [<img src="docs/previews/flexiv-gazebo.png" alt="Flexiv Rizon 4s in Gazebo" width="112">](flexiv_demos/gazebo/)<br>`ROS_DOMAIN_ID=7` | [<img src="docs/previews/flexiv-mujoco.png" alt="Flexiv Rizon 4s in MuJoCo" width="112">](flexiv_demos/mujoco/)<br>`ROS_DOMAIN_ID=8` |
 
-| Robot | Gazebo | MuJoCo |
-|---|:---:|:---:|
-| Franka FR3 | [<img src="docs/previews/bare-gazebo.png" alt="Franka FR3 in Gazebo" width="112"><br>fr3_gz_sim](fr3_gz_sim/) · 1 | [<img src="docs/previews/bare-mujoco.png" alt="Franka FR3 in MuJoCo" width="112"><br>fr3_mujoco_sim](fr3_mujoco_sim/) · 4 |
-| KUKA LBR iiwa14 | [<img src="docs/previews/lbr-gazebo.png" alt="KUKA LBR iiwa14 in Gazebo" width="112"><br>lbr_gz_sim](lbr_gz_sim/) · 2 | [<img src="docs/previews/lbr-mujoco.png" alt="KUKA LBR iiwa14 in MuJoCo" width="112"><br>lbr_mujoco_sim](lbr_mujoco_sim/) · 5 |
-| UR5e | [<img src="docs/previews/ur-gazebo.png" alt="UR5e in Gazebo" width="112"><br>ur_gz_sim](ur_gz_sim/) · 3 | [<img src="docs/previews/ur-mujoco.png" alt="UR5e in MuJoCo" width="112"><br>ur_mujoco_sim](ur_mujoco_sim/) · 6 |
-| Flexiv Rizon 4s | [<img src="docs/previews/flexiv-gazebo.png" alt="Flexiv Rizon 4s in Gazebo" width="112"><br>flexiv_gz_sim](flexiv_gz_sim/) · 7 | [<img src="docs/previews/flexiv-mujoco.png" alt="Flexiv Rizon 4s in MuJoCo" width="112"><br>flexiv_mujoco_sim](flexiv_mujoco_sim/) · 8 |
+Set `ROS_DOMAIN_ID` to override the Compose defaults.
 
-Previews show static simulator models. Numbers are default ROS domain IDs. Set `ROS_DOMAIN_ID` to override them.
+## Examples
 
-## Use cases
-
-| Preview | Task | Package | Domain |
-|:---:|---|---|---|
-| <img src="docs/previews/surface-gazebo.png" alt="Probe and sloped fixture in Gazebo" width="78"> | Follow a curved surface in Gazebo | [Surface following notebook](examples/surface_following/) | 1 |
-| <img src="docs/previews/bare-gazebo.png" alt="FR3 teleoperation model in Gazebo" width="78"> | Teleoperate the Cartesian controller | [SpaceMouse](examples/spacemouse_teleop/) | 31 |
-| <img src="docs/previews/bare-mujoco.png" alt="FR3 arm model in MuJoCo" width="78"> | Run the FR3 arm | [Hardware bringup](fr3_real/) | 11 |
-| <img src="docs/previews/kwr75b_hand_d405-wrist.png" alt="Kunwei, Hand and D405 in MuJoCo" width="78"> | Choose an FR3 tool assembly | [FZI presets](fr3_tools/) | 191 mock, 11 hardware |
+| Model | Example | ROS_DOMAIN_ID |
+|:---:|---|---|
+| <img src="docs/previews/surface-gazebo.png" alt="FR3 simulation" width="72"> | [Surface following in Gazebo](examples/surface_following/) | 1 |
+| <img src="docs/previews/bare-gazebo.png" alt="FR3 simulation" width="72"> | [SpaceMouse teleoperation](examples/spacemouse_teleop/) | 31 |
+| <img src="docs/previews/bare-mujoco.png" alt="FR3 simulation" width="72"> | [FR3 hardware and RViz](fr3_demos/hardware.md) | 11 |
+| <img src="docs/previews/kwr75b_hand_d405-wrist.png" alt="FR3 simulation" width="72"> | [FR3 tool presets](fr3_demos/) | 191 (mock), 11 (hardware) |
 
 <details>
 <summary>FR3 tool presets in MuJoCo</summary>
@@ -35,65 +33,35 @@ Use `local.launch.py assembly:=kwr75b_hand_d405`. The D405 body is a simplified 
 
 </details>
 
-## Build notes
+## ROS 2 workspace
 
-The simulation packages install helpers from [`common/`](common/). During CMake configuration, demo packages
-need to find a sibling `common/` directory.
-
-Native build example:
+Run the UR5e in Gazebo from a workspace with this repository at
+`src/compliant_controllers_demos`. Skip `vcs import` if the controller sources are present.
 
 ```bash
-colcon build --packages-select fr3_gz_sim
+source /opt/ros/humble/setup.bash
+vcs import src < src/compliant_controllers_demos/controllers.repos
+rosdep install --from-paths src/{compliant_controllers,compliant_controllers_msgs,ros2_control_robot_dynamics,compliant_controllers_demos/ur_demos} \
+  --ignore-src --skip-keys "mujoco_ros2_control mujoco_ros2_control_msgs" -y
+colcon build --packages-up-to ur_demos --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+source install/setup.bash
+export ROS_DOMAIN_ID=3
+ros2 launch ur_demos ur_gz.launch.py ur_type:=ur5e
 ```
 
-## Docker quickstart
+Keep `common/` alongside the robot packages. For a local FR3 preview,
+see [FR3 workspace setup](fr3_demos/#prepare-dependencies).
 
-Build the shared controller image once from the `compliant_controllers_demos` directory:
+## Docker
+
+From the repository root, build the shared image and start a simulator.
 
 ```bash
 docker build -t compliant-controllers:humble-desktop-full .
-```
-
-The build imports the `dev` branches from [`controllers.repos`](controllers.repos).
-For the FR3 demo revisions, run `vcs import src --input src/compliant_controllers_demos/repositories.yaml` from a fresh workspace containing this repository.
-The demo commands use the `send_*.py` executables from
-`compliant_controllers` 0.0.3. Rebuild the shared image when upgrading from
-0.0.2. The image runs on ROS 2 Humble.
-Build dependent images again after rebuilding it.
-
-To build the shared image from the committed versions in your local workspace,
-run this from the same directory:
-
-```bash
-(
-  set -euo pipefail
-  snapshot="$(mktemp -d)"
-  trap 'rm -rf -- "$snapshot"' EXIT
-  for package in compliant_controllers compliant_controllers_msgs ros2_control_robot_dynamics; do
-    revision="$(git -C "../$package" rev-parse HEAD)"
-    mkdir -p "$snapshot/src/$package"
-    git -C "../$package" archive "$revision" | tar -x -C "$snapshot/src/$package"
-    printf '%s %s\n' "$package" "$revision" >> "$snapshot/source-revisions.txt"
-  done
-  docker build --build-arg CONTROLLER_SOURCES=workspace-sources \
-    --build-context "controller_workspace=$snapshot" \
-    -t compliant-controllers:humble-desktop-full .
-)
-```
-
-From any simulation demo directory:
-
-```bash
+cd ur_demos/gazebo
 docker compose up --build
 ```
 
-For a one-shot Cartesian command smoke test:
-
-```bash
-docker compose --profile demo up
-```
-
-Once the simulation is healthy, the `demo` service sends a single command to
-move the end effector 5 mm along the robot base frame's positive X axis
-from its current position, keeping the target Y, Z, and orientation unchanged.
-The arm should make a small movement and then hold the new target pose.
+The default build uses the `dev` branches in [controllers.repos](controllers.repos).
+For local commits, run [`./build-image.sh`](build-image.sh) in place of the first command.
+It reads the three sibling repositories from `CONTROLLER_SRC` (default `..`).

@@ -1,0 +1,11 @@
+**
+!common/**
+!flexiv_demos/CMakeLists.txt
+!flexiv_demos/package.xml
+!flexiv_demos/gazebo/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/build
+**/install
+**/log

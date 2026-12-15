@@ -1,0 +1,69 @@
+name: fr3-hardware
+x-service: &service
+  pull_policy: never
+  user: "${USER_UID:-1000}:${USER_GID:-1000}"
+  network_mode: host
+  ipc: host
+  init: true
+  stop_signal: SIGINT
+  environment:
+    HOME: /tmp
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
+services:
+  model:
+    <<: *service
+    image: ai-fr3:fzi
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=model",
+              "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}"]
+  robot:
+    <<: *service
+    image: ai-fr3:robot
+    depends_on: [model]
+    cpuset: "${FRANKA_CPUSET:-27}"
+    cap_add: [SYS_NICE]
+    ulimits:
+      rtprio: 99
+      rttime: -1
+      memlock: ${FRANKA_MEMLOCK:-8428281856}
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=robot",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}",
+              "robot_ip:=${ROBOT_IP:?Set ROBOT_IP}", "controller:=${CONTROLLER_NAME:-cartesian_impedance_controller}",
+              "start_controller:=${START_CONTROLLER:-false}"]
+  hand:
+    <<: *service
+    profiles: [hand]
+    image: ai-fr3:robot
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=accessories",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "driver:=hand", "robot_ip:=${ROBOT_IP}"]
+  kunwei:
+    <<: *service
+    profiles: [kwr75b]
+    image: ai-fr3:kunwei
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=accessories",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "driver:=kwr75b",
+              "sensor_host:=${KUNWEI_HOST:-192.168.1.88}", "sensor_port:=${KUNWEI_PORT:-5152}"]
+  camera:
+    <<: *service
+    profiles: [d405]
+    image: ai-fr3:camera
+    volumes: ["/dev/bus/usb:/dev/bus/usb"]
+    device_cgroup_rules: ["c 189:* rmw"]
+    group_add: ["${USB_GID:-46}"]
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=accessories",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "driver:=d405",
+              "camera_serial_no:=${CAMERA_SERIAL:-auto}"]
+  onrobot:
+    <<: *service
+    profiles: [onrobot]
+    image: ai-fr3:onrobot
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=accessories",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "driver:=onrobot",
+              "onrobot_ip_address:=${ONROBOT_IP:-}", "onrobot_port:=${ONROBOT_PORT:-49152}"]
+  robotiq:
+    <<: *service
+    profiles: [robotiq]
+    image: ai-fr3:robotiq
+    devices: ["${ROBOTIQ_PORT:-/dev/ttyUSB0}:/dev/ttyUSB0"]
+    group_add: ["${SERIAL_GID:-20}"]
+    command: ["ros2", "launch", "fr3_demos", "local.launch.py", "component:=accessories",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "driver:=robotiq"]
