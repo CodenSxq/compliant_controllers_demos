@@ -1,3 +1,5 @@
+> **Deprecated.** Use [fr3_tools](../fr3_tools/README.md) and its `local.launch.py assembly:=onrobot_robotiq` preset. The legacy launch below retains its original hardware defaults.
+
 # Franka FR3 with OnRobot HEX and Robotiq 2F-85
 
 Real FR3 with an OnRobot HEX sensor and Robotiq 2F-85 serial gripper, built on

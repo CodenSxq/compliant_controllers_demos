@@ -1,3 +1,5 @@
+> **Deprecated.** Use [fr3_tools](../fr3_tools/README.md) and its `local.launch.py assembly:=onrobot` preset. The legacy launch below retains its original hardware defaults.
+
 # Franka FR3 with OnRobot HEX
 
 Real FR3 with an OnRobot HEX force/torque sensor, built on

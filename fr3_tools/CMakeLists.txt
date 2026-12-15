@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.12)
+project(fr3_tools)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+ament_python_install_package(${PROJECT_NAME})
+set(share share/${PROJECT_NAME})
+install(DIRECTORY launch DESTINATION ${share} PATTERN "__pycache__" EXCLUDE PATTERN "*.in" EXCLUDE)
+install(PROGRAMS scripts/srdf_publisher.py scripts/mounted_model.py
+  ../fr3_kwr75b_d405/scripts/republish_tcp_wrench.py DESTINATION lib/${PROJECT_NAME})
+
+# Keep the legacy demos usable with one copy of each model in this repository.
+# No legacy package has to be built or installed.
+install(DIRECTORY ../fr3_kwr75b_d405/meshes ../fr3_kwr75b_d405/config DESTINATION ${share})
+foreach(demo fr3_kwr75b_d405 fr3_onrobot fr3_robotiq fr3_onrobot_robotiq)
+  file(GLOB files CONFIGURE_DEPENDS "../${demo}/urdf/*.xacro")
+  foreach(file IN LISTS files)
+    get_filename_component(name "${file}" NAME)
+    file(READ "${file}" xml)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+    string(REPLACE "package://fr3_kwr75b_d405/" "package://fr3_tools/" xml "${xml}")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${name}" "${xml}")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${name}" DESTINATION ${share}/urdf)
+  endforeach()
+endforeach()
+ament_package()

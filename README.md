@@ -5,10 +5,7 @@ Collection of ROS 2 demo packages for `compliant_controllers`.
 ## Packages
 
 - [`fr3_real`](fr3_real/): real FR3 Docker image and Compose setup with configurable FCI address, CPU affinity, and real-time limits.
-- [`fr3_onrobot`](fr3_onrobot/): real FR3 with OnRobot HEX force/torque sensor.
-- [`fr3_robotiq`](fr3_robotiq/): real FR3 with Robotiq 2F-85 serial gripper.
-- [`fr3_onrobot_robotiq`](fr3_onrobot_robotiq/): combined sensor and gripper.
-- [`fr3_kwr75b_d405`](fr3_kwr75b_d405/): real FR3 with a KWR75B force/torque sensor, Franka Hand and D405 holder.
+- [`fr3_tools`](fr3_tools/): FZI models, nine local FR3 launch presets, and controller configuration.
 - [`fr3_gz_sim`](fr3_gz_sim/): FR3 Gazebo launch and controller setup.
 - [`fr3_mujoco_sim`](fr3_mujoco_sim/): FR3 MuJoCo Docker demo.
 - [`lbr_mujoco_sim`](lbr_mujoco_sim/): iiwa14 MuJoCo Docker demo.

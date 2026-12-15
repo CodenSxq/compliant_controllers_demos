@@ -1,0 +1,21 @@
+repositories:
+  kunwei_ft_driver:
+    type: git
+    url: https://github.com/RLCL-EIT/kunwei_ft_driver.git
+    version: b39ceef18e6af3bad92a46d1806521208683bdb6
+  onrobot_ft_ros2:
+    type: git
+    url: https://github.com/smihael/onrobot_ft_ros2.git
+    version: 1b3a064dda926c58da079a1baf66c2036af41072
+  ros2_net_ft_driver:
+    type: git
+    url: https://github.com/gbartyzel/ros2_net_ft_driver.git
+    version: 9e8c0c872172c6f594eece68a2c1c5598fc81b4b
+  ros2_robotiq_gripper:
+    type: git
+    url: https://github.com/PickNikRobotics/ros2_robotiq_gripper.git
+    version: a29c69b7516b7a97737b5e43e118e6598ace0832
+  serial:
+    type: git
+    url: https://github.com/tylerjw/serial.git
+    version: d8d160678aa0b31cdf467c052b954fa287cc6cdf

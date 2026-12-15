@@ -1,0 +1,62 @@
+diff --git a/tool_change_manager/CMakeLists.txt b/tool_change_manager/CMakeLists.txt
+index 18a69c4..c2f5cc6 100644
+--- a/tool_change_manager/CMakeLists.txt
++++ b/tool_change_manager/CMakeLists.txt
+@@ -47,7 +47,7 @@ target_compile_features(tool_change_manager
+ )
+ target_link_libraries(tool_change_manager
+   fmt::fmt
+-  tinyxml2::tinyxml2
++  tinyxml
+ )
+ ament_target_dependencies(tool_change_manager
+   ${ROS_DEPENDENCIES}
+diff --git a/tool_change_manager/src/description_builder.cpp b/tool_change_manager/src/description_builder.cpp
+index 1bf4d9a..8443036 100644
+--- a/tool_change_manager/src/description_builder.cpp
++++ b/tool_change_manager/src/description_builder.cpp
+@@ -60,12 +60,12 @@ RobotDescription DescriptionBuilder::buildDescription(
+   const auto urdf = buildRobotDescription(base, tools);
+
+   // Print URDF
+-  std::unique_ptr<tinyxml2::XMLDocument> urdf_document{urdf::exportURDF(*urdf)};
+-  tinyxml2::XMLPrinter printer;
++  std::unique_ptr<TiXmlDocument> urdf_document{urdf::exportURDF(*urdf)};
++  TiXmlPrinter printer;
+   urdf_document->Accept(&printer);
+
+   return RobotDescription{
+-    std::string{printer.CStr(), static_cast<std::size_t>(printer.CStrSize() - 1)},
++    std::string{printer.CStr()},
+     buildRobotDescriptionSemantic(base, tools, partial_tool_groups, *urdf)};
+ }
+
+diff --git a/tool_change_manager/src/param_interface.cpp b/tool_change_manager/src/param_interface.cpp
+index 14b3bf3..6f48dde 100644
+--- a/tool_change_manager/src/param_interface.cpp
++++ b/tool_change_manager/src/param_interface.cpp
+@@ -43,9 +43,9 @@ ParamInterface::ParamInterface(const rclcpp::Node::SharedPtr& node, rclcpp::Logg
+   : m_log{std::move(log)}
+   , m_param_cbg{node->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive)}
+   , m_urdf_client{std::make_shared<rclcpp::AsyncParametersClient>(
+-      node, "robot_state_publisher", rclcpp::ParametersQoS{}, m_param_cbg)}
++      node, "robot_state_publisher", rmw_qos_profile_parameters, m_param_cbg)}
+   , m_srdf_client{std::make_shared<rclcpp::AsyncParametersClient>(
+-      node, "srdf_publisher", rclcpp::ParametersQoS{}, m_param_cbg)}
++      node, "srdf_publisher", rmw_qos_profile_parameters, m_param_cbg)}
+ {
+   waitForServices("robot_state_publisher", *m_urdf_client);
+   waitForServices("srdf_publisher", *m_srdf_client);
+diff --git a/tool_change_manager/src/tool_change_manager.cpp b/tool_change_manager/src/tool_change_manager.cpp
+index f27c91c..26406e2 100644
+--- a/tool_change_manager/src/tool_change_manager.cpp
++++ b/tool_change_manager/src/tool_change_manager.cpp
+@@ -138,7 +138,7 @@ ToolChangeManager::ToolPathMsg ToolChangeManager::readToolPath(const std::string
+                                                                rclcpp::Node& node) const
+ {
+   const auto motions_param = fmt::format("{}.motions", prefix);
+-  node.declare_parameter<std::vector<std::string>>(motions_param);
++  node.declare_parameter<std::vector<std::string>>(motions_param, std::vector<std::string>{});
+   const auto motions = node.get_parameter_or<std::vector<std::string>>(motions_param, {});
+
+   const auto tip_link_param = fmt::format("{}.tip_link", prefix);

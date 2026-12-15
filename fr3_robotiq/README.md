@@ -1,3 +1,5 @@
+> **Deprecated.** Use [fr3_tools](../fr3_tools/README.md) and its `local.launch.py assembly:=robotiq` preset. The legacy launch below retains its original hardware defaults.
+
 # Franka FR3 with Robotiq 2F-85
 
 Real FR3 with a Robotiq 2F-85 serial gripper, built on

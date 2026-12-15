@@ -1,3 +1,5 @@
+> **Deprecated.** Use [fr3_tools](../fr3_tools/README.md) and its `local.launch.py assembly:=kwr75b_hand_d405` preset. The legacy launch below retains its original hardware defaults.
+
 # FR3 with KWR75B
 
 FR3 demo with a Kunwei KWR75B force/torque sensor, a 6 mm ISO 9409-1-50-4 adapter, a Franka Hand and a D405 holder.

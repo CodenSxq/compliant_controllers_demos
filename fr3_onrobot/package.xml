@@ -12,5 +12,8 @@
   <exec_depend>franka_description</exec_depend>
   <exec_depend>onrobot_ft_ros2</exec_depend>
   <exec_depend>net_ft_description</exec_depend>
-  <export><build_type>ament_cmake</build_type></export>
+  <export>
+    <deprecated>Use fr3_tools local.launch.py assembly:=onrobot</deprecated>
+    <build_type>ament_cmake</build_type>
+  </export>
 </package>
