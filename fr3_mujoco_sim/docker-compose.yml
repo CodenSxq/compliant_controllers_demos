@@ -7,12 +7,12 @@ services:
       network: host
       args:
         BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
-    image: compliant-controllers:fr3-mujoco-sim
+    image: "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
     init: true
     network_mode: host
     ipc: host
     environment:
-      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-4}"
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
       MUJOCO_HEADLESS: "true"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
@@ -23,13 +23,13 @@ services:
       start_period: 30s
   demo:
     profiles: [demo]
-    image: compliant-controllers:fr3-mujoco-sim
+    image: "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
     pull_policy: never
     init: true
     network_mode: host
     ipc: host
     environment:
-      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-4}"
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
     depends_on:
       fr3-mujoco:
         condition: service_healthy
@@ -59,13 +59,13 @@ services:
       - k_rot:=20.0
   smoke-test:
     profiles: [test]
-    image: compliant-controllers:fr3-mujoco-sim
+    image: "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
     pull_policy: never
     init: true
     network_mode: host
     ipc: host
     environment:
-      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-4}"
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
     depends_on:
       fr3-mujoco:
         condition: service_healthy

@@ -1,0 +1,29 @@
+ARG ROBOT_IMAGE=ai-fr3:robot
+FROM ${ROBOT_IMAGE} AS base
+WORKDIR /extension
+# No driver starts by default. Compose selects the matching launch and device.
+CMD ["ros2", "pkg", "list"]
+
+FROM base AS kunwei
+COPY --from=dependencies kunwei_ft_driver src/kunwei_ft_driver
+RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+
+FROM base AS onrobot
+COPY --from=dependencies onrobot_ft_ros2 src/onrobot_ft_ros2
+RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+
+FROM base AS robotiq
+RUN --mount=from=dependencies,target=/deps \
+    if [ -d /deps/debs/robotiq ]; then dpkg -i /deps/debs/robotiq/*.deb; else \
+    apt-get update && apt-get install -y --no-install-recommends ros-humble-gripper-controllers \
+    && rm -rf /var/lib/apt/lists/*; fi
+COPY --from=dependencies serial src/serial
+COPY --from=dependencies robotiq_driver src/robotiq_driver
+COPY --from=dependencies robotiq_controllers src/robotiq_controllers
+RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+
+FROM base AS camera
+RUN --mount=from=dependencies,target=/deps \
+    if [ -d /deps/debs/camera ]; then dpkg -i /deps/debs/camera/*.deb; else \
+    apt-get update && apt-get install -y --no-install-recommends ros-humble-realsense2-camera \
+    && rm -rf /var/lib/apt/lists/*; fi

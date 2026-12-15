@@ -1,0 +1,13 @@
+**
+!fr3_real/
+!fr3_real/launch/
+!fr3_real/launch/**
+!fr3_real/config/
+!fr3_real/config/**
+!fr3_real/scripts/
+!fr3_real/scripts/**
+!fr3_real/CMakeLists.txt
+!fr3_real/package.xml
+!fr3_real/entrypoint.sh
+**/__pycache__
+**/*.pyc

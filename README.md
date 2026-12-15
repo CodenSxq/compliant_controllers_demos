@@ -5,7 +5,7 @@ Collection of ROS 2 demo packages for `compliant_controllers`.
 ## Packages
 
 - [`fr3_real`](fr3_real/): real FR3 Docker image and Compose setup with configurable FCI address, CPU affinity, and real-time limits.
-- [`fr3_tools`](fr3_tools/): FZI models, nine local FR3 launch presets, and controller configuration.
+- [`fr3_tools`](fr3_tools/): FZI models, nine local FR3 launch presets, controller configuration and separate Compose services for the arm, grippers, sensors and camera.
 - [`fr3_gz_sim`](fr3_gz_sim/): FR3 Gazebo launch and controller setup.
 - [`fr3_mujoco_sim`](fr3_mujoco_sim/): FR3 MuJoCo Docker demo.
 - [`lbr_mujoco_sim`](lbr_mujoco_sim/): iiwa14 MuJoCo Docker demo.

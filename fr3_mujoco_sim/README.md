@@ -18,8 +18,16 @@ cd fr3_mujoco_sim
 docker compose up --build -d --wait
 ```
 
-Default startup is headless. Set `ROS_DOMAIN_ID` if needed (default: `4`).
+Default startup is headless. Set `MUJOCO_ROS_DOMAIN_ID` in the Compose
+project's `.env` to fix the simulator's domain independently of the shell.
+Without that setting, Compose uses `ROS_DOMAIN_ID` or defaults to `4`.
 Set `FRANKA_BASE_IMAGE` to override the shared base image.
+To run an already built image, set `FR3_MUJOCO_IMAGE` to its full tag and
+use `docker compose up --no-build -d --wait`.
+
+For RViz on a separate workstation, use the
+[FR3 workstation viewer](../fr3_real/README.md#view-the-headless-deployment-from-the-workstation) with
+`target:=mujoco` and the same ROS domain as the simulator.
 
 ## Basic commands
 

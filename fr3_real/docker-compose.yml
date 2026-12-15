@@ -1,11 +1,11 @@
 services:
   controllers:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: fr3_real/Dockerfile
       network: host
       args:
-        BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
+        BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:fr3-control-base}"
     image: compliant-controllers:fr3-real
     user: "${USER_UID:-1000}:${USER_GID:-1000}"
     working_dir: /controllers_ws
@@ -30,6 +30,8 @@ services:
       ROBOT_IP: "${ROBOT_IP:?Set ROBOT_IP in your local .env or shell}"
       LOAD_GRIPPER: "${LOAD_GRIPPER:-false}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
+      START_CONTROLLER: "${START_CONTROLLER:-false}"
+      CONTROL_FRAME: "${CONTROL_FRAME:-fr3_link8}"
       COMPLIANCE_FRAME: "${COMPLIANCE_FRAME:-}"
       ROS_DISTRO: humble
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
@@ -37,12 +39,3 @@ services:
       QT_X11_NO_MITSHM: "1"
       HOME: /tmp/franka-home
       ROS_LOG_DIR: /tmp/franka-home/.ros/log
-    command:
-      - bash
-      - -c
-      - |
-        exec ros2 launch fr3_real bringup.launch.py \
-          robot_ip:="$${ROBOT_IP}" \
-          load_gripper:="$${LOAD_GRIPPER}" \
-          controller_name:="$${CONTROLLER_NAME}" \
-          compliance_frame:="$${COMPLIANCE_FRAME}"

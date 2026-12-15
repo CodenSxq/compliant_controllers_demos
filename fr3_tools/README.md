@@ -1,9 +1,11 @@
 # FR3 tools on ROS 2 Humble
 
 Use one preset for the mounted assembly. The default local launch publishes
-the model with synthetic joint states. No accessory driver starts by default.
+the model with synthetic joint states. The default Compose file uses
+`mock_components/GenericSystem` in an isolated network namespace. Neither
+starts an accessory driver.
 
-| `assembly` | Mounted assembly | Default TCP | Accessories |
+| `assembly` | Mounted assembly | Default TCP | Extra images to build |
 |---|---|---|---|
 | `bare` | Flange | `fr3_link8` | — |
 | `hand` | Franka Hand | `fr3_hand_tcp` | — |
@@ -103,3 +105,55 @@ ros2 service call "$service" tool_change_interfaces/srv/SetTool \
 ros2 service call "$service" tool_change_interfaces/srv/SetTool \
   "{tool_name: hand, parent_link: hand_dock}"
 ```
+
+## Docker and Compose
+
+Build the [FR3 underlay](../fr3_real/README.md) first or set `FRANKA_IMAGE`
+to a compatible Humble image with `/controllers_ws/install/setup.bash`.
+From the workspace root with `DEMOS` and `DEPS` set, run
+
+```bash
+cd "$DEMOS/fr3_tools/deploy"
+bash build.bash "$DEPS" kunwei camera onrobot robotiq
+export ASSEMBLY=kwr75b_hand_d405
+docker compose up -d
+docker compose exec -T robot /fr3-entrypoint ros2 run fr3_real tcp_pivot.py
+docker compose down
+```
+
+[Dockerfile.robot](deploy/Dockerfile.robot) overlays the pinned controllers
+and models. [Dockerfile.fzi](deploy/Dockerfile.fzi) adds the manager and
+interfaces. [Dockerfile.accessories](deploy/Dockerfile.accessories) has
+independent driver targets. Omit unused targets from the build command.
+The Hand uses the existing Franka gripper package. Docker builds use apt
+for missing runtime dependencies. For offline builds supply complete
+matching Debian package sets under `$DEPS/debs/{fzi,robotiq,camera}`.
+
+[compose.yaml](deploy/compose.yaml) is the isolated mock stack.
+[compose.hardware.yaml](deploy/compose.hardware.yaml) is a separate deployment
+with host networking. Use `hardware.bash` to select only the Compose profiles
+for the mounted assembly. This command renders the configuration without
+starting services.
+
+```bash
+ROBOT_IP=example.invalid bash hardware.bash kwr75b_hand_d405 config --services
+```
+
+For deployment export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.
+Set `FRANKA_CPUSET`, `USER_UID`, `USER_GID`, `ROS_DOMAIN_ID` and `TCP` as
+needed. Sensor options include `KUNWEI_HOST`, `KUNWEI_PORT`, `ONROBOT_PORT`,
+`CAMERA_SERIAL`, `USB_GID`, `ROBOTIQ_PORT` and `SERIAL_GID`. The camera
+service alone receives USB bus access and only Robotiq maps a serial port.
+Use `bash hardware.bash ASSEMBLY up -d` for a real deployment and
+`bash hardware.bash ASSEMBLY down` before changing assemblies.
+The default `START_CONTROLLER=false` leaves the impedance controller inactive.
+It does not disable hardware communication.
+
+## Offline regression
+
+From the sourced workspace root, run `bash "$DEMOS/fr3_tools/tests/offline.bash"`.
+This checks Compose and plugin separation, FZI attach/detach, URDF, TF and
+SRDF frames, invalid attachments, every mock controller preset, and the
+Hand pivot round trip. It uses localhost domains 191 and 193 and writes to
+`reports/fr3_migration`. Run it with those domains free. GenericSystem
+does not simulate contact, load calibration, or device communication.
