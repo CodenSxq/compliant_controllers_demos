@@ -45,6 +45,7 @@ docker build -t compliant-controllers:humble-desktop-full .
 ```
 
 The build imports the `dev` branches from [`controllers.repos`](controllers.repos).
+For the FR3 demo revisions, run `vcs import src --input src/compliant_controllers_demos/repositories.yaml` from a fresh workspace containing this repository.
 The demo commands use the `send_*.py` executables from
 `compliant_controllers` 0.0.3. Rebuild the shared image when upgrading from
 0.0.2. The image runs on ROS 2 Humble.

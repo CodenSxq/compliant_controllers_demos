@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_tool_stack">
+  <xacro:include filename="fr3_arm.urdf.xacro"/>
+  <xacro:include filename="tool_stack.xacro"/>
+  <xacro:arg name="sensor_prefix" default="ft_sensor"/>
+  <xacro:arg name="show_fasteners" default="false"/>
+  <xacro:arg name="holder_xyz" default="auto"/>
+  <xacro:arg name="holder_rpy" default="auto"/>
+  <xacro:arg name="camera_fork_angle_deg" default="0"/>
+  <xacro:arg name="show_camera" default="true"/>
+  <xacro:arg name="tool_stack" default="kwr75b,hand,d405"/>
+  <xacro:fr3_tool_stack stack="$(arg tool_stack)" sensor_frame="$(arg sensor_prefix)"
+    holder_xyz="$(arg holder_xyz)" holder_rpy="$(arg holder_rpy)"
+    camera_fork_angle_deg="$(arg camera_fork_angle_deg)"
+    show_camera="$(arg show_camera)" show_fasteners="$(arg show_fasteners)"/>
+</robot>

@@ -43,8 +43,15 @@ def setup(context):
             raise ValueError(f'{name} must be true, false or auto')
         return text == 'true'
 
-    start_hand, start_sensor = flag('start_hand'), flag('start_sensor')
-    start_camera = flag('start_camera')
+    stack = value('tool_stack') or (
+        'kwr75b,hand,d405' if value('tool') == 'd405' else 'kwr75b,hand')
+    tools = stack.split(',')
+    has_sensor = 'kwr75b' in tools
+    has_hand = 'hand' in tools
+    has_camera = 'd405' in tools
+    start_hand = flag('start_hand') and has_hand
+    start_sensor = flag('start_sensor') and has_sensor
+    start_camera = flag('start_camera') and has_camera
     if mode == 'view' and start_hand:
         raise ValueError('start_hand is real hardware; use mode:=real to connect to it')
     if mode == 'real' and not value('robot_ip'):
@@ -59,28 +66,33 @@ def setup(context):
     share = Path(get_package_share_directory('fr3_kwr75b_d405'))
     description_file = share/'urdf/fr3_kwr75b_d405.urdf.xacro'
     mappings = {name: value(name) for name in
-                ('sensor_prefix', 'holder_xyz', 'holder_rpy', 'show_camera', 'show_fasteners')}
+                ('sensor_prefix', 'holder_xyz', 'holder_rpy', 'camera_fork_angle_deg',
+                 'show_camera', 'show_fasteners', 'publish_world')}
+    mappings['tool_stack'] = stack
+    namespace = 'fr3_kwr75b_d405' if mode == 'view' else 'fr3'
+    prefix = 'fr3_kwr75b_d405_view/' if mode == 'view' else ''
+
     actions = []
     if mode == 'view':
         description = xacro.process_file(str(description_file), mappings={
             **mappings, 'ros2_control': 'false'}).toxml()
         actions.extend([
             Node(package='robot_state_publisher', executable='robot_state_publisher',
-                 namespace='fr3_kwr75b_d405', name='state_publisher', output='screen',
+                 namespace=namespace, name='state_publisher', output='screen',
                  parameters=[{'robot_description': ParameterValue(description, value_type=str),
-                              'frame_prefix': 'fr3_kwr75b_d405_view/'}]),
+                              'frame_prefix': prefix}]),
             Node(package='joint_state_publisher', executable='joint_state_publisher',
-                 namespace='fr3_kwr75b_d405', name='joint_state_publisher', output='screen',
+                 namespace=namespace, name='joint_state_publisher', output='screen',
                  parameters=[{'robot_description': ParameterValue(description, value_type=str),
                               'rate': 10, 'zeros.fr3_joint2': -0.7853981633974483,
                               'zeros.fr3_joint4': -2.356194490192345,
                               'zeros.fr3_joint6': 1.5707963267948966,
                               'zeros.fr3_joint7': 0.7853981633974483,
-                              'zeros.fr3_finger_joint1': 0.025}]),
+                              **({'zeros.fr3_finger_joint1': 0.025} if has_hand else {})}]),
         ])
     else:
         arguments = {name: value(name) for name in (
-            'robot_ip', 'controller_name', 'control_cpu', 'control_frame', 'compliance_frame',
+            'robot_ip', 'controller_name', 'start_controller', 'control_cpu', 'control_frame', 'compliance_frame',
             'robot_profile_file', 'friction_compensation_profile',
             'friction_compensation_enabled')}
         arguments.update(description_file=str(description_file),
@@ -93,7 +105,6 @@ def setup(context):
                 'robot_ip': value('robot_ip'), 'robot_type': 'fr3',
                 'namespace': 'fr3', 'use_fake_hardware': 'false'}))
 
-    prefix = 'fr3_kwr75b_d405_view/' if mode == 'view' else ''
     camera_model = value('camera_model').strip().upper()
     if not re.fullmatch(r'[A-Z][A-Z0-9]*', camera_model):
         raise ValueError('camera_model must be a model number such as D405 or D435I')
@@ -117,8 +128,10 @@ def setup(context):
             'base_frame_id': 'link',
             'publish_tf': 'true',
         })]))
-        camera_xyz = value('camera_mount_xyz').split()
-        camera_rpy = value('camera_mount_rpy').split()
+        with (share/'config/d405_tool.yaml').open(encoding='utf-8') as stream:
+            camera_mount = yaml.safe_load(stream)['platform' if has_sensor else 'hand']
+        camera_xyz = (value('camera_mount_xyz') or camera_mount['camera_mount_xyz']).split()
+        camera_rpy = (value('camera_mount_rpy') or camera_mount['camera_mount_rpy']).split()
         if len(camera_xyz) != 3 or len(camera_rpy) != 3:
             raise ValueError('camera_mount_xyz and camera_mount_rpy each require three numbers')
         for coordinate in camera_xyz + camera_rpy:
@@ -140,6 +153,7 @@ def setup(context):
             'publish_visualization': value('rviz'),
             'visualization_rate': value('visualization_rate'),
         }))
+    if start_sensor and has_hand:
         actions.append(Node(
             package='fr3_kwr75b_d405', executable='republish_tcp_wrench.py',
             output='screen', parameters=[{
@@ -161,17 +175,20 @@ def setup(context):
         vm['Global Options']['Fixed Frame'] = prefix+'fr3_link0'
         for display in vm['Displays']:
             if display['Class'] == 'rviz_default_plugins/RobotModel':
+                display['Name'] = 'FR3 and tool stack'
                 display['TF Prefix'] = prefix.rstrip('/')
-                display['Description Topic']['Value'] = (
-                    '/fr3_kwr75b_d405/robot_description' if mode == 'view' else '/fr3/robot_description')
+                display['Description Topic']['Value'] = f'/{namespace}/robot_description'
             if display['Class'] == 'rviz_default_plugins/Axes':
+                display['Enabled'] = has_sensor
                 frame = display['Reference Frame']
                 if frame.startswith('ft_sensor'):
                     frame = sensor_prefix + frame[len('ft_sensor'):]
                 display['Reference Frame'] = prefix+frame
             if display['Class'] == 'rviz_default_plugins/Wrench':
+                display['Enabled'] = start_sensor
                 display['Topic']['Value'] = '/'+sensor_prefix+'/wrench_visualization'
             if display['Class'] == 'rviz_default_plugins/Image':
+                display['Enabled'] = start_camera
                 display['Topic']['Value'] = camera_topic_prefix + '/color/image_raw'
         vm['Views']['Current']['Target Frame'] = prefix+'fr3_link8'
         runtime = tempfile.TemporaryDirectory(prefix='fr3-kwr75b-rviz-')
@@ -191,6 +208,7 @@ def setup(context):
 def generate_launch_description():
     defaults = [
         ('mode', 'real', 'real starts the shared fr3_real bringup; view previews the assembly'),
+        ('publish_world', 'true', 'Publish the fixed world-to-base joint; false leaves base as the root'),
         ('robot_ip', '192.168.1.1', 'FCI IP or hostname'),
         ('sensor_prefix', 'ft_sensor', 'Relative ROS prefix for sensor topics, zero service and frames'),
         ('sensor_host', '192.168.1.88', 'Kunwei TCP address'),
@@ -202,17 +220,19 @@ def generate_launch_description():
         ('start_camera', 'true', 'Start the RealSense driver; auto enables it only in real mode'),
         ('camera_model', 'D405', 'RealSense model number used for device_type selection, e.g. D405 or D435I'),
         ('camera_serial_no', '', 'Optional RealSense serial number to select among cameras of the same model'),
-        ('camera_mount_xyz', '0.0149540784861047 0 0.0410267986812785', 'Camera base origin in d405_holder, metres; CAD preview until calibrated'),
-        ('camera_mount_rpy', '0 0.4363323129985824 0', 'Camera base orientation in d405_holder, radians; CAD preview until calibrated'),
+        ('camera_fork_angle_deg', '0', 'Platform fork angle about TCP +Z in degrees: 0 is front (+X), 180 is opposite'),
+        ('camera_mount_xyz', '', 'Camera base origin in d405_holder in metres; empty uses the CAD preview pose'),
+        ('camera_mount_rpy', '', 'Camera base orientation in d405_holder in radians; empty uses the CAD preview pose'),
         ('camera_name', '', 'RealSense node name and frame prefix; empty uses lowercase camera_model'),
         ('camera_namespace', '', 'Optional RealSense ROS namespace'),
         ('visualization_rate', '30.0', 'Wrench display output cap; full-rate output unchanged'),
-        ('holder_xyz', '0.02045 0 0.0175', 'Holder source origin in Hand frame, metres'),
-        ('holder_rpy', '3.141592653589793 -1.5707963267948966 0', 'Holder CAD axes to Hand axes, radians'),
+        ('holder_xyz', 'auto', 'Holder mesh origin relative to its parent, metres'),
+        ('holder_rpy', 'auto', 'Holder mesh orientation relative to its parent, radians'),
         ('show_camera', 'true', 'Show source camera envelope and uncalibrated preview optical frame'),
         ('show_fasteners', 'false', 'Show attachment screw paths, including two camera M3 screws'),
         ('rviz', 'true', 'Start RViz'),
         ('controller_name', 'cartesian_impedance_controller', 'Passed to fr3_real in real mode'),
+        ('start_controller', 'true', 'Activate the controller after configuration'),
         ('control_cpu', 'auto', '1 kHz control CPU: auto selects the highest eligible isolated CPU first; empty inherits'),
         ('control_frame', 'fr3_link8', 'Controller frame; e.g.fr3_hand_tcp if desired'),
         ('compliance_frame', '', 'Passed to fr3_real'),
@@ -223,4 +243,10 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(name, default_value=default, description=description)
         for name, default, description in defaults
-    ]+[OpaqueFunction(function=setup)])
+    ]+[
+        DeclareLaunchArgument('tool_stack', default_value='',
+                              description='Comma-separated tools from flange outward. Empty uses the tool argument.'),
+        DeclareLaunchArgument('tool', default_value='d405', choices=['d405', 'none'],
+                              description='Compatibility option for including the D405 on the KWR75B and Hand stack'),
+        OpaqueFunction(function=setup),
+    ])

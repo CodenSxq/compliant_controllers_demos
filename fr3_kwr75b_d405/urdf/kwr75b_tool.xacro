@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="fastener.xacro"/>
+  <xacro:include filename="$(find kunwei_ft_driver)/urdf/kunwei_sensor.urdf.xacro"/>
+  <xacro:macro name="kwr75b_tool" params="parent sensor_frame show_fasteners mount_z:=0">
+    <xacro:property name="adapter_h" value="${0.006}"/>
+    <xacro:property name="m6_seat" value="${adapter_h-0.0042}"/>
+    <xacro:property name="m6_head_h" value="${0.004}"/>
+    <xacro:property name="m6_length" value="${0.008 + mount_z}"/>
+    <xacro:property name="m4_tip" value="${-0.005}"/>
+    <xacro:kunwei_sensor parent="${parent}" sensor_frame="${sensor_frame}"
+        xyz="0 0 ${mount_z}" adapter_yaw="${pi}" yaw="${pi}"/>
+    <xacro:if value="${show_fasteners}">
+      <xacro:fastener name="robot_adapter_M6_1" parent="${sensor_frame}_mount" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+      <xacro:fastener name="robot_adapter_M6_2" parent="${sensor_frame}_mount" xyz="-0.017677669529663684 0.017677669529663688 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+      <xacro:fastener name="robot_adapter_M6_3" parent="${sensor_frame}_mount" xyz="-0.01767766952966369 -0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+      <xacro:fastener name="robot_adapter_M6_4" parent="${sensor_frame}_mount" xyz="0.017677669529663684 -0.01767766952966369 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
+      <xacro:fastener name="sensor_adapter_M4_1" parent="${sensor_frame}_body" xyz="0.011286664729747072 0.031009856485934975 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+      <xacro:fastener name="sensor_adapter_M4_2" parent="${sensor_frame}_body" xyz="-0.011286664729747068 0.03100985648593498 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+      <xacro:fastener name="sensor_adapter_M4_3" parent="${sensor_frame}_body" xyz="-0.03249865584940287 -0.005730389863008705 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+      <xacro:fastener name="sensor_adapter_M4_4" parent="${sensor_frame}_body" xyz="-0.021211991119655802 -0.02527946662292627 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+      <xacro:fastener name="sensor_adapter_M4_5" parent="${sensor_frame}_body" xyz="0.021211991119655795 -0.02527946662292628 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+      <xacro:fastener name="sensor_adapter_M4_6" parent="${sensor_frame}_body" xyz="0.03249865584940287 -0.0057303898630087025 0" radius="0.002" length="${0.008-m4_tip}" z="${(0.008+m4_tip)/2}" color=".05 .75 .95 1" head_radius="0.0035" head_length="0.004" head_z="0.01"/>
+    </xacro:if>
+  </xacro:macro>
+</robot>

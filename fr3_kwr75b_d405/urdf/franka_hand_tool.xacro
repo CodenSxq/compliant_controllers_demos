@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="fastener.xacro"/>
+  <xacro:include filename="$(find franka_description)/end_effectors/common/franka_hand.xacro"/>
+  <xacro:include filename="$(find franka_description)/end_effectors/common/utils.xacro"/>
+  <xacro:macro name="fr3_hand_tool" params="parent on_kwr show_fasteners">
+    <xacro:franka_hand connected_to="${parent}" robot_type="fr3" ee_id="franka_hand_white"
+        ee_inertials="${xacro.load_yaml('$(find franka_description)/end_effectors/franka_hand/inertials.yaml')}"
+        rpy_ee="0 0 ${3*pi/4 if on_kwr else -pi/4}"
+        tcp_xyz="0 0 ${0.0959 if on_kwr else 0.1034}" safety_distance="0.03"/>
+    <xacro:if value="${on_kwr and show_fasteners}">
+      <xacro:fastener name="hand_mount_M6_1" parent="fr3_hand" xyz="-0.025 0 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
+      <xacro:fastener name="hand_thread_overrun_1" parent="fr3_hand" xyz="-0.025 0 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
+      <xacro:fastener name="hand_mount_M6_2" parent="fr3_hand" xyz="0.025 0 0" radius="0.003" length="0.012" z="-0.002" color=".15 .85 .25 1" head_radius="0.005" head_length="0.004" head_z="0.006"/>
+      <xacro:fastener name="hand_thread_overrun_2" parent="fr3_hand" xyz="0.025 0 0" radius="0.0031" length="0.002" z="-0.007" color="1 .08 .08 1"/>
+    </xacro:if>
+    <link name="tool_mount"/>
+    <joint name="tool_mount_joint" type="fixed">
+      <parent link="fr3_hand"/><child link="tool_mount"/>
+    </joint>
+  </xacro:macro>
+</robot>

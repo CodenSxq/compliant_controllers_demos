@@ -58,7 +58,8 @@ def arm(context):
             'use_fake_hardware': 'false',
         }).toxml()
         document = xacro.parse(description)
-        if value('control_frame') not in {link.getAttribute('name') for link in document.getElementsByTagName('link')}:
+        if value('control_frame') not in {
+                link.getAttribute('name') for link in document.getElementsByTagName('link')}:
             raise ValueError('control_frame must name a link in the mounted robot description')
 
     runtime = tempfile.TemporaryDirectory(prefix='fr3-real-')
@@ -69,7 +70,9 @@ def arm(context):
     if control_cpu:
         params['/**']['controller_manager']['ros__parameters']['cpu_affinity'] = int(control_cpu)
     if description_file:
-        params['/**']['franka_robot_state_broadcaster']['ros__parameters']['robot_description'] = description
+        for consumer in ('franka_robot_state_broadcaster', 'cartesian_impedance_controller',
+                         'joint_impedance_controller'):
+            params['/**'][consumer]['ros__parameters']['robot_description'] = description
     with open(arm_config, 'w', encoding='utf-8') as stream:
         yaml.safe_dump(params, stream)
 
@@ -121,14 +124,24 @@ def arm(context):
 
 
 def controller(context):
-    name = LaunchConfiguration('controller_name').perform(context)
+    def value(name):
+        return LaunchConfiguration(name).perform(context)
+
+    name = value('controller_name')
+    if name == 'none':
+        return []
     joint = name == 'joint_impedance_controller'
+    compliance_frame = value('compliance_frame')
+    # World and robot base coincide in this demo's static TF.
+    if compliance_frame in ('world', 'fr3_link0'):
+        compliance_frame = ''
+
     arguments = {
         'namespace': 'fr3',
         'arm_id': 'fr3',
         'control_frame': LaunchConfiguration('control_frame'),
         'controller_name': name,
-        'robot_description_node': 'robot_state_publisher',
+        'start_controller': LaunchConfiguration('start_controller'),
         'robot_profile_file': LaunchConfiguration('robot_profile_file'),
         'friction_compensation_profile': LaunchConfiguration('friction_compensation_profile'),
         'friction_compensation_enabled': LaunchConfiguration('friction_compensation_enabled'),
@@ -138,11 +151,7 @@ def controller(context):
         arguments.update(
             base_frame='fr3_link0',
             gravity_compensation_enabled='false',
-            # World and robot base coincide in this demo's static TF.
-            compliance_frame=(
-                '' if LaunchConfiguration('compliance_frame').perform(context)
-                in ('world', 'fr3_link0')
-                else LaunchConfiguration('compliance_frame')),
+            compliance_frame=compliance_frame,
         )
     return [include('compliant_controllers',
                     'joint_wrapper.launch.py' if joint else 'cartesian_wrapper.launch.py',
@@ -162,13 +171,15 @@ def generate_launch_description():
         DeclareLaunchArgument('extra_joint_state_sources', default_value='[]',
                               description='JSON list of accessory joint-state topics for a custom description'),
         DeclareLaunchArgument('control_frame', default_value='fr3_link8'),
+        DeclareLaunchArgument('start_controller', default_value='true',
+                              description='Activate the impedance controller after configuration'),
         DeclareLaunchArgument(
             'compliance_frame', default_value='',
             description=(
                 'Frame for Cartesian compliance; empty/world/fr3_link0 uses base axes, '
                 'or specify a fixed URDF frame such as fr3_link8 or fr3_hand_tcp')),
         DeclareLaunchArgument('controller_name', default_value='cartesian_impedance_controller',
-                              choices=['cartesian_impedance_controller', 'joint_impedance_controller']),
+                              choices=['cartesian_impedance_controller', 'joint_impedance_controller', 'none']),
         DeclareLaunchArgument('robot_profile_file', default_value=''),
         DeclareLaunchArgument('friction_compensation_profile', default_value='friction_compensation_sigmoid'),
         DeclareLaunchArgument('friction_compensation_enabled', default_value='false'),
