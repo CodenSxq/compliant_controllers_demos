@@ -17,5 +17,6 @@ for package in compliant_controllers compliant_controllers_msgs ros2_control_rob
 done
 
 docker build --network host --tag "$image" \
+  --build-arg UBUNTU_MIRROR --build-arg ROS_MIRROR \
   --build-arg CONTROLLER_SOURCES=workspace-sources \
   --build-context "controller_workspace=$snapshot" "$repo"

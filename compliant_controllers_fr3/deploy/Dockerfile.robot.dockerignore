@@ -12,3 +12,4 @@
 !compliant_controllers_fr3/visualization/**
 **/__pycache__
 **/*.pyc
+!common/docker/record_versions.py

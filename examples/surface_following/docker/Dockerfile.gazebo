@@ -19,3 +19,4 @@ RUN /bin/bash -c "source /opt/ros/${ROS_DISTRO}/setup.bash && \
     source /controllers_ws/install/setup.bash && \
     colcon build --packages-up-to franka_gazebo_bringup compliant_controllers_fr3 \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF"
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

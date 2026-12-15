@@ -16,9 +16,9 @@ RUN git clone https://github.com/frankarobotics/franka_spacemouse.git /tmp/space
     && rm -rf /tmp/spacemouse
 RUN pip3 install --no-cache-dir --target /python-deps \
       pyspacemouse==1.1.4 easyhid==0.0.10
-COPY CMakeLists.txt package.xml /teleop_ws/src/spacemouse_teleop/
-COPY launch /teleop_ws/src/spacemouse_teleop/launch
-COPY scripts /teleop_ws/src/spacemouse_teleop/scripts
+COPY examples/spacemouse_teleop/CMakeLists.txt examples/spacemouse_teleop/package.xml /teleop_ws/src/spacemouse_teleop/
+COPY examples/spacemouse_teleop/launch /teleop_ws/src/spacemouse_teleop/launch
+COPY examples/spacemouse_teleop/scripts /teleop_ws/src/spacemouse_teleop/scripts
 WORKDIR /teleop_ws
 RUN source /opt/ros/humble/setup.bash && colcon build --merge-install \
       --cmake-args -DBUILD_TESTING=OFF
@@ -31,6 +31,7 @@ COPY --from=simulation /controllers_ws/install/compliant_controllers_msgs /contr
 COPY --from=builder /python-deps /opt/python-deps
 COPY --from=builder /teleop_ws/install /teleop_ws/install
 ENV PYTHONPATH=/opt/python-deps
-COPY docker-entrypoint.sh /teleop-entrypoint.sh
+COPY examples/spacemouse_teleop/docker-entrypoint.sh /teleop-entrypoint.sh
 ENTRYPOINT ["/bin/bash", "/teleop-entrypoint.sh"]
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["ros2", "launch", "spacemouse_teleop", "bringup.launch.xml", "namespace:=/", "use_sim_time:=false", "device_path:=/dev/hidraw3"]

@@ -55,4 +55,5 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
 COPY compliant_controllers_fr3/entrypoint.sh /franka_entrypoint.sh
 RUN chmod 755 /franka_entrypoint.sh
 ENTRYPOINT ["/franka_entrypoint.sh"]
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["bringup"]

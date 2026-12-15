@@ -5,3 +5,4 @@
 !compliant_controllers_tools/scripts/**
 !compliant_controllers_tools/entrypoint.sh
 **/__pycache__
+!common/docker/record_versions.py

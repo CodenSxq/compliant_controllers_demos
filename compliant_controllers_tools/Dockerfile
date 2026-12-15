@@ -14,10 +14,12 @@ CMD ["ros2", "pkg", "list"]
 FROM base AS kunwei
 COPY --from=dependencies kunwei_ft_driver src/kunwei_ft_driver
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
 FROM base AS onrobot
 COPY --from=dependencies onrobot_ft_ros2 src/onrobot_ft_ros2
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
 FROM base AS robotiq
 RUN --mount=from=dependencies,target=/deps \
@@ -29,9 +31,11 @@ COPY --from=dependencies serial src/serial
 COPY --from=dependencies robotiq_driver src/robotiq_driver
 COPY --from=dependencies robotiq_controllers src/robotiq_controllers
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
 FROM base AS camera
 RUN --mount=from=dependencies,target=/deps \
     if [ -d /deps/debs/camera ]; then dpkg -i /deps/debs/camera/*.deb; else \
     apt-get update && apt-get install -y --no-install-recommends ros-humble-realsense2-camera \
     && rm -rf /var/lib/apt/lists/*; fi
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

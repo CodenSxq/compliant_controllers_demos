@@ -36,4 +36,5 @@ RUN python3 -m venv --system-site-packages /opt/venv \
 WORKDIR /opt/demo/notebooks
 EXPOSE 8889
 ENTRYPOINT ["bash", "/opt/demo/docker/entrypoint.sh"]
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["bash", "/opt/demo/docker/start-notebook.sh"]

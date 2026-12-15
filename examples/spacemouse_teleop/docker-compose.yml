@@ -31,7 +31,8 @@ services:
       start_period: 15s
   teleop:
     build:
-      context: .
+      context: ../..
+      dockerfile: examples/spacemouse_teleop/Dockerfile
       network: host
       args:
         SIM_IMAGE: ${FRANKA_SIM_IMAGE:-compliant-controllers:fr3-gz-sim}

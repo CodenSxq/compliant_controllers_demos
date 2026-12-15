@@ -1,3 +1,4 @@
+# Inspect a built image with docker run --rm --network none --entrypoint cat IMAGE /package-versions.tsv
 ARG CONTROLLER_SOURCES=remote-sources
 FROM osrf/ros:humble-desktop-full AS controller-deps
 
@@ -10,14 +11,14 @@ ARG USERNAME=user
 ARG USER_UID=1000
 ARG USER_GID=1000
 
-RUN sed -i \
-    -e 's|http://archive.ubuntu.com/ubuntu/|https://mirrors.tuna.tsinghua.edu.cn/ubuntu/|g' \
-    -e 's|http://security.ubuntu.com/ubuntu/|https://mirrors.tuna.tsinghua.edu.cn/ubuntu/|g' \
-    /etc/apt/sources.list && \
-    sed -i \
-    -e 's|http://packages.ros.org/ros2/ubuntu|https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu|g' \
-    -e 's|^Types: .*|Types: deb|g' \
-    /etc/apt/sources.list.d/ros2.sources
+ARG UBUNTU_MIRROR
+ARG ROS_MIRROR
+RUN if [ -n "$UBUNTU_MIRROR" ]; then \
+      sed -i -E "s#https?://(archive|security)[.]ubuntu[.]com/ubuntu#${UBUNTU_MIRROR%/}#g" /etc/apt/sources.list; \
+    fi && \
+    if [ -n "$ROS_MIRROR" ]; then \
+      sed -i -E "s|https?://packages[.]ros[.]org/ros2/ubuntu|${ROS_MIRROR%/}|g" /etc/apt/sources.list.d/ros2.*; \
+    fi
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-colcon-common-extensions \
@@ -94,3 +95,4 @@ RUN if ! getent group ${USER_GID} >/dev/null; then groupadd --gid ${USER_GID} ${
 WORKDIR /controllers_ws
 
 SHELL ["/bin/bash", "-c"]
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
