@@ -40,9 +40,14 @@ One-shot test run:
 docker compose --profile test up --build --abort-on-container-exit --exit-code-from smoke-test
 ```
 
-## Optional X11 viewer
+## Optional X11 viewers
 
-With a local X11 server or XWayland and `DISPLAY` set:
+With a local X11 server or XWayland and `DISPLAY` set, the X11 override opens
+both MuJoCo and RViz. The [RViz configuration](config/fr3_mujoco.rviz) shows
+the FR3 model, grid, and axes for the base (`fr3_link0`) and tip (`fr3_link8`).
+Toggle each set of axes independently in the Displays panel. The full TF
+display starts unchecked. Set `SHOW_RVIZ=false` before `docker compose` to
+open only MuJoCo.
 
 ```bash
 xhost +si:localuser:root
@@ -50,7 +55,7 @@ docker compose -f docker-compose.yml -f docker-compose.x11.yml up --build -d --w
 docker compose run --rm --no-deps demo
 ```
 
-Stop the viewer and revoke X access:
+Stop both viewers and revoke X access:
 
 ```bash
 docker compose down
@@ -75,5 +80,5 @@ If dependencies are installed natively, generate the model and launch:
 
 ```bash
 python scripts/generate_model.py --output /tmp/fr3-mujoco-model
-ros2 launch fr3_mujoco_sim bringup.launch.py model_dir:=/tmp/fr3-mujoco-model headless:=false
+ros2 launch fr3_mujoco_sim bringup.launch.py model_dir:=/tmp/fr3-mujoco-model headless:=false show_rviz:=true
 ```

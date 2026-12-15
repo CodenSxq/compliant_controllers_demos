@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -51,6 +52,10 @@ def setup(context):
                  if event.returncode else [])),
         Node(package='tf2_ros', executable='static_transform_publisher',
              arguments=['0', '0', '0', '0', '0', '0', 'world', 'base']),
+        Node(package='rviz2', executable='rviz2',
+             arguments=['-d', str(share / 'config/fr3_mujoco.rviz')],
+             condition=IfCondition(LaunchConfiguration('show_rviz')),
+             output='screen'),
     ]
 
 
@@ -58,6 +63,7 @@ def generate_launch_description():
     share = get_package_share_directory('fr3_mujoco_sim')
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('show_rviz', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('controller_name', default_value='cartesian_impedance_controller',
             choices=['cartesian_impedance_controller', 'joint_impedance_controller', 'fr3_arm_controller']),
         DeclareLaunchArgument('model_dir', default_value=str(Path(share) / 'model')),
