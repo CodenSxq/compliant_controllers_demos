@@ -15,7 +15,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' TERM INT
 world="$(ros2 pkg prefix --share franka_gazebo_bringup)/worlds/empty_no_gravity.sdf"
-ros2 launch fr3_demos fr3_gazebo.launch.py \
+ros2 launch compliant_controllers_fr3 fr3_gazebo.launch.py \
   world:="$world" show_gazebo_gui:="${SHOW_GAZEBO_GUI:-true}" \
   show_rviz:=false load_gripper:=false \
   extra_urdf_file:=/opt/demo/urdf/surface_probe.urdf \

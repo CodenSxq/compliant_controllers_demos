@@ -1,0 +1,14 @@
+name: robotiq-preview
+services:
+  robotiq:
+    image: compliant-controllers:robotiq
+    pull_policy: never
+    network_mode: none
+    init: true
+    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    environment:
+      HOME: /tmp
+      ROS_DOMAIN_ID: "186"
+      ROS_LOCALHOST_ONLY: "1"
+    command: ["ros2", "launch", "compliant_controllers_tools", "robotiq.launch.py",
+              "hardware:=mock"]

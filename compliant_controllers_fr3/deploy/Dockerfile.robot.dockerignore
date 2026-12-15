@@ -1,0 +1,14 @@
+**
+!compliant_controllers_fr3/CMakeLists.txt
+!compliant_controllers_fr3/package.xml
+!compliant_controllers_fr3/launch/**
+!compliant_controllers_fr3/config/**
+!compliant_controllers_fr3/scripts/**
+!compliant_controllers_fr3/compliant_controllers_fr3/**
+!compliant_controllers_fr3/entrypoint.sh
+!compliant_controllers_fr3/deploy/entrypoint.sh
+!compliant_controllers_fr3/meshes/**
+!compliant_controllers_fr3/urdf/**
+!compliant_controllers_fr3/visualization/**
+**/__pycache__
+**/*.pyc

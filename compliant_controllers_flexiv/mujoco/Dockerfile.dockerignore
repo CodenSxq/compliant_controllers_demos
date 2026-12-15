@@ -1,0 +1,12 @@
+**
+!common/**
+!compliant_controllers_mujoco/**
+!compliant_controllers_flexiv/CMakeLists.txt
+!compliant_controllers_flexiv/package.xml
+!compliant_controllers_flexiv/mujoco/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/build
+**/install
+**/log

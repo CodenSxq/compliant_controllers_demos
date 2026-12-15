@@ -1,0 +1,41 @@
+name: compliant-tools
+x-service: &service
+  pull_policy: never
+  user: "${USER_UID:-1000}:${USER_GID:-1000}"
+  network_mode: host
+  ipc: host
+  init: true
+  stop_signal: SIGINT
+  environment:
+    HOME: /tmp
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
+services:
+  kunwei:
+    <<: *service
+    profiles: [kwr75b]
+    image: compliant-controllers:kunwei
+    command: ["ros2", "launch", "compliant_controllers_tools", "kunwei.launch.py",
+              "hardware:=real", "host:=${KUNWEI_HOST:-192.168.1.88}", "port:=${KUNWEI_PORT:-5152}"]
+  camera:
+    <<: *service
+    profiles: [d405]
+    image: compliant-controllers:camera
+    volumes: ["/dev/bus/usb:/dev/bus/usb"]
+    device_cgroup_rules: ["c 189:* rmw"]
+    group_add: ["${USB_GID:-46}"]
+    command: ["ros2", "launch", "compliant_controllers_tools", "d405.launch.py",
+              "hardware:=real", "camera_serial_no:=${CAMERA_SERIAL:-auto}"]
+  onrobot:
+    <<: *service
+    profiles: [onrobot]
+    image: compliant-controllers:onrobot
+    command: ["ros2", "launch", "compliant_controllers_tools", "onrobot.launch.py",
+              "hardware:=real", "ip_address:=${ONROBOT_IP:-}", "port:=${ONROBOT_PORT:-49152}"]
+  robotiq:
+    <<: *service
+    profiles: [robotiq]
+    image: compliant-controllers:robotiq
+    devices: ["${ROBOTIQ_PORT:-/dev/ttyUSB0}:/dev/ttyUSB0"]
+    group_add: ["${SERIAL_GID:-20}"]
+    command: ["ros2", "launch", "compliant_controllers_tools", "robotiq.launch.py",
+              "hardware:=real", "com_port:=/dev/ttyUSB0"]

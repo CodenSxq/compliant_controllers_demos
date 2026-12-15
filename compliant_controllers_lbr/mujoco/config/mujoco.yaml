@@ -1,0 +1,11 @@
+model: iiwa14
+hardware: LbrMujocoSystem
+controller_file: iiwa14_controllers.yaml
+home:
+  lbr_A1: 0.0
+  lbr_A2: 0.5
+  lbr_A3: 0.0
+  lbr_A4: -1.0
+  lbr_A5: 0.0
+  lbr_A6: 0.7
+  lbr_A7: 0.0

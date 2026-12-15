@@ -5,7 +5,7 @@ SpaceMouse interface for the Cartesian impedance controller.
 ## Franka simulation with Docker
 
 The simulation reuses the existing `compliant-controllers:fr3-gz-sim`
-image. Build it first using the [Franka Gazebo instructions](../../fr3_demos/gazebo/#docker).
+image. Build it first using the [Franka Gazebo instructions](../../compliant_controllers_fr3/gazebo/#docker).
 Compose builds the teleoperation image.
 
 First, identify the device (`/dev/hidraw3` is used below as an example).

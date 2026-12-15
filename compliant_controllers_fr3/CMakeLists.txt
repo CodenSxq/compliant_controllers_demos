@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.12)
+project(compliant_controllers_fr3)
+find_package(ament_cmake REQUIRED)
+
+# Simulator images copy only their backend. A workspace installs both.
+foreach(backend gazebo mujoco)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${backend}/CMakeLists.txt")
+    add_subdirectory(${backend})
+  endif()
+endforeach()
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.py")
+  find_package(ament_cmake_python REQUIRED)
+  ament_python_install_package(${PROJECT_NAME})
+  set(share share/${PROJECT_NAME})
+  install(DIRECTORY launch config meshes urdf visualization DESTINATION ${share}
+    PATTERN "__pycache__" EXCLUDE PATTERN "*.in" EXCLUDE)
+  install(PROGRAMS scripts/srdf_publisher.py scripts/mounted_model.py
+    scripts/spacemouse_to_cartesian_command.py scripts/resolve_tool.py
+    DESTINATION lib/${PROJECT_NAME})
+
+  install(PROGRAMS scripts/rt_audit.py scripts/configure_tool_controller.py
+    scripts/tcp_pivot.py scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})
+  if(BUILD_TESTING)
+    find_package(ament_cmake_pytest REQUIRED)
+    ament_add_pytest_test(check_end_effector_config tests/test_check_end_effector_config.py)
+  endif()
+endif()
+
+ament_package()

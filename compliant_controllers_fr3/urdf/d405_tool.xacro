@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="d405_tool" params="parent holder_xyz holder_rpy show_camera show_fasteners on_platform:=false camera_fork_angle_deg:=0">
+    <xacro:property name="tool_config" value="${xacro.load_yaml('../config/d405_tool.yaml')}"/>
+    <xacro:property name="mount" value="${tool_config.platform if on_platform else tool_config.hand}"/>
+    <xacro:property name="holder_mesh" value="${'d405_robotiq_foldplate_fingers.stl' if on_platform else 'd405_holder.stl'}"/>
+    <xacro:property name="default_xyz" value="${mount.holder_xyz}"/>
+    <xacro:property name="default_rpy" value="${mount.holder_rpy}"/>
+    <xacro:if value="${on_platform}">
+      <xacro:property name="angle_deg" value="${float(camera_fork_angle_deg)}"/>
+      <xacro:unless value="${math.isfinite(angle_deg)}">
+        ${xacro.fatal('camera_fork_angle_deg must be finite')}
+      </xacro:unless>
+      <!-- Rotate both the offset from the platform center and the mesh orientation. -->
+      <xacro:property name="angle" value="${math.radians(angle_deg % 360)}"/>
+      <xacro:property name="x" value="${mount.holder_xyz[0]}"/>
+      <xacro:property name="y" value="${mount.holder_xyz[1]}"/>
+      <xacro:property name="default_xyz" value="${x*cos(angle) - y*sin(angle)} ${x*sin(angle) + y*cos(angle)} ${mount.holder_xyz[2]}"/>
+      <xacro:property name="default_rpy" value="${mount.holder_rpy[0]} ${mount.holder_rpy[1]} ${mount.holder_rpy[2] + angle}"/>
+    </xacro:if>
+    <joint name="d405_holder_joint" type="fixed">
+      <parent link="${parent}"/><child link="d405_holder"/>
+      <origin xyz="${default_xyz if holder_xyz == 'auto' else holder_xyz}"
+              rpy="${default_rpy if holder_rpy == 'auto' else holder_rpy}"/>
+    </joint>
+    <link name="d405_holder">
+      <visual><geometry><mesh filename="package://compliant_controllers_fr3/meshes/${holder_mesh}" scale="0.001 0.001 0.001"/></geometry>
+        <material name="holder_blue"><color rgba="0.30 0.65 0.85 1"/></material>
+      </visual>
+    </link>
+    <xacro:if value="${show_camera}">
+      <!-- Approximate camera envelope located from the holder mounting face. -->
+      <joint name="d405_camera_envelope_joint" type="fixed">
+        <parent link="d405_holder"/><child link="d405_camera_envelope"/>
+        <origin xyz="${mount.camera_mount_xyz}" rpy="${mount.camera_mount_rpy}"/>
+      </joint>
+      <link name="d405_camera_envelope">
+        <visual><geometry><box size="0.023 0.042 0.042"/></geometry>
+          <material name="camera_black"><color rgba="0.12 0.13 0.15 1"/></material>
+        </visual>
+      </link>
+      <xacro:property name="optical" value="${tool_config.tcp_frames.d405_preview_optical_frame}"/>
+      <joint name="d405_preview_optical_joint" type="fixed">
+        <parent link="${optical.parent_link}"/><child link="d405_preview_optical_frame"/>
+        <origin xyz="${' '.join(map(str, optical.xyz))}" rpy="${' '.join(map(str, optical.rpy))}"/>
+      </joint>
+      <link name="d405_preview_optical_frame"/>
+      <xacro:if value="${show_fasteners}">
+        <xacro:macro name="d405_screw" params="id y">
+          <joint name="d405_M3_${id}_joint" type="fixed">
+            <parent link="d405_camera_envelope"/><child link="d405_M3_${id}"/>
+            <origin xyz="0 ${y} 0" rpy="0 ${pi/2} 0"/>
+          </joint>
+          <link name="d405_M3_${id}">
+            <visual><origin xyz="0 0 -0.0135"/><geometry><cylinder radius="0.0015" length="0.010"/></geometry>
+              <material name="camera_screw_magenta"><color rgba="0.85 0.20 0.65 1"/></material></visual>
+            <visual><origin xyz="0 0 -0.020"/><geometry><cylinder radius="0.00275" length="0.003"/></geometry>
+              <material name="camera_screw_magenta"/></visual>
+          </link>
+        </xacro:macro>
+        <xacro:d405_screw id="left" y="-0.010"/>
+        <xacro:d405_screw id="right" y="0.010"/>
+      </xacro:if>
+    </xacro:if>
+  </xacro:macro>
+</robot>

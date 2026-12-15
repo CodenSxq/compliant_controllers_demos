@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.12)
+project(compliant_controllers_tools)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
+install(PROGRAMS scripts/republish_tcp_wrench.py scripts/zero_ft_sensor.py
+  DESTINATION lib/${PROJECT_NAME})
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(tool_launch tests/test_tool_launch.py)
+  ament_add_pytest_test(mock_gripper tests/test_mock_gripper.py TIMEOUT 45)
+endif()
+ament_package()

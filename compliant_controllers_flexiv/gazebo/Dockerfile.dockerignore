@@ -1,0 +1,12 @@
+**
+!common/**
+!compliant_controllers_gz/**
+!compliant_controllers_flexiv/CMakeLists.txt
+!compliant_controllers_flexiv/package.xml
+!compliant_controllers_flexiv/gazebo/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/build
+**/install
+**/log
