@@ -1,7 +1,7 @@
 # UR Gazebo simulation
 
 Standalone UR simulation with the compliant Cartesian impedance controller.
-The default robot is `ur5e`; set `UR_TYPE=ur10e` (or another supported UR model)
+The default robot is `ur5e`; set `ROBOT_MODEL=ur10e` (or another supported UR model)
 to choose a different robot.
 
 ## Docker
@@ -18,17 +18,17 @@ Start Gazebo with its GUI from this directory:
 
 ```bash
 xhost +si:localuser:root
-SHOW_GAZEBO_GUI=true docker compose up --build
+HEADLESS=false docker compose up --build
 ```
 
 For headless operation or a different model:
 
 ```bash
-SHOW_GAZEBO_GUI=false docker compose up
-UR_TYPE=ur10e docker compose up
+HEADLESS=true docker compose up
+ROBOT_MODEL=ur10e docker compose up
 ```
 
-`SHOW_GAZEBO_GUI` and `SHOW_RVIZ` default to `false` in Compose.
+Compose defaults to `HEADLESS=true` and `SHOW_RVIZ=false`.
 GUI forwarding uses the host X11 display.
 `ROS_DOMAIN_ID` defaults to 3. Use the same ROS domain for the simulation and
 command sender. `UR_BASE_IMAGE` overrides the shared image in Compose; a direct
@@ -71,7 +71,7 @@ With the controller workspace and ROS Humble sourced:
 sudo apt install ros-humble-ur-simulation-gz
 colcon build --packages-up-to compliant_controllers_ur
 source install/setup.bash
-ros2 launch compliant_controllers_ur ur_gz.launch.xml ur_type:=ur5e gazebo_gui:=true launch_rviz:=false
+ros2 launch compliant_controllers_ur gazebo.launch.xml model:=ur5e headless:=false show_rviz:=false
 ```
 
 ## Known issue

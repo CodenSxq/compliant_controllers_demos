@@ -1,5 +1,16 @@
 name: ur-mujoco-sim
 services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
+      TOOL_ROBOT: ur
+      TOOL_PARENT: "${TOOL_PARENT:-tool0}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
+      TOOL_NAMESPACE: ur/robotiq
   ur-mujoco:
     build:
       context: ../..
@@ -13,7 +24,7 @@ services:
     ipc: host
     environment:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
-      MUJOCO_HEADLESS: "true"
+      HEADLESS: "${HEADLESS:-true}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
       test: [CMD, /ur-mujoco-entrypoint.sh, ros2, run, compliant_controllers_ur, check_ready.py]

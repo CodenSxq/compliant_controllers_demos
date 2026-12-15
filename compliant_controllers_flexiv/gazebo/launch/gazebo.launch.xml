@@ -1,0 +1,14 @@
+<launch>
+  <arg name="controller_name" default="cartesian_impedance_controller">
+    <choice value="cartesian_impedance_controller"/>
+  </arg>
+  <arg name="model_dir" default="$(find-pkg-share compliant_controllers_flexiv)/gazebo_model" />
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml">
+    <arg name="world" value="$(find-pkg-share compliant_controllers_flexiv)/worlds/rizon4s.sdf"/>
+    <arg name="verbosity_flags" value=""/>
+    <arg name="paused" value="true"/>
+    <arg name="bridge_clock" value="true"/>
+  </include>
+  <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_rizon4s_gz.py" />
+  <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/include/tools.xml"/>
+</launch>

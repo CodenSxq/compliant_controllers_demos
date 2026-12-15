@@ -10,7 +10,7 @@ services:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-31}"
       GZ_PARTITION: franka-spacemouse
       IGN_PARTITION: franka-spacemouse
-      SHOW_GAZEBO_GUI: "${SHOW_GAZEBO_GUI:-true}"
+      HEADLESS: "${HEADLESS:-false}"
       SHOW_RVIZ: "false"
       DISPLAY: "${DISPLAY:-:0}"
       QT_X11_NO_MITSHM: "1"

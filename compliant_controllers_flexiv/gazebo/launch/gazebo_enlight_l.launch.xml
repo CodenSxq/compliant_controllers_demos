@@ -6,9 +6,12 @@
   <arg name="impl_library" default="" />
   <arg name="gravity_compensation_enabled" default="true" />
   <arg name="world" default="empty.sdf" description="Gazebo world file" />
-  <arg name="show_gazebo_gui" default="false" description="Show Gazebo GUI" />
-  <arg name="show_rviz" default="true" description="Launch RViz" />
+  <arg name="show_rviz" default="false" description="Launch RViz" />
   <arg name="controller_debug" default="false" description="Enable debug logging" />
   <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/controller_args.xml" />
+  <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share flexiv_description)/.."/>
+  <set_env name="CONTROLLER_DEBUG" value="$(var controller_debug)"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml"/>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_flexiv_gz.py" />
+  <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/include/tools.xml"/>
 </launch>

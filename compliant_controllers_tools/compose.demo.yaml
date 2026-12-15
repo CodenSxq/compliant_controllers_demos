@@ -1,0 +1,27 @@
+# Extend these services from a simulator Compose file, using its ROS domain.
+services:
+  tools:
+    image: compliant-controllers:demo-tools
+    pull_policy: never
+    profiles: [tools]
+    network_mode: host
+    ipc: host
+    init: true
+    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    environment:
+      HOME: /tmp
+      DEMO_TOOLS: "${DEMO_TOOLS:-kwr75b,hand,d405}"
+    command:
+      - bash
+      - -ec
+      - >-
+        exec ros2 launch compliant_controllers_tools demo.launch.xml
+        robot:="$${TOOL_ROBOT}" parent_frame:="$${TOOL_PARENT}"
+        tools:="$${DEMO_TOOLS}" external_gripper:=true
+  robotiq:
+    extends: {file: compose.mock.yaml, service: robotiq}
+    profiles: [robotiq]
+    network_mode: host
+    ipc: host
+    environment:
+      ROS_LOCALHOST_ONLY: "0"

@@ -1,5 +1,16 @@
 name: fr3-mujoco-sim
 services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
+      TOOL_ROBOT: fr3
+      TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
+      TOOL_NAMESPACE: fr3/robotiq
   fr3-mujoco:
     build:
       context: ../..
@@ -13,7 +24,7 @@ services:
     ipc: host
     environment:
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
-      MUJOCO_HEADLESS: "true"
+      HEADLESS: "${HEADLESS:-true}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
       test: [CMD, /fr3-mujoco-entrypoint.sh, ros2, run, compliant_controllers_fr3, check_ready.py]

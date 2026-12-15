@@ -6,3 +6,4 @@
 !compliant_controllers_tools/entrypoint.sh
 **/__pycache__
 !common/docker/record_versions.py
+!compliant_controllers_tools/urdf/**

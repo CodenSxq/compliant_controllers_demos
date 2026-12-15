@@ -27,7 +27,7 @@ The default model is `iiwa14` and the default controller is
 `cartesian_impedance_controller`. For headless execution:
 
 ```bash
-SHOW_GAZEBO_GUI=false docker compose up --build
+HEADLESS=true docker compose up --build
 ```
 
 Set `SHOW_RVIZ=true` to enable RViz, or `ROS_DOMAIN_ID` to override the default

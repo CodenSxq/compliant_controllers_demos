@@ -90,3 +90,44 @@ def test_compose_namespace(name, monkeypatch):
     )
     action.execute(context)
     assert context.launch_configurations['namespace'] == 'cell/accessory'
+
+
+@pytest.mark.parametrize('robot,parent', [
+    ('ur', 'tool0'), ('lbr', 'lbr_link_ee'), ('flexiv', 'flange'), ('fr3', 'fr3_link8'),
+])
+def test_demo_tool_models(robot, parent):
+    import itertools
+    import xacro
+
+    selection = driver('demo')['selection']
+    for parts in itertools.product(('', 'onrobot', 'kwr75b'), ('', 'robotiq', 'hand'), ('', 'd405')):
+        tools = ','.join(filter(None, parts))
+        if not tools:
+            continue
+        assert selection(tools) == set(filter(None, parts))
+        model = xacro.process_file(str(ROOT / 'urdf/demo.urdf.xacro'), mappings={
+            'robot': robot, 'parent': parent, 'tools': tools,
+        })
+        root = ET.fromstring(model.toxml())
+        assert root.find('ros2_control') is None
+        links = [link.get('name') for link in root.findall('link')]
+        assert len(links) == len(set(links))
+        parents = {j.find('child').get('link'): j.find('parent').get('link')
+                   for j in root.findall('joint')}
+        assert set(parents) == set(links) - {parent}
+        for child in parents:
+            seen = set()
+            while child != parent:
+                assert child not in seen
+                seen.add(child)
+                child = parents[child]
+        for part, link in [('onrobot', 'onrobot_tool_mount_link'), ('kwr75b', 'ft_sensor'),
+                           ('robotiq', 'robotiq_85_base_link'), ('hand', robot + '_hand_tcp'),
+                           ('d405', 'd405_preview_optical_frame')]:
+            assert (link in links) == (part in parts)
+
+
+@pytest.mark.parametrize('tools', ['hand,robotiq', 'kwr75b,onrobot', 'hand,hand', 'bad', ''])
+def test_invalid_tool_selection(tools):
+    with pytest.raises(ValueError):
+        driver('demo')['selection'](tools)

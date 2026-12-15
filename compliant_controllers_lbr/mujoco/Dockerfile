@@ -29,4 +29,4 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
 COPY compliant_controllers_mujoco/docker/mujoco-entrypoint.sh /lbr-mujoco-entrypoint.sh
 ENTRYPOINT ["/lbr-mujoco-entrypoint.sh"]
 RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_lbr iiwa14_mujoco.launch.xml headless:=${MUJOCO_HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_lbr mujoco.launch.xml headless:=${HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]

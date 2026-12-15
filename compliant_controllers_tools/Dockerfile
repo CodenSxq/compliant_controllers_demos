@@ -5,6 +5,7 @@ SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 WORKDIR /tools_ws
 COPY compliant_controllers_tools/package.xml compliant_controllers_tools/CMakeLists.txt src/compliant_controllers_tools/
 COPY compliant_controllers_tools/launch src/compliant_controllers_tools/launch
+COPY compliant_controllers_tools/urdf src/compliant_controllers_tools/urdf
 COPY compliant_controllers_tools/scripts src/compliant_controllers_tools/scripts
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF
 COPY compliant_controllers_tools/entrypoint.sh /tool-entrypoint
@@ -38,4 +39,10 @@ RUN --mount=from=dependencies,target=/deps \
     if [ -d /deps/debs/camera ]; then dpkg -i /deps/debs/camera/*.deb; else \
     apt-get update && apt-get install -y --no-install-recommends ros-humble-realsense2-camera \
     && rm -rf /var/lib/apt/lists/*; fi
+RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+
+# Model assets only. Driver containers are built separately.
+FROM base AS demo
+COPY --from=descriptions /share /models/share
+ENV AMENT_PREFIX_PATH=/models
 RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

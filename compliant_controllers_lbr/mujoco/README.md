@@ -72,5 +72,5 @@ If dependencies are installed natively, generate the model and launch:
 
 ```bash
 python scripts/generate_model.py --output /tmp/iiwa14-mujoco-model
-ros2 launch compliant_controllers_lbr iiwa14_mujoco.launch.xml model_dir:=/tmp/iiwa14-mujoco-model headless:=false
+ros2 launch compliant_controllers_lbr mujoco.launch.xml model_dir:=/tmp/iiwa14-mujoco-model headless:=false
 ```

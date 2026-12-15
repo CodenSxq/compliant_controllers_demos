@@ -1,35 +1,9 @@
-"""Gazebo launch actions with explicit paused and headless settings."""
+"""Controller includes used by Gazebo process-exit handlers."""
 
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
-
-
-def gazebo(world, *, gui, paused=False, verbosity=None, headless_rendering=True):
-    args = [str(world)]
-    if not paused:
-        args.append('-r')
-    if verbosity is not None:
-        args.extend(['-v', str(verbosity)])
-    if not gui:
-        args.append('-s')
-        if headless_rendering:
-            args.append('--headless-rendering')
-    launch = PathJoinSubstitution([FindPackageShare('ros_gz_sim'), 'launch', 'gz_sim.launch.py'])
-    return IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(launch),
-        launch_arguments={'gz_args': ' '.join(args)}.items(),
-    )
-
-
-def configured_gazebo(context, world, show_gazebo_gui, controller_debug, paused=False):
-    world_file = context.perform_substitution(world)
-    gui_flag = context.perform_substitution(show_gazebo_gui).lower() in ('true', '1', 'yes')
-    debug_flag = context.perform_substitution(controller_debug).lower() in ('true', '1', 'yes')
-
-    verbosity = None if gui_flag else (4 if debug_flag else 2)
-    return [gazebo(world_file, gui=gui_flag, paused=paused, verbosity=verbosity)]
 
 
 def controller_wrapper(*, joint=False, **arguments):

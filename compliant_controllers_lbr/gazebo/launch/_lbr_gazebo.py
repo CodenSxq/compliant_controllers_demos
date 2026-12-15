@@ -13,12 +13,11 @@ This modified version:
 2. Replaces mock_components plugin with gz_ros2_control plugin via XML processing
 
 Usage:
-    ros2 launch compliant_controllers_lbr lbr_gazebo.launch.xml \
+    ros2 launch compliant_controllers_lbr gazebo.launch.xml \
         model:=iiwa14 \
-        ctrl:=cartesian_impedance_controller
+        controller_name:=cartesian_impedance_controller
 """
 
-from compliant_controllers_gz.launch import controller_wrapper, gazebo as gazebo_action
 from launch import LaunchDescription
 from launch.actions import OpaqueFunction
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -28,14 +27,6 @@ from lbr_bringup.gazebo import GazeboMixin
 from lbr_bringup.ros2_control import LBRROS2ControlMixin
 import subprocess
 import xml.etree.ElementTree as ET
-
-
-def include_gazebo(context, *args, **kwargs):
-    """Start Gazebo with or without its GUI."""
-    show_gui = LaunchConfiguration("show_gazebo_gui").perform(context).lower() in (
-        "true", "1", "yes"
-    )
-    return [gazebo_action('empty.sdf', gui=show_gui)]
 
 
 def generate_robot_description_with_effort(context, *args, **kwargs):
@@ -186,7 +177,6 @@ def generate_launch_description() -> LaunchDescription:
     ld = LaunchDescription()
 
     # Launch arguments
-    ld.add_action(LBRDescriptionMixin.arg_model())
     ld.add_action(LBRDescriptionMixin.arg_robot_name())
     ld.add_action(LBRROS2ControlMixin.arg_init_jnt_pos())
 
@@ -198,41 +188,7 @@ def generate_launch_description() -> LaunchDescription:
     ld.add_action(robot_description_with_effort)
 
     # Gazebo
-    ld.add_action(OpaqueFunction(function=include_gazebo))
     ld.add_action(GazeboMixin.node_clock_bridge())
     ld.add_action(GazeboMixin.node_create())
 
-    # Controllers - spawn after Gazebo and ros2_control are ready
-    # Create custom spawner nodes with log level support
-    from launch_ros.actions import Node
-    
-    robot_name = LaunchConfiguration("robot_name")
-    log_level = LaunchConfiguration("log_level")
-    
-    joint_state_broadcaster = Node(
-        package="controller_manager",
-        executable="spawner",
-        output="screen",
-        arguments=[
-            "joint_state_broadcaster",
-            "--controller-manager", "controller_manager",
-            "--ros-args", "--log-level", log_level
-        ],
-        namespace=robot_name,
-    )
-    ld.add_action(joint_state_broadcaster)
-    
-    controller = controller_wrapper(
-        namespace=robot_name,
-        arm_id='lbr',
-        controller_name=LaunchConfiguration('ctrl'),
-        controller_manager=['/', robot_name, '/controller_manager'],
-        impl_library=LaunchConfiguration('impl_library'),
-        joints='lbr_A1,lbr_A2,lbr_A3,lbr_A4,lbr_A5,lbr_A6,lbr_A7',
-        control_frame='lbr_link_ee',
-        base_frame='lbr_link_0',
-        robot_description_node=['/', robot_name, '/robot_state_publisher'],
-    )
-    ld.add_action(controller)
-    
     return ld

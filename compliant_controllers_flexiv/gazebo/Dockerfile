@@ -24,4 +24,4 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
 COPY compliant_controllers_flexiv/gazebo/docker-entrypoint.sh /flexiv-gazebo-entrypoint.sh
 ENTRYPOINT ["/flexiv-gazebo-entrypoint.sh"]
 RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_flexiv rizon4s_gz.launch.xml show_gazebo_gui:=${SHOW_GAZEBO_GUI:-false}"]
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_flexiv gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} headless:=${HEADLESS:-true}"]

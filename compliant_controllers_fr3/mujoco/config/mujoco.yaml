@@ -2,7 +2,6 @@ model: fr3
 hardware: Fr3MujocoSystem
 controller_file: fr3_mujoco_controllers.yaml
 controllers: [cartesian_impedance_controller, joint_impedance_controller, fr3_arm_controller]
-world_child: base
 home:
   fr3_joint1: 0.0
   fr3_joint2: -0.7853981634

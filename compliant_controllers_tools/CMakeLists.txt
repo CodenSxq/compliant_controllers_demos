@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 project(compliant_controllers_tools)
 find_package(ament_cmake REQUIRED)
-install(DIRECTORY launch DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
+install(DIRECTORY launch urdf DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
 install(PROGRAMS scripts/republish_tcp_wrench.py scripts/zero_ft_sensor.py
   DESTINATION lib/${PROJECT_NAME})
 if(BUILD_TESTING)

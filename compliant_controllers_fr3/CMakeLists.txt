@@ -13,7 +13,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
   ament_python_install_package(${PROJECT_NAME})
   set(share share/${PROJECT_NAME})
   install(DIRECTORY launch config meshes urdf visualization DESTINATION ${share}
-    PATTERN "__pycache__" EXCLUDE PATTERN "*.in" EXCLUDE)
+    PATTERN "__pycache__" EXCLUDE)
   install(PROGRAMS scripts/srdf_publisher.py scripts/mounted_model.py
     scripts/spacemouse_to_cartesian_command.py scripts/resolve_tool.py
     DESTINATION lib/${PROJECT_NAME})
