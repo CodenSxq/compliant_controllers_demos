@@ -1,4 +1,8 @@
 repositories:
+  franka_description:
+    type: git
+    url: https://github.com/frankarobotics/franka_description.git
+    version: ec8789e18df38c1d08a694ee61ebc9b9495e22dc  # 2.7.0
   kunwei_ft_driver:
     type: git
     url: https://github.com/RLCL-EIT/kunwei_ft_driver.git

@@ -41,7 +41,7 @@ The platform and D405 holder frames accept optional `platform_mesh` and
 ## Prepare dependencies
 
 From the workspace root, set `DEMOS` to this repository. The export reads
-[controller and FZI pins](../repositories.yaml) and [accessory pins](deploy/repositories.yaml).
+[controller and FZI pins](../repositories.yaml) and [Franka description and accessory pins](deploy/repositories.yaml).
 It accepts local Git checkouts and fetches missing revisions unless
 `--offline` is given. Use a new destination for each export.
 
@@ -55,13 +55,13 @@ python3 "$DEMOS/compliant_controllers_fr3/deploy/prepare.py" "$DEPS" --sources "
 
 ## Local launch
 
-Source a Humble underlay with Franka ROS 2, franka_description, the pinned
+Source a Humble underlay with Franka ROS 2, the pinned
 compliant controllers and their messages. The FZI build needs srdfdom, fmt,
 urdfdom, TinyXML and TinyXML2. Build from the workspace root. Skip packages
 already available at the pinned versions.
 
 ```bash
-colcon build --base-paths "$DEPS"/{manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,robotiq_description} \
+colcon build --base-paths "$DEPS"/{franka_description,manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,robotiq_description} \
   "$DEMOS"/compliant_controllers_{fr3,tools,gz,mujoco} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
