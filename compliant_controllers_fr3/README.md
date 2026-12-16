@@ -102,7 +102,7 @@ docker compose up -d
 ```
 
 Once the mock controller is active, preview its Hand TCP reference with
-`docker compose exec robot /fr3-entrypoint ros2 run compliant_controllers_fr3 tcp_pivot.py`.
+`docker compose exec robot /fr3-entrypoint ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame fr3_hand_tcp`.
 Stop the mock stack with `docker compose down` before changing presets.
 
 For a mock Robotiq, build its image with `bash build.bash "$DEPS" robotiq`,

@@ -22,7 +22,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
     DESTINATION lib/${PROJECT_NAME})
 
   install(PROGRAMS scripts/rt_audit.py
-    scripts/tcp_pivot.py scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})
+    scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})
 endif()
 
 ament_package()
