@@ -18,9 +18,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
   set(share share/${PROJECT_NAME})
   install(DIRECTORY launch config urdf visualization DESTINATION ${share}
     PATTERN "__pycache__" EXCLUDE)
-  install(PROGRAMS scripts/spacemouse_to_cartesian_command.py
-    DESTINATION lib/${PROJECT_NAME})
-
   install(PROGRAMS scripts/rt_audit.py
     scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})
 endif()

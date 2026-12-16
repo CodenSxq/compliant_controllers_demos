@@ -3,6 +3,3 @@ __pycache__
 .env
 .ipynb_checkpoints
 *.npz
-NOTES.md
-diagnostics
-compose.x11.local.yml
