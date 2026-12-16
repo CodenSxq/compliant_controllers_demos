@@ -22,6 +22,7 @@
   <set_env name="CONTROLLER_DEBUG" value="$(var controller_debug)"/>
   <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml">
     <arg name="paused" value="true"/>
+    <arg name="bridge_clock" value="true"/>
   </include>
   <include file="$(find-pkg-share compliant_controllers_fr3)/launch/_fr3_gazebo.py" />
   <node if="$(var show_rviz)" pkg="rviz2" exec="rviz2" name="rviz2" namespace="$(var namespace)"
