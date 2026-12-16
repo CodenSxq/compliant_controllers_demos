@@ -1,0 +1,11 @@
+<launch>
+  <arg name="robot" description="ROS namespace for the simulated tool stack"/>
+  <arg name="parent_frame" description="Existing end frame in the robot TF tree"/>
+  <arg name="tools" default="robotiq" description="Comma-separated sensor, gripper and camera models"/>
+  <arg name="tool_tcp" default="auto"/>
+  <arg name="arm_description" default="/robot_description"/>
+  <arg name="external_gripper" default="false">
+    <choice value="true"/><choice value="false"/>
+  </arg>
+  <include file="$(dirname)/_demo.py"/>
+</launch>

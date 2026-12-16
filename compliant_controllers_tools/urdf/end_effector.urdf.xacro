@@ -1,0 +1,49 @@
+<robot name="end_effector" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="parent" default="flange"/>
+  <xacro:arg name="tools" default="robotiq"/>
+  <xacro:arg name="robot" default="robot"/>
+  <xacro:property name="base" value="$(arg parent)"/>
+  <xacro:property name="selection" value="$(arg tools)"/>
+  <xacro:property name="parts" value="${selection.split(',')}"/>
+  <link name="${base}"/>
+  <xacro:if value="${'kwr75b' in parts}">
+    <xacro:include filename="$(find kunwei_ft_driver)/urdf/kunwei_sensor.urdf.xacro"/>
+    <xacro:kunwei_sensor parent="${base}" sensor_frame="ft_sensor" adapter_yaw="${pi}" yaw="${pi}"/>
+  </xacro:if>
+  <xacro:if value="${'onrobot' in parts}">
+    <xacro:include filename="onrobot.xacro"/>
+    <xacro:onrobot_ft_mount parent="${base}" prefix="onrobot_">
+      <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+    </xacro:onrobot_ft_mount>
+  </xacro:if>
+  <xacro:property name="mount" value="${'ft_sensor' if 'kwr75b' in parts else 'onrobot_tool_mount_link' if 'onrobot' in parts else base}"/>
+  <xacro:if value="${'robotiq' in parts}">
+    <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+    <xacro:robotiq_gripper name="RobotiqGripperHardwareInterface" prefix="" parent="${mount}" include_ros2_control="false">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:robotiq_gripper>
+  </xacro:if>
+  <xacro:if value="${'hand' in parts}">
+    <xacro:include filename="$(find franka_description)/end_effectors/common/franka_hand.xacro"/>
+    <xacro:include filename="$(find franka_description)/end_effectors/common/utils.xacro"/>
+    <xacro:franka_hand connected_to="${mount}" robot_type="$(arg robot)" ee_id="franka_hand_white"
+        ee_inertials="${xacro.load_yaml('$(find franka_description)/end_effectors/franka_hand/inertials.yaml')}"
+        rpy_ee="0 0 ${3*pi/4 if 'kwr75b' in parts else -pi/4}"
+        tcp_xyz="0 0 ${0.0959 if 'kwr75b' in parts else 0.1034}" safety_distance="0.03"/>
+  </xacro:if>
+  <xacro:if value="${'d405' in parts}">
+    <!-- Illustrative side mount for the simulator, independent of gripper choice. -->
+    <joint name="d405_camera_envelope_joint" type="fixed">
+      <parent link="${base}"/><child link="d405_camera_envelope"/>
+      <origin xyz="0.08 0 0.05" rpy="0 ${-pi/2} 0"/>
+    </joint>
+    <link name="d405_camera_envelope">
+      <visual><geometry><box size="0.023 0.042 0.042"/></geometry></visual>
+    </link>
+    <joint name="d405_preview_optical_joint" type="fixed">
+      <parent link="d405_camera_envelope"/><child link="d405_preview_optical_frame"/>
+      <origin xyz="0.0015 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <link name="d405_preview_optical_frame"/>
+  </xacro:if>
+</robot>
