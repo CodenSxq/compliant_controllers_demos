@@ -5,10 +5,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     FRANKA_ROS2_VER=v2.4.0 \
     LIBFRANKA_VER=0.20.5 
 
-ARG USERNAME=user
-ARG USER_UID=1000
-ARG USER_GID=1000
-
 # Install the libfranka release matching the selected franka_ros2 version.
 RUN curl -L https://github.com/frankarobotics/libfranka/releases/download/${LIBFRANKA_VER}/libfranka_${LIBFRANKA_VER}_$(lsb_release -cs)_amd64.deb -o libfranka.deb \
     && apt-get install ./libfranka.deb -y \
@@ -72,4 +68,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-${ROS_DISTRO}-rqt-image-view \
     && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "source /controllers_ws/install/setup.bash && exec ros2 launch compliant_controllers_fr3 gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} headless:=${HEADLESS:-false} show_rviz:=${SHOW_RVIZ:-false} load_gripper:=${LOAD_GRIPPER:-false} compliance_frame:=${COMPLIANCE_FRAME:-}"]
+CMD ["bash", "-c", "source /controllers_ws/install/setup.bash && exec ros2 launch compliant_controllers_fr3 gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} headless:=${HEADLESS:-false} show_rviz:=${SHOW_RVIZ:-false} load_gripper:=${LOAD_GRIPPER:-false} ${COMPLIANCE_FRAME:+compliance_frame:=\"$COMPLIANCE_FRAME\"}"]
