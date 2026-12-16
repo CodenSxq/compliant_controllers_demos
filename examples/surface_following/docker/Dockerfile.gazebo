@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /demo_overlay
+COPY tests/simulator_checks/ src/tests/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/

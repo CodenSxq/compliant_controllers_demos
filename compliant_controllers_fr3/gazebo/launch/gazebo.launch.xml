@@ -27,7 +27,8 @@
   <node if="$(var show_rviz)" pkg="rviz2" exec="rviz2" name="rviz2" namespace="$(var namespace)"
         args="--display-config $(find-pkg-share franka_description)/rviz/visualize_franka.rviz -f world" output="screen"/>
   <arg name="tool_parent" default="$(env TOOL_PARENT $(var arm_id)_link8)"/>
-  <let name="gazebo_tools" value="true"/>
   <let name="arm_namespace" value="$(var namespace)"/>
-  <include file="$(find-pkg-share compliant_controllers_fr3)/launch/include/tools.xml"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/tools.xml">
+    <arg name="robot" value="fr3"/>
+  </include>
 </launch>

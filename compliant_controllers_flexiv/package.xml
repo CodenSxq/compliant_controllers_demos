@@ -8,9 +8,9 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>compliant_controllers</exec_depend>
-  <depend>compliant_controllers_tools</depend>
-  <exec_depend>compliant_controllers_gz</exec_depend>
-  <exec_depend>compliant_controllers_mujoco</exec_depend>
+  <exec_depend>compliant_controllers_tools</exec_depend>
+  <depend>compliant_controllers_gz</depend>
+  <depend>compliant_controllers_mujoco</depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>flexiv_description</exec_depend>

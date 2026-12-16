@@ -1,7 +1,6 @@
 **
 !compliant_controllers_tools/CMakeLists.txt
 !compliant_controllers_tools/package.xml
-!compliant_controllers_tools/sim/**
 !compliant_controllers_tools/launch/**
 !compliant_controllers_tools/scripts/**
 !compliant_controllers_tools/entrypoint.sh

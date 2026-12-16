@@ -1,5 +1,12 @@
 <launch>
   <arg name="robot_package"/>
+  <arg name="robot"/>
+  <group if="$(not-equals $(var tools) none)">
+    <include unless="$(env EXTERNAL_TOOLS false)" file="$(find-pkg-share compliant_controllers_tools)/launch/demo.launch.xml">
+      <arg name="robot" value="$(var robot)"/>
+      <arg name="parent_frame" value="$(var tool_parent)"/>
+    </include>
+  </group>
   <arg name="model_dir" default="$(find-pkg-share $(var robot_package))/model"/>
   <arg name="headless" default="true">
     <choice value="true"/>

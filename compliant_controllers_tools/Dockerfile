@@ -5,7 +5,6 @@ SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 WORKDIR /tools_ws
 COPY compliant_controllers_tools/package.xml compliant_controllers_tools/CMakeLists.txt src/compliant_controllers_tools/
 COPY compliant_controllers_tools/compliant_controllers_tools src/compliant_controllers_tools/compliant_controllers_tools
-COPY compliant_controllers_tools/sim src/compliant_controllers_tools/sim
 COPY compliant_controllers_tools/launch src/compliant_controllers_tools/launch
 COPY compliant_controllers_tools/urdf src/compliant_controllers_tools/urdf
 COPY compliant_controllers_tools/scripts src/compliant_controllers_tools/scripts

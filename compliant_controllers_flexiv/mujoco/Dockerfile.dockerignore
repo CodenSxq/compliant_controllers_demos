@@ -1,4 +1,5 @@
 **
+!tests/simulator_checks/**
 !compliant_controllers_tools/**
 !compliant_controllers_mujoco/**
 !compliant_controllers_flexiv/CMakeLists.txt

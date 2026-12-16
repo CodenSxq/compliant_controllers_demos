@@ -12,7 +12,9 @@
     <arg name="bridge_clock" value="true"/>
   </include>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_rizon4s_gz.py" />
-  <let name="gazebo_tools" value="true"/>
   <let name="arm_namespace" value=""/>
-  <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/include/tools.xml"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT flange)"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/tools.xml">
+    <arg name="robot" value="flexiv"/>
+  </include>
 </launch>

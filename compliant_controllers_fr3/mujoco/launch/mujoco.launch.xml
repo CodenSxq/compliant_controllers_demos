@@ -1,8 +1,9 @@
 <launch>
   <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
   <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
-  <include file="$(find-pkg-share compliant_controllers_fr3)/launch/include/tools.xml"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT fr3_link8)"/>
   <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/include/simulate.xml">
+    <arg name="robot" value="fr3"/>
     <arg name="robot_package" value="compliant_controllers_fr3"/>
   </include>
   <node pkg="tf2_ros" exec="static_transform_publisher" args="0 0 0 0 0 0 world base"/>

@@ -2,10 +2,15 @@ cmake_minimum_required(VERSION 3.12)
 project(compliant_controllers_fr3)
 find_package(ament_cmake REQUIRED)
 
-if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo" OR IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
-  find_package(compliant_controllers_tools REQUIRED)
-  install_simulators(fr3 "FR3" fr3_link0 fr3_link8
-    "['fr3_joint1', 'fr3_joint2', 'fr3_joint3', 'fr3_joint4', 'fr3_joint5', 'fr3_joint6', 'fr3_joint7']" NO_TF_AGE)
+set(model_args fr3 "FR3" fr3_link0 fr3_link8
+  "['fr3_joint1', 'fr3_joint2', 'fr3_joint3', 'fr3_joint4', 'fr3_joint5', 'fr3_joint6', 'fr3_joint7']" NO_TF_AGE)
+if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo")
+  find_package(compliant_controllers_gz REQUIRED)
+  install_gazebo_demo(${model_args})
+endif()
+if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
+  find_package(compliant_controllers_mujoco REQUIRED)
+  install_mujoco_demo(${model_args})
 endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")

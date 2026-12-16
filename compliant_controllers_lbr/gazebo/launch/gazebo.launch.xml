@@ -41,7 +41,8 @@
     <arg name="robot_description_param" value="robot_description"/>
   </include>
   <arg name="tool_parent" default="$(env TOOL_PARENT $(var robot_name)_link_ee)"/>
-  <let name="gazebo_tools" value="true"/>
   <let name="arm_namespace" value="/$(var robot_name)"/>
-  <include file="$(find-pkg-share compliant_controllers_lbr)/launch/include/tools.xml"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/tools.xml">
+    <arg name="robot" value="lbr"/>
+  </include>
 </launch>
