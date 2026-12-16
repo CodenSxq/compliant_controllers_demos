@@ -19,6 +19,7 @@ for X11, Wayland and ROS discovery.
 |:---:|---|---|
 | <img src="docs/previews/surface-gazebo.png" alt="FR3 simulation" width="72"> | [Surface following in Gazebo](examples/surface_following/) | 1 |
 | <img src="docs/previews/bare-gazebo.png" alt="FR3 simulation" width="72"> | [SpaceMouse teleoperation](examples/spacemouse_teleop/) | 31 |
+| | [Workspace guard and FR3 Cartesian example](examples/workspace_guard/) | |
 | <img src="docs/previews/bare-mujoco.png" alt="FR3 simulation" width="72"> | [FR3 hardware and RViz](compliant_controllers_fr3/hardware.md) | 11 |
 | <img src="docs/previews/kwr75b_hand_d405-wrist.png" alt="FR3 simulation" width="72"> | [FR3 tool presets](compliant_controllers_fr3/) | 191 (mock), 11 (hardware) |
 

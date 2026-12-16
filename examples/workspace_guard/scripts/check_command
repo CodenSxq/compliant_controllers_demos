@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Submit an exact CartesianCommand JSON to the ROS workspace-check service."""
+import argparse
+import json
+import math
+import os
+import sys
+
+SERVICE = "/fr3_workspace_guard/check_command"
+
+
+def require_complete(message, data, prefix="command"):
+    fields = message.get_fields_and_field_types()
+    if not isinstance(data, dict) or fields.keys() != data.keys():
+        raise ValueError(f"{prefix} requires exactly {', '.join(fields)}")
+    for name in fields:
+        child = getattr(message, name)
+        if hasattr(child, "get_fields_and_field_types"):
+            require_complete(child, data[name], f"{prefix}.{name}")
+
+
+def require_finite(value):
+    if isinstance(value, dict):
+        for child in value.values():
+            require_finite(child)
+    elif isinstance(value, list):
+        for child in value:
+            require_finite(child)
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Nonfinite numeric field")
+
+
+def check(data, timeout, service=SERVICE):
+    import rclpy
+    from workspace_guard.srv import CheckCommand
+    from rosidl_runtime_py.set_message import set_message_fields
+
+    request = CheckCommand.Request()
+    require_complete(request.command, data)
+    require_finite(data)
+    set_message_fields(request.command, data)
+    rclpy.init(args=[])
+    node = rclpy.create_node("fr3_workspace_check_client", enable_rosout=False)
+    try:
+        client = node.create_client(CheckCommand, service)
+        if not client.wait_for_service(timeout_sec=timeout):
+            raise TimeoutError(f"Unavailable service {service}")
+        future = client.call_async(request)
+        rclpy.spin_until_future_complete(node, future, timeout_sec=timeout)
+        if not future.done():
+            raise TimeoutError("Workspace-check service timed out")
+        response = future.result()
+        return {"safe": response.safe, "reason": response.reason}
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", nargs="?", type=argparse.FileType("r"), default=sys.stdin)
+    parser.add_argument("--timeout", type=float, default=2.0, help="seconds per service operation")
+    parser.add_argument("--service", default=os.environ.get("FR3_WORKSPACE_GUARD_SERVICE", SERVICE),
+                        help="ROS workspace-check service name")
+    args = parser.parse_args()
+    try:
+        if not 0 < args.timeout <= 30:
+            raise ValueError("timeout must be positive and at most 30 seconds")
+        result = check(json.load(args.file), args.timeout, args.service)
+        status = 0 if result["safe"] else 1
+    except Exception as error:
+        result = {"safe": False, "reason": str(error), "error": type(error).__name__}
+        status = 2
+    print(json.dumps(result, allow_nan=False))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

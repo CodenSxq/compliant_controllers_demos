@@ -1,0 +1,36 @@
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Alpha: 0.4
+    Class: rviz_default_plugins/RobotModel
+    Description Topic:
+      Depth: 1
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+      Value: /fr3/robot_description
+    Enabled: true
+    Name: FR3
+  - Class: rviz_default_plugins/MarkerArray
+    Enabled: true
+    Name: Workspace cube and TCP
+    Topic:
+      Depth: 5
+      Reliability Policy: Reliable
+      Value: /inspection/fixed_workspace
+  Global Options:
+    Background Color: 35; 38; 42
+    Fixed Frame: world
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.38
+      Focal Point:
+        X: 0.638
+        Y: -0.339
+        Z: 0.119
+      Pitch: 0.45
+      Target Frame: world
+      Yaw: 1.05
+Window Geometry:
+  Height: 750
+  Width: 900

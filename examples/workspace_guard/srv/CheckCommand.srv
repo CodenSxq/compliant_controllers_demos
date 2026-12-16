@@ -1,0 +1,4 @@
+compliant_controllers_msgs/CartesianCommand command
+---
+bool safe
+string reason
