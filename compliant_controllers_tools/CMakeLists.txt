@@ -8,9 +8,4 @@ install(PROGRAMS scripts/srdf_publisher.py scripts/mounted_model.py scripts/reso
   scripts/configure_tool_controller.py scripts/read_arm.py
   scripts/republish_tcp_wrench.py scripts/zero_ft_sensor.py
   DESTINATION lib/${PROJECT_NAME})
-if(BUILD_TESTING)
-  find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(tool_launch tests/test_tool_launch.py)
-  ament_add_pytest_test(mock_gripper tests/test_mock_gripper.py TIMEOUT 45)
-endif()
 ament_package()

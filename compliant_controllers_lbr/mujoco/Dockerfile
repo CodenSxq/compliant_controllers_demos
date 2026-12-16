@@ -16,7 +16,7 @@ RUN git init /tmp/lbr-stack && \
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     colcon build --packages-select lbr_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
-COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY docker/simulator_checks/ src/docker/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/

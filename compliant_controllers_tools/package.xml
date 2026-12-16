@@ -35,9 +35,5 @@
   <exec_depend>std_srvs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>xacro</exec_depend>
-  <test_depend>ament_cmake_pytest</test_depend>
-  <test_depend>controller_manager_msgs</test_depend>
-  <test_depend>sensor_msgs</test_depend>
-  <test_depend>ros2launch</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

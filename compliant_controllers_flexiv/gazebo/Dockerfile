@@ -13,7 +13,7 @@ RUN mkdir -p src && git init src/flexiv_description && \
     git -C src/flexiv_description checkout FETCH_HEAD
 RUN source /controllers_ws/install/setup.bash && \
     colcon build --packages-select flexiv_description --cmake-args -DBUILD_TESTING=OFF
-COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY docker/simulator_checks/ src/docker/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_flexiv/CMakeLists.txt compliant_controllers_flexiv/package.xml src/compliant_controllers_flexiv/

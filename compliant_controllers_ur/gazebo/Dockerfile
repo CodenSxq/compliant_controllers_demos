@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /ur_ws
-COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY docker/simulator_checks/ src/docker/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_ur/CMakeLists.txt compliant_controllers_ur/package.xml src/compliant_controllers_ur/
