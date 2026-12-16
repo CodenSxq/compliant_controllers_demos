@@ -12,15 +12,8 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 import xacro
 
-
-def selection(value):
-    parts = value.split(',')
-    unknown = set(parts) - {'kwr75b', 'onrobot', 'robotiq', 'hand', 'd405'}
-    if unknown or len(parts) != len(set(parts)):
-        raise ValueError(f'Unknown or duplicate demo tools: {value}')
-    if {'kwr75b', 'onrobot'} <= set(parts) or {'hand', 'robotiq'} <= set(parts):
-        raise ValueError('Select at most one force sensor and one gripper')
-    return set(parts)
+from compliant_controllers_tools.assembly import identity, selection
+from compliant_controllers_tools.fzi import simulation_model
 
 
 def setup(context):
@@ -38,7 +31,8 @@ def setup(context):
         'parent': parent, 'robot': robot, 'tools': tools,
     }).toxml()
     namespace = f'/{robot}/tools'
-    actions = []
+    assembly, tips, tcp = identity(robot, tools, arg('tool_tcp'))
+    actions = simulation_model(robot, parent, xml, assembly, tips, tcp, arg('arm_description'))
     remaps = []
     if 'robotiq' in parts:
         gripper = f'/{robot}/robotiq'
@@ -56,15 +50,10 @@ def setup(context):
         parameters=[{'robot_description': ParameterValue(xml, value_type=str)}], remappings=remaps,
     ))
     if parts & {'kwr75b', 'onrobot'}:
-        target = parent
-        if 'robotiq' in parts:
-            target = 'robotiq_85_base_link'
-        elif 'hand' in parts:
-            target = robot + '_hand_tcp'
         actions.append(Node(
             package='compliant_controllers_tools', executable='republish_tcp_wrench.py',
             namespace=namespace, parameters=[{
-                'input_topic': 'wrench', 'output_topic': 'wrench_tcp', 'target_frame': target,
+                'input_topic': 'wrench', 'output_topic': 'wrench_tcp', 'target_frame': tcp,
             }],
         ))
     return actions

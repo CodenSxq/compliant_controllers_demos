@@ -1,10 +1,14 @@
 <launch>
-  <arg name="tools" default="none" description="Demo models, e.g. onrobot,robotiq,d405 or kwr75b,hand"/>
-  <arg name="tool_parent" default="@DEMO_EE_FRAME@"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT @DEMO_EE_FRAME@)"/>
   <group if="$(not-equals $(var tools) none)">
-    <include file="$(find-pkg-share compliant_controllers_tools)/launch/demo.launch.xml">
+    <arg name="arm_namespace" default=""/>
+    <arg name="gazebo_tools" default="false"/>
+    <let name="robot" value="@robot@"/>
+    <include unless="$(env EXTERNAL_TOOLS false)" file="$(find-pkg-share compliant_controllers_tools)/launch/demo.launch.xml">
       <arg name="robot" value="@robot@"/>
       <arg name="parent_frame" value="$(var tool_parent)"/>
+      <arg name="arm_description" value="$(var arm_namespace)/robot_description"/>
     </include>
+    <include if="$(var gazebo_tools)" file="$(find-pkg-share compliant_controllers_tools)/launch/_gazebo_controller.py"/>
   </group>
 </launch>

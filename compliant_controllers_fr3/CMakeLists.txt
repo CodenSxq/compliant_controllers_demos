@@ -14,11 +14,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
   set(share share/${PROJECT_NAME})
   install(DIRECTORY launch config meshes urdf visualization DESTINATION ${share}
     PATTERN "__pycache__" EXCLUDE)
-  install(PROGRAMS scripts/srdf_publisher.py scripts/mounted_model.py
-    scripts/spacemouse_to_cartesian_command.py scripts/resolve_tool.py
+  install(PROGRAMS scripts/spacemouse_to_cartesian_command.py
     DESTINATION lib/${PROJECT_NAME})
 
-  install(PROGRAMS scripts/rt_audit.py scripts/configure_tool_controller.py
+  install(PROGRAMS scripts/rt_audit.py
     scripts/tcp_pivot.py scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})
   if(BUILD_TESTING)
     find_package(ament_cmake_pytest REQUIRED)

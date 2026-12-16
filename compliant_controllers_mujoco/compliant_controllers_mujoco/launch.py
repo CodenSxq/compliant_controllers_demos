@@ -46,6 +46,10 @@ def setup(context):
             package='compliant_controllers_mujoco',
             executable='start_controllers.py',
             arguments=[
+                '--robot', profile.share.name.removeprefix('compliant_controllers_'),
+                '--tools', LaunchConfiguration('tools'),
+                '--parent', LaunchConfiguration('tool_parent'),
+                '--tcp', LaunchConfiguration('tool_tcp'),
                 '--controller',
                 controller,
                 '--model',

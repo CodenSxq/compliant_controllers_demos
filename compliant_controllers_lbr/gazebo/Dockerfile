@@ -15,6 +15,7 @@ RUN git config --global http.version HTTP/1.1 && \
       https://raw.githubusercontent.com/lbr-stack/lbr_fri_ros2_stack/humble/\
 lbr_fri_ros2_stack/repos-fri-${FRI_CLIENT_VERSION}.yaml
 
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY common/ src/common/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/

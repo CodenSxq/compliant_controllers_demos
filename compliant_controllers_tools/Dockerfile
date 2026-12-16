@@ -4,6 +4,7 @@ USER root
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 WORKDIR /tools_ws
 COPY compliant_controllers_tools/package.xml compliant_controllers_tools/CMakeLists.txt src/compliant_controllers_tools/
+COPY compliant_controllers_tools/compliant_controllers_tools src/compliant_controllers_tools/compliant_controllers_tools
 COPY compliant_controllers_tools/launch src/compliant_controllers_tools/launch
 COPY compliant_controllers_tools/urdf src/compliant_controllers_tools/urdf
 COPY compliant_controllers_tools/scripts src/compliant_controllers_tools/scripts
@@ -43,6 +44,9 @@ RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_ver
 
 # Model assets only. Driver containers are built separately.
 FROM base AS demo
+RUN --mount=from=dependencies,target=/deps \
+    --mount=type=bind,source=common/docker/install-fzi.bash,target=/install-fzi.bash \
+    bash /install-fzi.bash
 COPY --from=descriptions /share /models/share
 ENV AMENT_PREFIX_PATH=/models
 RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

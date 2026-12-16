@@ -1,4 +1,6 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
   <arg name="controller_name" default="cartesian_impedance_controller">
     <choice value="cartesian_impedance_controller"/>
   </arg>
@@ -10,5 +12,7 @@
     <arg name="bridge_clock" value="true"/>
   </include>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_rizon4s_gz.py" />
+  <let name="gazebo_tools" value="true"/>
+  <let name="arm_namespace" value=""/>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/include/tools.xml"/>
 </launch>

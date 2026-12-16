@@ -30,7 +30,7 @@ def generate_launch_description():
                 on_exit=Shutdown(),
             ),
             Node(
-                package='compliant_controllers_fr3',
+                package='compliant_controllers_tools',
                 executable='srdf_publisher.py',
                 namespace=ns,
                 parameters=[

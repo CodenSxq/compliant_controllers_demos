@@ -24,6 +24,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 import xacro
 import yaml
 
+from compliant_controllers_tools.fzi import model_nodes
 from compliant_controllers_fr3.models import FLANGE, TIPS, description, public_model
 
 NAME = 'cartesian_impedance_controller'
@@ -97,90 +98,15 @@ def include(package, launch, **arguments):
     )
 
 
-def model_nodes(assembly, xml, tcp):
-    """Preserve all flange offsets and parallel branches below an identity mount."""
-    robot = ET.fromstring(xml)
-    if robot.find('ros2_control') is not None:
-        raise ValueError('Driver interfaces in the kinematic model')
-    tips = TIPS[assembly]
-    nodes = []
-    if assembly != 'bare':
-        for parent in robot.findall('joint/parent'):
-            if parent.get('link') == FLANGE:
-                parent.set('link', 'tool_adapter')
-        ET.SubElement(robot, 'link', name='tool_adapter')
-        joint = ET.SubElement(robot, 'joint', name='adapter_mount', type='fixed')
-        ET.SubElement(joint, 'parent', link=FLANGE)
-        ET.SubElement(joint, 'child', link='tool_adapter')
-        semantic = ET.Element('robot', name=robot.get('name'))
-        arm = ET.SubElement(semantic, 'group', name='arm')
-        ET.SubElement(arm, 'chain', base_link='fr3_link0', tip_link=FLANGE)
-        group = ET.SubElement(semantic, 'group', name=assembly)
-        for tip in tips:
-            ET.SubElement(group, 'link', name=tip)
-        nodes.extend(
-            [
-                Node(
-                    package='compliant_controllers_fr3',
-                    executable='srdf_publisher.py',
-                    namespace=FZI,
-                    parameters=[
-                        {
-                            'robot_description_semantic': ParameterValue(
-                                ET.tostring(semantic, encoding='unicode'), value_type=str
-                            )
-                        }
-                    ],
-                    on_exit=Shutdown(),
-                ),
-                Node(
-                    package='tool_change_manager',
-                    executable='tool_change_manager',
-                    namespace=FZI,
-                    parameters=[
-                        {
-                            'tools': [assembly],
-                            assembly + '.root_link': 'tool_adapter',
-                            assembly + '.tip_links': tips,
-                        }
-                    ],
-                    on_exit=Shutdown(),
-                ),
-            ]
-        )
-    desc = ParameterValue(ET.tostring(robot, encoding='unicode'), value_type=str)
-    return [
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            namespace=FZI,
-            parameters=[{'robot_description': desc}],
-            on_exit=Shutdown(),
-            remappings=[('/tf', 'tf'), ('/tf_static', 'tf_static')],
-        ),
-        *nodes,
-        Node(
-            package='compliant_controllers_fr3',
-            executable='mounted_model.py',
-            namespace=FZI,
-            parameters=[
-                {'reference_xml': desc, 'assembly': assembly, 'active_tcp': tcp, 'tips': tips}
-            ],
-            output='screen',
-            on_exit=Shutdown(),
-        ),
-    ]
-
-
 def start_with_model(assembly, tcp, mode, arg):
     # The arm driver and the controller consume the same snapshot. Only the
     # driver gets ros2_control interfaces, never an accessory plugin.
     runtime = tempfile.TemporaryDirectory(prefix='fr3-mounted-')
     snapshot = Path(runtime.name) / 'mounted.urdf'
-    lib = Path(get_package_prefix('compliant_controllers_fr3')) / 'lib/compliant_controllers_fr3'
+    lib = Path(get_package_prefix('compliant_controllers_tools')) / 'lib/compliant_controllers_tools'
     resolve = ExecuteProcess(
         cmd=[str(lib / 'resolve_tool.py'), '--model-node', FZI + '/mounted_model',
-             '--assembly', assembly, '--tcp', tcp, '--output', str(snapshot)],
+             '--parent', FLANGE, '--assembly', assembly, '--tcp', tcp, '--output', str(snapshot)],
         output='screen',
     )
     controller = arg('controller')
@@ -209,6 +135,7 @@ def start_with_model(assembly, tcp, mode, arg):
             actions = [GroupAction(actions=[arm])]
         if controller != 'none':
             cmd = [str(lib / 'configure_tool_controller.py'), '--model-file', str(snapshot),
+                   '--manager', '/fr3/controller_manager', '--gravity', 'false',
                    '--controller', controller, '--control-frame', FLANGE,
                    '--compliance-frame', tcp]
             if activate:
@@ -267,7 +194,7 @@ def setup(context):
         xml = xacro.process_file(str(path), mappings=mappings).toxml()
     actions = []
     if component in ('all', 'model'):
-        actions += model_nodes(assembly, xml, tcp)
+        actions += model_nodes(assembly, xml, tcp, TIPS[assembly], 'fr3_link0', FLANGE, FZI)
     if component in ('robot', 'all'):
         if mode == 'preview':
             desc = {'robot_description': ParameterValue(xml, value_type=str)}

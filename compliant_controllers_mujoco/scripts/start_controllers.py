@@ -25,6 +25,10 @@ def call(node, srv_type, name, request):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--controller', default='cartesian_impedance_controller')
+    parser.add_argument('--robot', required=True)
+    parser.add_argument('--tools', required=True)
+    parser.add_argument('--parent', required=True)
+    parser.add_argument('--tcp', required=True)
     parser.add_argument('--model', required=True)
     parser.add_argument('--hardware', required=True)
     args, ros_args = parser.parse_known_args()
@@ -51,7 +55,10 @@ def main():
         node.destroy_client(client)
         call(node, SetPause, 'set_pause', SetPause.Request(paused=True))
         call(node, ResetWorld, 'reset_world', ResetWorld.Request())
-        for controller in ['joint_state_broadcaster', args.controller]:
+        controllers = ['joint_state_broadcaster']
+        if args.tools == 'none':
+            controllers.append(args.controller)
+        for controller in controllers:
             subprocess.run(
                 [
                     'ros2',
@@ -67,6 +74,13 @@ def main():
                 check=True,
                 timeout=90,
             )
+        if args.tools != 'none':
+            subprocess.run([
+                'ros2', 'run', 'compliant_controllers_tools', 'configure_tool_controller.py',
+                '--robot', args.robot, '--tools', args.tools, '--manager', '/controller_manager',
+                '--controller', args.controller, '--control-frame', args.parent,
+                '--compliance-frame', args.tcp, '--activate',
+            ], check=True, timeout=90)
         call(node, SetPause, 'set_pause', SetPause.Request(paused=False))
         node.get_logger().info(f'{args.model} controllers active; MuJoCo resumed.')
     finally:

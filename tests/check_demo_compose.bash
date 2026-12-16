@@ -34,6 +34,10 @@ import json, sys
 robot = sys.argv[1]
 services = json.load(sys.stdin)["services"]
 model, grip = services["tools"], services["robotiq"]
+arm, = [s["environment"] for s in services.values()
+        if s.get("environment", {}).get("EXTERNAL_TOOLS") == "true"]
+for key in ("DEMO_TOOLS", "TOOL_TCP", "TOOL_PARENT", "ROS_DOMAIN_ID"):
+    assert model["environment"][key] == arm[key], (robot, key)
 assert model["network_mode"] == "none" and grip["network_mode"] == "service:tools"
 assert model["environment"]["TOOL_ROBOT"] == robot
 assert grip["environment"]["TOOL_NAMESPACE"] == robot + "/robotiq"
@@ -48,10 +52,19 @@ done
 import time
 import rclpy
 from rclpy.time import Time
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from std_msgs.msg import String
+from compliant_controllers_tools.snapshot import fetch
 from tf2_ros import Buffer, TransformListener
 
 rclpy.init()
 node = rclpy.create_node('verify_demo_tools')
+arm = node.create_publisher(String, '/robot_description',
+                            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+arm.publish(String(data="""<robot name="demo">
+  <link name="base_link"/><link name="tool0"/>
+  <joint name="wrist" type="fixed"><parent link="base_link"/><child link="tool0"/></joint>
+</robot>"""))
 tf = Buffer()
 listener = TransformListener(tf, node)
 deadline = time.monotonic() + 15
@@ -63,6 +76,17 @@ while time.monotonic() < deadline:
         break
 else:
     raise RuntimeError(tf.all_frames_as_string())
+service = '/ur/fzi/mounted_model/get_parameters'
+assembly, tcp = 'd405_onrobot_robotiq', 'robotiq_85_base_link'
+fetch(node, service, assembly, tcp, 'tool0')
+for request in [('hand', tcp, 'tool0'), (assembly, 'd405_preview_optical_frame', 'tool0'),
+                (assembly, tcp, 'base_link')]:
+    try:
+        fetch(node, service, *request)
+    except ValueError:
+        continue
+    raise AssertionError(request)
+print('PASS UR FZI snapshot and mismatched assembly, TCP and mount rejection')
 node.destroy_node()
 rclpy.shutdown()
 PY

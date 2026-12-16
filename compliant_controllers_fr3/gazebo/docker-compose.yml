@@ -4,6 +4,8 @@ services:
     extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
     environment:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TOOL_TCP:-auto}"
       TOOL_ROBOT: fr3
       TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
   robotiq:
@@ -24,6 +26,10 @@ services:
     network_mode: host
     ipc: host
     environment:
+      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
+      EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
       GZ_PARTITION: "${GZ_PARTITION:-compliant-franka-sim}"
       IGN_PARTITION: "${GZ_PARTITION:-compliant-franka-sim}"

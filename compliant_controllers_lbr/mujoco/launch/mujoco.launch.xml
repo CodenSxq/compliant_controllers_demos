@@ -1,6 +1,8 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
+  <include file="$(find-pkg-share compliant_controllers_lbr)/launch/include/tools.xml"/>
   <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/include/simulate.xml">
     <arg name="robot_package" value="compliant_controllers_lbr"/>
   </include>
-  <include file="$(find-pkg-share compliant_controllers_lbr)/launch/include/tools.xml"/>
 </launch>

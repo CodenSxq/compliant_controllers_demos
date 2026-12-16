@@ -1,4 +1,6 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
   <arg name="model" default="iiwa14">
     <choice value="iiwa7"/>
     <choice value="iiwa14"/>
@@ -28,7 +30,7 @@
   <include file="$(find-pkg-share compliant_controllers_lbr)/launch/_lbr_gazebo.py" />
   <node pkg="controller_manager" exec="spawner" namespace="$(var robot_name)" output="screen"
         args="joint_state_broadcaster --controller-manager controller_manager --ros-args --log-level $(var log_level)"/>
-  <include file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
+  <include if="$(equals $(var tools) none)" file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
     <arg name="namespace" value="$(var robot_name)"/>
     <arg name="arm_id" value="lbr"/>
     <arg name="controller_manager" value="/$(var robot_name)/controller_manager"/>
@@ -38,6 +40,8 @@
     <arg name="robot_description_node" value="/$(var robot_name)/robot_state_publisher"/>
     <arg name="robot_description_param" value="robot_description"/>
   </include>
-  <arg name="tool_parent" default="$(var robot_name)_link_ee"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT $(var robot_name)_link_ee)"/>
+  <let name="gazebo_tools" value="true"/>
+  <let name="arm_namespace" value="/$(var robot_name)"/>
   <include file="$(find-pkg-share compliant_controllers_lbr)/launch/include/tools.xml"/>
 </launch>

@@ -1,6 +1,7 @@
 """Controller includes used by Gazebo process-exit handlers."""
 
 from launch.actions import IncludeLaunchDescription
+from launch.conditions import LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
@@ -23,5 +24,6 @@ def controller_wrapper(*, joint=False, **arguments):
         ):
             arguments[name] = LaunchConfiguration(name)
     return IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(path), launch_arguments=arguments.items()
+        PythonLaunchDescriptionSource(path), launch_arguments=arguments.items(),
+        condition=LaunchConfigurationEquals('tools', 'none')
     )

@@ -13,12 +13,13 @@ RUN mkdir -p src && git init src/flexiv_description && \
     git -C src/flexiv_description checkout FETCH_HEAD
 RUN source /controllers_ws/install/setup.bash && \
     colcon build --packages-select flexiv_description --cmake-args -DBUILD_TESTING=OFF
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY common/ src/common/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_flexiv/CMakeLists.txt compliant_controllers_flexiv/package.xml src/compliant_controllers_flexiv/
 COPY compliant_controllers_flexiv/gazebo/ src/compliant_controllers_flexiv/gazebo/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
-    colcon build --packages-select compliant_controllers_gz compliant_controllers_flexiv --cmake-args -DBUILD_TESTING=OFF && \
+    colcon build --packages-select compliant_controllers_tools compliant_controllers_gz compliant_controllers_flexiv --cmake-args -DBUILD_TESTING=OFF && \
     source install/setup.bash && \
     python3 src/compliant_controllers_flexiv/gazebo/scripts/generate_gazebo_model.py --output install/compliant_controllers_flexiv/share/compliant_controllers_flexiv/gazebo_model
 COPY compliant_controllers_flexiv/gazebo/docker-entrypoint.sh /flexiv-gazebo-entrypoint.sh

@@ -1,4 +1,6 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
   <arg name="arm_id" default="fr3" description="Arm identifier" />
   <arg name="namespace" default="" description="Robot namespace" />
   <arg name="joint_friction" default="0.0" description="Simulated arm joint dry friction in Nm; upstream uses 0.2" />
@@ -24,6 +26,8 @@
   <include file="$(find-pkg-share compliant_controllers_fr3)/launch/_fr3_gazebo.py" />
   <node if="$(var show_rviz)" pkg="rviz2" exec="rviz2" name="rviz2" namespace="$(var namespace)"
         args="--display-config $(find-pkg-share franka_description)/rviz/visualize_franka.rviz -f world" output="screen"/>
-  <arg name="tool_parent" default="$(var arm_id)_link8"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT $(var arm_id)_link8)"/>
+  <let name="gazebo_tools" value="true"/>
+  <let name="arm_namespace" value="$(var namespace)"/>
   <include file="$(find-pkg-share compliant_controllers_fr3)/launch/include/tools.xml"/>
 </launch>

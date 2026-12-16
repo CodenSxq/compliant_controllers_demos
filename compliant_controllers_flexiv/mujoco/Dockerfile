@@ -15,12 +15,13 @@ RUN git init src/flexiv_description && \
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     colcon build --packages-select flexiv_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY common/ src/common/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_flexiv/CMakeLists.txt compliant_controllers_flexiv/package.xml src/compliant_controllers_flexiv/
 COPY compliant_controllers_flexiv/mujoco/ src/compliant_controllers_flexiv/mujoco/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
-    colcon build --packages-select compliant_controllers_mujoco compliant_controllers_flexiv --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
+    colcon build --packages-select compliant_controllers_tools compliant_controllers_mujoco compliant_controllers_flexiv --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
     source install/setup.bash && \
     /opt/mujoco-model/bin/python src/compliant_controllers_flexiv/mujoco/scripts/generate_model.py \
       --output install/compliant_controllers_flexiv/share/compliant_controllers_flexiv/model

@@ -1,4 +1,6 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
   <arg name="load_gripper" default="false" description="Load gripper in URDF" />
   <arg name="use_fake_hardware" default="false" description="Use mock hardware (for Gazebo we override to true)" />
   <arg name="fake_sensor_commands" default="false" description="Enable fake sensor commands" />
@@ -13,5 +15,7 @@
   <set_env name="CONTROLLER_DEBUG" value="$(var controller_debug)"/>
   <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml"/>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/_flexiv_gz.py" />
+  <let name="gazebo_tools" value="true"/>
+  <let name="arm_namespace" value=""/>
   <include file="$(find-pkg-share compliant_controllers_flexiv)/launch/include/tools.xml"/>
 </launch>

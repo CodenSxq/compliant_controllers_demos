@@ -51,6 +51,7 @@ RUN rosdep install \
     --skip-keys="libfranka franka_mobile franka_mobile_sensors" \
     -y
 
+COPY compliant_controllers_tools/ /controllers_ws/src/compliant_controllers_tools/
 COPY common/ /controllers_ws/src/common/
 COPY compliant_controllers_gz/ /controllers_ws/src/compliant_controllers_gz/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml /controllers_ws/src/compliant_controllers_fr3/

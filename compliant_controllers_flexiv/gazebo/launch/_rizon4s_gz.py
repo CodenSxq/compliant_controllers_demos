@@ -14,10 +14,13 @@ def setup(context):
     model = Path(LaunchConfiguration('model_dir').perform(context)) / 'rizon4s.urdf'
     spawn = Node(package='ros_gz_sim', executable='create',
                  arguments=['-world', 'rizon4s', '-name', 'rizon4s', '-file', str(model)], output='screen')
+    controllers = ['joint_state_broadcaster']
+    if LaunchConfiguration('tools').perform(context) == 'none':
+        controllers.append(controller)
     spawners = [Node(package='controller_manager', executable='spawner',
         arguments=[name, '--controller-manager-timeout', '60'], output='screen',
         on_exit=lambda event, context: [Shutdown(reason='Controller spawner failed')] if event.returncode else [])
-        for name in ['joint_state_broadcaster', controller]]
+        for name in controllers]
     gate = Node(package='compliant_controllers_gz', executable='resume_gazebo_when_controller_ready.py',
         arguments=['--controller', controller, '--world', 'rizon4s', '--timeout', '90'],
         output='screen', on_exit=lambda event, context: [Shutdown(reason='Gazebo startup failed')] if event.returncode else [])

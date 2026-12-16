@@ -42,7 +42,7 @@ def validate(reference, actual):
             or not np.allclose(xyz, pos, atol=1e-5, rtol=0)
             or (rot.inv() * orientation).magnitude() > 2e-5
         ):
-            raise ValueError(f'FZI disagrees with the mounted FR3 at {child}')
+            raise ValueError(f'FZI disagrees with the mounted model at {child}')
 
 
 def main():
@@ -50,6 +50,7 @@ def main():
     reader = rclpy.create_node('validate_model')
     reference = ET.fromstring(reader.declare_parameter('reference_xml', '').value)
     assembly = reader.declare_parameter('assembly', '').value
+    parent = reader.declare_parameter('parent_link', '').value
     tcp = reader.declare_parameter('active_tcp', '').value
     tips = reader.declare_parameter('tips', ['']).value
     qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -74,13 +75,13 @@ def main():
             len(states) != 1
             or not states[0].active
             or states[0].name != assembly
-            or (states[0].parent != 'fr3_link8' or states[0].active_parent_group != 'arm')
+            or (states[0].parent != parent or states[0].active_parent_group != 'arm')
         ):
-            raise ValueError(f'Expected {assembly} mounted on fr3_link8')
+            raise ValueError(f'Expected {assembly} mounted on {parent}')
         xml = samples['robot_description'].data
         model = ET.fromstring(xml)
         semantic = ET.fromstring(samples['robot_description_semantic'].data)
-        joint = f'{assembly}_tool_adapter_fr3_link8_joint'
+        joint = f'{assembly}_tool_adapter_{parent}_joint'
         if model.find(f"joint[@name='{joint}']") is None:
             continue
         if any(
@@ -91,7 +92,7 @@ def main():
         validate(reference, model)
         break
     else:
-        raise RuntimeError('FZI did not provide a validated FR3 assembly')
+        raise RuntimeError('FZI did not provide a validated assembly')
     namespace = reader.get_namespace()
     reader.destroy_node()
     node = rclpy.create_node('mounted_model', namespace=namespace, use_global_arguments=False)

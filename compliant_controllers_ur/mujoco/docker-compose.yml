@@ -4,6 +4,8 @@ services:
     extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
     environment:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TOOL_TCP:-auto}"
       TOOL_ROBOT: ur
       TOOL_PARENT: "${TOOL_PARENT:-tool0}"
   robotiq:
@@ -23,6 +25,10 @@ services:
     network_mode: host
     ipc: host
     environment:
+      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_PARENT: "${TOOL_PARENT:-tool0}"
+      EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
       HEADLESS: "${HEADLESS:-true}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"

@@ -124,7 +124,7 @@ def verify(sim, robot, output, tools=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sim', choices=['mujoco', 'gazebo'])
-    parser.add_argument('--tools', choices=['onrobot,robotiq,d405', 'kwr75b,hand,d405'],
+    parser.add_argument('--tools', choices=['d405', 'kwr75b', 'onrobot,robotiq,d405', 'kwr75b,hand,d405'],
                         help='Check the attached tool model, finger states and wrench transform')
     parser.add_argument('--robot', choices=ROBOTS)
     parser.add_argument('--output', type=Path, default=Path('reports'))

@@ -1,5 +1,6 @@
 **
 !common/**
+!compliant_controllers_tools/**
 !compliant_controllers_mujoco/**
 !compliant_controllers_lbr/CMakeLists.txt
 !compliant_controllers_lbr/package.xml

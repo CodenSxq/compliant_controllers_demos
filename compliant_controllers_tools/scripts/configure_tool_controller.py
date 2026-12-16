@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Configure an FR3 impedance controller with a validated FZI snapshot."""
+"""Configure an impedance controller with a validated FZI snapshot."""
 
 import argparse
+import json
 from pathlib import Path
 import sys
 from xml.etree import ElementTree
@@ -52,23 +53,34 @@ def profile_parameters(path, name):
 
 
 def configure(node, args):
-    manager = '/fr3/controller_manager'
-    target = f'/fr3/{args.controller}'
-    model = args.model_file.read_text(encoding='utf-8')
+    manager = args.manager
+    target = manager.rsplit('/', 1)[0] + '/' + args.controller
+    if args.model_file:
+        model = args.model_file.read_text(encoding='utf-8')
+    else:
+        from compliant_controllers_tools.assembly import identity
+        from compliant_controllers_tools.snapshot import fetch
+
+        assembly, _, tcp = identity(args.robot, args.tools, args.compliance_frame or 'auto')
+        service = f'/{args.robot}/fzi/mounted_model/get_parameters'
+        model = fetch(node, service, assembly, tcp, args.control_frame)
+        args.compliance_frame = tcp
+        node.get_logger().info(f'Validated {assembly} at {tcp} before controller load')
     robot = ElementTree.fromstring(model)
     links = {link.attrib['name'] for link in robot.findall('link')}
     for frame in (args.control_frame, args.compliance_frame):
         if frame and frame not in links:
-            raise ValueError(f'{frame!r} is absent from the tool model at {args.model_file}')
+            raise ValueError(f'{frame!r} is absent from the FZI model')
 
     parameters = profile_parameters(args.profile_file, args.profile)
+    parameters.update(json.loads(args.overrides))
     parameters.update(robot_description=model, control_frame=args.control_frame)
     if args.friction_compensation:
         parameters['friction_compensation_enabled'] = args.friction_compensation.lower() == 'true'
     if args.controller == 'cartesian_impedance_controller':
-        parameters.update(
-            gravity_compensation_enabled=False, compliance_frame=args.compliance_frame
-        )
+        parameters['compliance_frame'] = args.compliance_frame
+        if args.gravity:
+            parameters['gravity_compensation_enabled'] = args.gravity == 'true'
     else:
         parameters.pop('dithering_enabled', None)
 
@@ -105,7 +117,7 @@ def configure(node, args):
 
     node.get_logger().info(
         f'Configured {args.controller} inactive at {args.control_frame} '
-        f'with the current model from {args.model_file}'
+        'with the current model from FZI'
     )
     if (
         args.activate
@@ -116,19 +128,29 @@ def configure(node, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model-file', type=Path, required=True)
+    parser.add_argument('--manager', required=True)
+    parser.add_argument('--gravity', choices=['true', 'false', ''], default='')
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--model-file', type=Path)
+    source.add_argument('--tools')
+    parser.add_argument('--robot')
+    parser.add_argument('--overrides', default='{}')
     parser.add_argument(
         '--controller',
         default='cartesian_impedance_controller',
         choices=['cartesian_impedance_controller', 'joint_impedance_controller'],
     )
-    parser.add_argument('--control-frame', default='fr3_link8')
+    parser.add_argument('--control-frame', required=True)
     parser.add_argument('--compliance-frame', default='')
     parser.add_argument('--profile-file', default='')
     parser.add_argument('--profile', default='friction_compensation_sigmoid')
     parser.add_argument('--friction-compensation', choices=['true', 'false', ''], default='')
     parser.add_argument('--activate', action='store_true')
-    args = parser.parse_args()
+    args, ros_args = parser.parse_known_args()
+    if args.tools and not args.robot:
+        parser.error('tools require a robot name')
+    if ros_args and ros_args[0] != '--ros-args':
+        parser.error(f'Unexpected arguments {ros_args}')
     rclpy.init(args=[])
     node = rclpy.create_node('configure_tool_controller')
     try:

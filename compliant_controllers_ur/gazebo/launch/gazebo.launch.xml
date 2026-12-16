@@ -1,4 +1,6 @@
 <launch>
+  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
   <arg name="model" description="Type/series of used UR robot." default="ur5e">
     <choice value="ur3" />
     <choice value="ur5" />
@@ -34,7 +36,7 @@
     <arg name="bridge_clock" value="true"/>
   </include>
   <include file="$(find-pkg-share compliant_controllers_ur)/launch/_ur_gz.py" />
-  <include file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
+  <include if="$(equals $(var tools) none)" file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
     <arg name="namespace" value=""/>
     <arg name="arm_id" value="$(var model)"/>
     <arg name="controller_manager" value="/controller_manager"/>
@@ -44,6 +46,8 @@
     <arg name="robot_description_node" value="/robot_state_publisher"/>
     <arg name="robot_description_param" value="robot_description"/>
   </include>
-  <arg name="tool_parent" default="$(var ur_prefix)tool0"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT $(var ur_prefix)tool0)"/>
+  <let name="gazebo_tools" value="true"/>
+  <let name="arm_namespace" value=""/>
   <include file="$(find-pkg-share compliant_controllers_ur)/launch/include/tools.xml"/>
 </launch>

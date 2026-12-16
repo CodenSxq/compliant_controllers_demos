@@ -7,3 +7,5 @@
 **/__pycache__
 !common/docker/record_versions.py
 !compliant_controllers_tools/urdf/**
+!compliant_controllers_tools/compliant_controllers_tools/**
+!common/docker/install-fzi.bash
