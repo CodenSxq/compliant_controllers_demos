@@ -6,7 +6,7 @@ Releasing it holds the current target.
 ## Franka simulation with Docker
 
 Build the [shared image](../../README.md#docker), then run
-`docker compose build franka-gazebo` in the [FR3 Gazebo directory](../../compliant_controllers_fr3/gazebo/).
+`../../compose.sh build franka-gazebo` in the [FR3 Gazebo directory](../../compliant_controllers_fr3/gazebo/).
 Follow the [display setup](../../docs/troubleshooting.md#x11-and-wayland)
 for a local window. The simulation and teleoperation use ROS domain 31.
 
@@ -20,10 +20,10 @@ From this directory, replace `/dev/hidraw3` with the device you found.
 
 ```bash
 export SPACEMOUSE_DEVICE=/dev/hidraw3
-docker compose up --build -d
+../../compose.sh up --build -d
 ```
 
-Stop both containers with `docker compose down`.
+Stop both containers with `../../compose.sh down`.
 
 ## Native ROS workspace
 

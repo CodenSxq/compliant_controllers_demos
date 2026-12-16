@@ -1,7 +1,7 @@
 name: compliant-tools
 x-service: &service
   pull_policy: never
-  user: "${USER_UID:-1000}:${USER_GID:-1000}"
+  user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
   network_mode: host
   ipc: host
   init: true

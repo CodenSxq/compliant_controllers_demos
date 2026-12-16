@@ -21,10 +21,12 @@ services:
       args:
         BASE_IMAGE: "${UR_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
     image: compliant-controllers:ur-mujoco-sim
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       DEMO_TOOLS: "${DEMO_TOOLS:-none}"
       TOOL_TCP: "${TOOL_TCP:-auto}"
       TOOL_PARENT: "${TOOL_PARENT:-tool0}"
@@ -40,12 +42,14 @@ services:
       start_period: 30s
   demo:
     profiles: [demo]
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     image: compliant-controllers:ur-mujoco-sim
     pull_policy: never
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-6}"
     depends_on:
       ur-mujoco:

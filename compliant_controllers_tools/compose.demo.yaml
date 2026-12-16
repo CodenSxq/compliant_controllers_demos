@@ -7,7 +7,7 @@ services:
     network_mode: host
     ipc: host
     init: true
-    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     environment:
       HOME: /tmp
       DEMO_TOOLS: "${DEMO_TOOLS:-none}"

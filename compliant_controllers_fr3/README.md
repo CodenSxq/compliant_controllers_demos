@@ -112,15 +112,15 @@ From the workspace root with `DEMOS` and `DEPS` set, run
 cd "$DEMOS/compliant_controllers_fr3/deploy"
 bash build.bash "$DEPS"
 export ASSEMBLY=kwr75b_hand_d405
-docker compose up -d
+../../compose.sh up -d
 ```
 
 Once the mock controller is active, preview its Hand TCP reference with
-`docker compose exec robot /fr3-entrypoint ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame fr3_hand_tcp`.
-Stop the mock stack with `docker compose down` before changing presets.
+`../../compose.sh exec robot /fr3-entrypoint ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame fr3_hand_tcp`.
+Stop the mock stack with `../../compose.sh down` before changing presets.
 
 For a mock Robotiq, build its image with `bash build.bash "$DEPS" robotiq`,
-then run `ASSEMBLY=onrobot_robotiq docker compose --profile robotiq up`.
+then run `ASSEMBLY=onrobot_robotiq ../../compose.sh --profile robotiq up`.
 
 ## Hardware
 
@@ -139,7 +139,7 @@ ROBOT_IP=example.invalid bash hardware.bash kwr75b_hand_d405 config --services
 ```
 
 For deployment, export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.
-Set `FRANKA_CPUSET`, `USER_UID`, `USER_GID`, `ROS_DOMAIN_ID` and `TCP` as
+Set `FRANKA_CPUSET`, `ROS_DOMAIN_ID` and `TCP` as
 needed. Sensor options include `KUNWEI_HOST`, `KUNWEI_PORT`, `ONROBOT_PORT`,
 `CAMERA_SERIAL`, `USB_GID`, `ROBOTIQ_PORT` and `SERIAL_GID`. The camera
 service alone receives USB bus access and only Robotiq maps a serial port.

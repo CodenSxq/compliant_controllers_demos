@@ -2,7 +2,7 @@ name: fr3-preview
 x-service: &service
   pull_policy: never
   init: true
-  user: "${USER_UID:-1000}:${USER_GID:-1000}"
+  user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
   stop_signal: SIGINT
   environment:
     HOME: /tmp

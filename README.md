@@ -63,14 +63,16 @@ repository root.
 docker build -t compliant-controllers:humble-desktop-full .
 ```
 
-Then choose a simulator directory from the table. For the UR5e in Gazebo, run
+[compose.sh](compose.sh) runs Compose with your terminal’s UID and GID.
+For plain `docker compose`, first run `export USER_UID="$(id -u)" USER_GID="$(id -g)"`.
+From the repository root, start the UR5e in Gazebo with
 
 ```bash
 cd compliant_controllers_ur/gazebo
-docker compose up --build -d --wait
+../../compose.sh up --build -d --wait
 ```
 
-Stop the simulation with `docker compose down` in the same directory.
+Stop the simulation with `../../compose.sh down` in the same directory.
 For a window, follow the [viewer guide](docs/troubleshooting.md#open-a-viewer).
 
 The shared image uses the `dev` branches in [controllers.repos](controllers.repos).

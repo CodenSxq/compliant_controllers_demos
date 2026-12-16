@@ -3,10 +3,12 @@ services:
   simulation:
     image: ${FRANKA_SIM_IMAGE:-compliant-controllers:fr3-gz-sim}
     pull_policy: never
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-31}"
       GZ_PARTITION: franka-spacemouse
       IGN_PARTITION: franka-spacemouse
@@ -37,10 +39,12 @@ services:
       args:
         SIM_IMAGE: ${FRANKA_SIM_IMAGE:-compliant-controllers:fr3-gz-sim}
     image: compliant-controllers:spacemouse-teleop
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-31}"
     devices:
       - ${SPACEMOUSE_DEVICE:-/dev/hidraw3}:/dev/hidraw3

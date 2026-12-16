@@ -12,11 +12,11 @@ services:
           robot_ip:="$${ROBOT_IP}" \
           load_gripper:="$${LOAD_GRIPPER}" \
           controller_name:=cartesian_impedance_controller \
-          compliance_frame:="$${COMPLIANCE_FRAME}"
+          $${COMPLIANCE_FRAME:+compliance_frame:="$${COMPLIANCE_FRAME}"}
   sender:
     image: compliant-controllers:fr3-real
     pull_policy: never
-    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     working_dir: /controllers_ws
     init: true
     network_mode: host

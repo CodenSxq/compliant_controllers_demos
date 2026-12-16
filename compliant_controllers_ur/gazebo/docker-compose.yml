@@ -22,10 +22,12 @@ services:
         BASE_IMAGE: "${UR_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
     image: compliant-controllers:ur-gz-sim
     container_name: compliant-demos-ur-gazebo
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       DEMO_TOOLS: "${DEMO_TOOLS:-none}"
       TOOL_TCP: "${TOOL_TCP:-auto}"
       TOOL_PARENT: "${TOOL_PARENT:-tool0}"
@@ -58,12 +60,14 @@ services:
 
   demo:
     profiles: [demo]
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     image: compliant-controllers:ur-gz-sim
     pull_policy: never
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
     depends_on:
       ur-gazebo:

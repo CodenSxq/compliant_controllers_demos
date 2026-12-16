@@ -8,7 +8,7 @@ services:
       args:
         BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:fr3-control-base}"
     image: compliant-controllers:fr3-real
-    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     working_dir: /controllers_ws
     network_mode: host
     ipc: host

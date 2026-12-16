@@ -23,12 +23,14 @@ services:
         FRI_CLIENT_VERSION: "${FRI_CLIENT_VERSION:-1.15}"
     image: compliant-controllers:lbr-gz-sim
     container_name: compliant-demos-lbr-gazebo
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     devices:
       - /dev/dri:/dev/dri
     environment:
+      HOME: /tmp
       DEMO_TOOLS: "${DEMO_TOOLS:-none}"
       TOOL_TCP: "${TOOL_TCP:-auto}"
       TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
@@ -63,12 +65,14 @@ services:
 
   demo:
     profiles: [demo]
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     image: compliant-controllers:lbr-gz-sim
     pull_policy: never
     init: true
     network_mode: host
     ipc: host
     environment:
+      HOME: /tmp
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
     depends_on:
       lbr-gazebo:

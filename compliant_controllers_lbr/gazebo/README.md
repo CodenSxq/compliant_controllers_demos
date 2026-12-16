@@ -12,11 +12,11 @@ start the simulator headless or follow the [viewer guide](../../docs/troubleshoo
 
 ```bash
 export HEADLESS=true
-docker compose up --build -d --wait
+../../compose.sh up --build -d --wait
 ```
 
-To send one 5 mm step along the base frame's X axis, run `docker compose run --rm demo`.
-Each run starts from the current pose. Stop the simulator with `docker compose down`.
+To send one 5 mm step along the base frame's X axis, run `../../compose.sh run --rm demo`.
+Each run starts from the current pose. Stop the simulator with `../../compose.sh down`.
 
 ## ROS 2 workspace
 

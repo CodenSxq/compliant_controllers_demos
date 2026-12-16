@@ -5,7 +5,7 @@ services:
     pull_policy: never
     network_mode: none
     init: true
-    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     environment:
       HOME: /tmp
       ROS_DOMAIN_ID: "186"
