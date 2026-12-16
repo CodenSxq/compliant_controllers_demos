@@ -1,11 +1,12 @@
 **
 !compliant_controllers_tools/CMakeLists.txt
 !compliant_controllers_tools/package.xml
+!compliant_controllers_tools/sim/**
 !compliant_controllers_tools/launch/**
 !compliant_controllers_tools/scripts/**
 !compliant_controllers_tools/entrypoint.sh
 **/__pycache__
-!common/docker/record_versions.py
+!compliant_controllers_tools/docker/record_versions.py
 !compliant_controllers_tools/urdf/**
 !compliant_controllers_tools/compliant_controllers_tools/**
-!common/docker/install-fzi.bash
+!compliant_controllers_tools/docker/install-fzi.bash

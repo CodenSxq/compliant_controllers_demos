@@ -17,7 +17,6 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     colcon build --packages-select lbr_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
-COPY common/ src/common/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/
 COPY compliant_controllers_lbr/mujoco/ src/compliant_controllers_lbr/mujoco/
@@ -29,5 +28,5 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
 
 COPY compliant_controllers_mujoco/docker/mujoco-entrypoint.sh /lbr-mujoco-entrypoint.sh
 ENTRYPOINT ["/lbr-mujoco-entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["bash", "-c", "exec ros2 launch compliant_controllers_lbr mujoco.launch.xml headless:=${HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]

@@ -12,7 +12,7 @@
   <exec_depend>compliant_controllers_gz</exec_depend>
   <exec_depend>compliant_controllers_mujoco</exec_depend>
   <exec_depend>compliant_controllers_msgs</exec_depend>
-  <exec_depend>compliant_controllers_tools</exec_depend>
+  <depend>compliant_controllers_tools</depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>franka_bringup</exec_depend>

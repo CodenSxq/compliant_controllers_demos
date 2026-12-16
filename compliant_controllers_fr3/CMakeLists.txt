@@ -3,7 +3,7 @@ project(compliant_controllers_fr3)
 find_package(ament_cmake REQUIRED)
 
 if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo" OR IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
-  include("../common/cmake/simulators.cmake")
+  find_package(compliant_controllers_tools REQUIRED)
   install_simulators(fr3 "FR3" fr3_link0 fr3_link8
     "['fr3_joint1', 'fr3_joint2', 'fr3_joint3', 'fr3_joint4', 'fr3_joint5', 'fr3_joint6', 'fr3_joint7']" NO_TF_AGE)
 endif()

@@ -49,8 +49,7 @@ export ROS_DOMAIN_ID=3
 ros2 launch compliant_controllers_ur gazebo.launch.xml model:=ur5e
 ```
 
-Keep `common/` alongside the robot packages. For a local FR3 preview,
-see [FR3 workspace setup](compliant_controllers_fr3/#prepare-dependencies).
+For a local FR3 preview, see [FR3 workspace setup](compliant_controllers_fr3/#prepare-dependencies).
 
 ## Docker
 

@@ -1,4 +1,4 @@
 **
 !examples/spacemouse_teleop/**
 **/__pycache__
-!common/docker/record_versions.py
+!compliant_controllers_tools/docker/record_versions.py

@@ -1,5 +1,4 @@
 **
-!common/**
 !compliant_controllers_tools/**
 !compliant_controllers_gz/**
 !compliant_controllers_fr3/CMakeLists.txt

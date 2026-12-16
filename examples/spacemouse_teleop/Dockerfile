@@ -33,5 +33,5 @@ COPY --from=builder /teleop_ws/install /teleop_ws/install
 ENV PYTHONPATH=/opt/python-deps
 COPY examples/spacemouse_teleop/docker-entrypoint.sh /teleop-entrypoint.sh
 ENTRYPOINT ["/bin/bash", "/teleop-entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["ros2", "launch", "spacemouse_teleop", "bringup.launch.xml", "namespace:=/", "use_sim_time:=false", "device_path:=/dev/hidraw3"]

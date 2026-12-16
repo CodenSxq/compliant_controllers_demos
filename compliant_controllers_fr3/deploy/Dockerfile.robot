@@ -29,5 +29,5 @@ RUN source install/setup.bash && colcon build --packages-select compliant_contro
     robotiq_description compliant_controllers_fr3 --cmake-args -DBUILD_TESTING=OFF
 COPY compliant_controllers_fr3/deploy/entrypoint.sh /fr3-entrypoint
 ENTRYPOINT ["/fr3-entrypoint"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=robot", "hardware:=preview"]
