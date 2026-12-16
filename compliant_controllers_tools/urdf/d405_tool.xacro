@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="holder_mesh" default=""/>
   <xacro:property name="d405_config" value="${xacro.load_yaml('$(find compliant_controllers_tools)/config/d405_tool.yaml')}"/>
   <xacro:macro name="d405_camera" params="parent xyz rpy show_fasteners:=false">
     <!-- Approximate camera envelope located from the holder mounting face. -->
@@ -58,10 +59,10 @@
               rpy="${default_rpy if holder_rpy == 'auto' else holder_rpy}"/>
     </joint>
     <link name="d405_holder">
-      <xacro:if value="${on_platform}">
+      <xacro:if value="${on_platform and '$(arg holder_mesh)' != ''}">
         <visual>
           <geometry>
-            <mesh filename="package://compliant_controllers_tools/meshes/mounts/d405_platform_holder.stl" scale="0.001 0.001 0.001"/>
+            <mesh filename="$(arg holder_mesh)" scale="0.001 0.001 0.001"/>
           </geometry>
           <material name="holder_blue"><color rgba="0.30 0.65 0.85 1"/></material>
         </visual>

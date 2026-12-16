@@ -1,10 +1,12 @@
 """FR3 preset TCPs and the independent FZI planning catalog."""
 
+import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 import xacro
+import yaml
 
 FLANGE = 'fr3_link8'
 HAND = 'fr3_hand_tcp'
@@ -23,17 +25,32 @@ TIPS = {
     'robotiq': [RQ],
     'onrobot_robotiq': [RQ, *HEX, 'franka_desk_ee_tcp'],
 }
+URDF = Path(get_package_share_directory('compliant_controllers_fr3')) / 'urdf'
 FILES = {
-    'bare': 'fr3_arm',
-    'onrobot': 'fr3_onrobot_ft',
-    'robotiq': 'fr3_robotiq_2f_85',
-    'onrobot_robotiq': 'fr3_onrobot_ft_robotiq_2f_85',
+    'bare': URDF / 'fr3_arm.urdf.xacro',
+    'onrobot': URDF / 'fr3_onrobot_ft.urdf.xacro',
+    'robotiq': URDF / 'fr3_robotiq_2f_85.urdf.xacro',
+    'onrobot_robotiq': URDF / 'fr3_onrobot_ft_robotiq_2f_85.urdf.xacro',
 }
 
 
+def load_assemblies(package):
+    share = Path(get_package_share_directory(package))
+    config = share / 'config/fr3_assemblies.yaml'
+    for name, spec in yaml.safe_load(config.read_text(encoding='utf-8')).items():
+        tips = spec['tips']
+        if not isinstance(tips, list) or not tips or not all(isinstance(t, str) and t for t in tips):
+            raise ValueError(f'{config}: {name} needs a list of TCP frames')
+        FILES[name] = share / 'urdf' / spec['urdf']
+        TIPS[name] = tips
+
+
+if os.getenv('FR3_ASSEMBLY_PACKAGE'):
+    load_assemblies(os.environ['FR3_ASSEMBLY_PACKAGE'])
+
+
 def description(assembly):
-    share = Path(get_package_share_directory('compliant_controllers_fr3'))
-    path = share / 'urdf' / (FILES.get(assembly, 'fr3_tool_stack') + '.urdf.xacro')
+    path = FILES.get(assembly, URDF / 'fr3_tool_stack.urdf.xacro')
     return path, {
         'tool_stack': assembly.replace('_', ','),
         'ros2_control': 'false',

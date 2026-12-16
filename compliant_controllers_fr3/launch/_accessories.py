@@ -1,5 +1,6 @@
 """Compose the independent drivers for an FR3 assembly."""
 
+from compliant_controllers_fr3.models import FT, TIPS
 from launch import LaunchDescription
 from launch.actions import (
     GroupAction,
@@ -45,7 +46,7 @@ def setup(context):
                 'kunwei',
                 host=arg('sensor_host'),
                 port=arg('sensor_port'),
-                target_frame='fr3_hand_tcp' if 'hand' in tools else '',
+                target_frame=TIPS[assembly][0] if TIPS[assembly][0] != FT else '',
             )
         )
     if enabled('hand'):

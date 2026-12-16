@@ -24,6 +24,20 @@ The Robotiq base is the application default. For the HEX + 2F-85 Desk frame use
 `tcp:=franka_desk_ee_tcp`. The flange and the assembly's other fixed tips
 are selectable.
 
+To add or override assemblies, set `FR3_ASSEMBLY_PACKAGE` to an installed
+description package on both the model and robot hosts. Its
+`config/fr3_assemblies.yaml` maps names to Xacros under `urdf/` and lists
+the default TCP first. For example,
+
+```yaml
+kwr75b_fixture:
+  urdf: fixture.urdf.xacro
+  tips: [fixture_tcp, ft_sensor]
+```
+
+The platform and D405 holder frames accept optional `platform_mesh` and
+`holder_mesh` Xacro arguments with mesh URIs in millimetres.
+
 ## Prepare dependencies
 
 From the workspace root, set `DEMOS` to this repository. The export reads
