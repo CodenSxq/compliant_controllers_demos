@@ -6,7 +6,7 @@ repositories:
   onrobot_ft_ros2:
     type: git
     url: https://github.com/smihael/onrobot_ft_ros2.git
-    version: 1b3a064dda926c58da079a1baf66c2036af41072
+    version: ce6e0267c447c407720b3c30239f35371c39eaa2
   ros2_net_ft_driver:
     type: git
     url: https://github.com/gbartyzel/ros2_net_ft_driver.git

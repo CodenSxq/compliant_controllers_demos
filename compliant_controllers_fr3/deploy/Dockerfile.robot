@@ -9,11 +9,12 @@ COPY --from=dependencies ros2_control_robot_dynamics src/ros2_control_robot_dyna
 COPY --from=dependencies compliant_controllers src/compliant_controllers
 RUN source /controllers_ws/install/setup.bash && MAKEFLAGS=-j3 colcon build \
     --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-# Share only the Kunwei model assets with the arm. The driver has its own image.
+# Mount sensor descriptions without installing the drivers.
+COPY --from=dependencies onrobot_ft_ros2/urdf /models/share/onrobot_ft_ros2/urdf
 COPY --from=dependencies kunwei_ft_driver/urdf /models/share/kunwei_ft_driver/urdf
 COPY --from=dependencies kunwei_ft_driver/meshes /models/share/kunwei_ft_driver/meshes
 RUN mkdir -p /models/share/ament_index/resource_index/packages && \
-    touch /models/share/ament_index/resource_index/packages/kunwei_ft_driver
+    touch /models/share/ament_index/resource_index/packages/{kunwei_ft_driver,onrobot_ft_ros2}
 COPY --from=dependencies net_ft_description src/net_ft_description
 COPY --from=dependencies robotiq_description src/robotiq_description
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/

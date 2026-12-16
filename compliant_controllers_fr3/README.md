@@ -49,7 +49,7 @@ urdfdom, TinyXML and TinyXML2. Build from the workspace root. Skip packages
 already available at the pinned versions.
 
 ```bash
-colcon build --base-paths "$DEPS"/{manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,robotiq_description} \
+colcon build --base-paths "$DEPS"/{manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,robotiq_description} \
   "$DEMOS"/compliant_controllers_{fr3,tools} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1

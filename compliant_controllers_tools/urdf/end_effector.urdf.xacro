@@ -11,7 +11,7 @@
     <xacro:kunwei_sensor parent="${base}" sensor_frame="ft_sensor" adapter_yaw="${pi}" yaw="${pi}"/>
   </xacro:if>
   <xacro:if value="${'onrobot' in parts}">
-    <xacro:include filename="onrobot.xacro"/>
+    <xacro:include filename="$(find onrobot_ft_ros2)/urdf/onrobot.xacro"/>
     <xacro:onrobot_ft_mount parent="${base}" prefix="onrobot_">
       <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
     </xacro:onrobot_ft_mount>
