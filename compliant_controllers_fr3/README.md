@@ -4,12 +4,11 @@
 
 ## Tool presets
 
-Use one preset for the mounted assembly. The default local launch publishes
-the model with synthetic joint states. The default Compose file uses
-`mock_components/GenericSystem` in an isolated network namespace. Neither
-starts an accessory driver.
+Choose the preset that matches your assembly. Local launch previews the
+model with synthetic joint states. Compose starts a mock arm on an isolated
+network. Both leave physical drivers off.
 
-| `assembly` | Mounted assembly | Default TCP | Extra images to build |
+| `assembly` | Mounted assembly | Default TCP | Driver images for hardware |
 |---|---|---|---|
 | `bare` | Flange | `fr3_link8` | — |
 | `hand` | Franka Hand | `fr3_hand_tcp` | — |
@@ -23,13 +22,12 @@ starts an accessory driver.
 
 The Robotiq base is the application default. For the HEX + 2F-85 Desk frame use
 `tcp:=franka_desk_ee_tcp`. The flange and the assembly's other fixed tips
-are selectable. No synthetic TCP translation is added.
+are selectable.
 
 ## Prepare dependencies
 
 From the workspace root, set `DEMOS` to this repository. The export reads
 [controller and FZI pins](../repositories.yaml) and [accessory pins](deploy/repositories.yaml).
-It applies the Humble compatibility patch to a disposable copy of FZI.
 It accepts local Git checkouts and fetches missing revisions unless
 `--offline` is given. Use a new destination for each export.
 
@@ -50,7 +48,7 @@ already available at the pinned versions.
 
 ```bash
 colcon build --base-paths "$DEPS"/{manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,robotiq_description} \
-  "$DEMOS"/compliant_controllers_{fr3,tools} --cmake-args -DBUILD_TESTING=OFF
+  "$DEMOS"/compliant_controllers_{fr3,tools,gz,mujoco} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
 ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405
@@ -61,44 +59,26 @@ Use `--show-args` for all options. The `component` argument selects
 `model`, `robot`, `accessories` or the default `all`. Start the model
 before the robot if running components separately.
 
-Only `hardware:=real` starts real drivers. It requires the correct robot
-address and installed drivers for the selected assembly. Install the
-appropriate packages from the export for OnRobot and Robotiq, and
-`realsense2_camera` for D405. See the [arm setup](hardware.md)
-for the workstation viewer and real-time settings. The physical deployment
-uses its own ROS domain and network settings. It replaces the standalone arm
-bringup. Start with the impedance controller inactive (the default).
+## Controller and TCP
 
-## Model ownership
+The arm publishes the URDF and TF. Franka supplies gravity compensation.
+At startup the controller checks the assembly and TCP against the FZI model
+at `/fr3/fzi/mounted_model`. The control frame is `fr3_link8` and the compliance
+frame is the selected TCP. Restart with the matching preset after changing tools.
 
-The arm publishes the public URDF and TF. Only the arm's hardware description
-has the Franka ros2_control block. Robotiq runs in a separate controller
-manager. Franka supplies gravity compensation.
+To [compare the model with a Desk profile](hardware.md#mounted-assemblies),
+run the following in another terminal on the same ROS domain.
 
-For mounted presets, FZI rebuilds the kinematic model on private topics under
-`/fr3/fzi`. An identity adapter preserves the original flange offsets and
-parallel camera branches. The validator checks the tool state, SRDF tips,
-joint tree and transforms before exposing the read-only startup snapshot
-at `/fr3/fzi/mounted_model`. Bare mode has no attached tool and uses the
-bare model directly. The Cartesian controller uses `fr3_link8` as its
-control frame and the selected TCP as its compliance frame.
-The configuration client rejects a different assembly or TCP and will
-not replace an active controller. Restart with a new preset after a
-physical tool change. FZI requests do not reconfigure the controller.
-
-To inspect a profile use
-`ros2 run compliant_controllers_fr3 check_end_effector_config.py --model-node /fr3/fzi/mounted_model --profile PROFILE.json`.
-With an active Hand TCP controller, `ros2 run compliant_controllers_fr3 tcp_pivot.py` previews
-the current reference without publishing. The offline test uses the explicit
-send and reset modes with mock hardware only.
+```bash
+ros2 run compliant_controllers_fr3 check_end_effector_config.py \
+  --model-node /fr3/fzi/mounted_model --profile PROFILE.json
+```
 
 ## Planning catalog
 
-Run `ros2 launch compliant_controllers_fr3 catalog.launch.xml` for a separate virtual rack.
-Its URDF, SRDF, TF and services are scoped to `/fr3/catalog`. Each complete
-assembly has prefixed links and an illustrative dock. No motion executor,
-hardware interface or controller is loaded. For example, attach and return
-the Hand in the catalog.
+Run `ros2 launch compliant_controllers_fr3 catalog.launch.xml` to open a virtual
+rack without hardware or controllers. In another terminal, attach the Hand
+to the virtual flange and return it to the rack.
 
 ```bash
 service=/fr3/catalog/tool_change_manager/set_tool
@@ -116,32 +96,35 @@ From the workspace root with `DEMOS` and `DEPS` set, run
 
 ```bash
 cd "$DEMOS/compliant_controllers_fr3/deploy"
-bash build.bash "$DEPS" kunwei camera onrobot robotiq
+bash build.bash "$DEPS"
 export ASSEMBLY=kwr75b_hand_d405
 docker compose up -d
-docker compose exec -T robot /fr3-entrypoint ros2 run compliant_controllers_fr3 tcp_pivot.py
-docker compose down
 ```
 
-[Dockerfile.robot](deploy/Dockerfile.robot) overlays the pinned controllers
-and models. [Dockerfile.fzi](deploy/Dockerfile.fzi) adds the manager and
-interfaces. [Tool Dockerfile](../compliant_controllers_tools/Dockerfile) has
-independent driver targets. Omit unused targets from the build command.
-The Hand uses the existing Franka gripper package. Docker builds use apt
-for missing runtime dependencies. For offline builds supply complete
-matching Debian package sets under `$DEPS/debs/{fzi,robotiq,camera}`.
+Once the mock controller is active, preview its Hand TCP reference with
+`docker compose exec robot /fr3-entrypoint ros2 run compliant_controllers_fr3 tcp_pivot.py`.
+Stop the mock stack with `docker compose down` before changing presets.
 
-[compose.yaml](deploy/compose.yaml) is the isolated mock stack.
-[compose.hardware.yaml](deploy/compose.hardware.yaml) is a separate deployment
-with host networking. Use `hardware.bash` to select only the Compose profiles
-for the mounted assembly. This command renders the configuration without
-starting services.
+For a mock Robotiq, build its image with `bash build.bash "$DEPS" robotiq`,
+then run `ASSEMBLY=onrobot_robotiq docker compose --profile robotiq up`.
+
+## Hardware
+
+Read the [arm setup](hardware.md) before connecting. The local preset option
+`hardware:=real` starts physical drivers. Install the drivers listed for the
+assembly, including `realsense2_camera` for the D405.
+
+For Compose, append the driver targets from the table to the build command,
+for example `bash build.bash "$DEPS" kunwei camera`. The Hand uses the Franka
+gripper package. [hardware.bash](deploy/hardware.bash) selects the services
+for the assembly in [compose.hardware.yaml](deploy/compose.hardware.yaml).
+Preview the selection without starting services.
 
 ```bash
 ROBOT_IP=example.invalid bash hardware.bash kwr75b_hand_d405 config --services
 ```
 
-For deployment export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.
+For deployment, export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.
 Set `FRANKA_CPUSET`, `USER_UID`, `USER_GID`, `ROS_DOMAIN_ID` and `TCP` as
 needed. Sensor options include `KUNWEI_HOST`, `KUNWEI_PORT`, `ONROBOT_PORT`,
 `CAMERA_SERIAL`, `USB_GID`, `ROBOTIQ_PORT` and `SERIAL_GID`. The camera
@@ -150,12 +133,3 @@ Use `bash hardware.bash ASSEMBLY up -d` for a real deployment and
 `bash hardware.bash ASSEMBLY down` before changing assemblies.
 The default `START_CONTROLLER=false` leaves the impedance controller inactive.
 It does not disable hardware communication.
-
-## Offline regression
-
-From the sourced workspace root, run `bash "$DEMOS/compliant_controllers_fr3/tests/offline.bash"`.
-This checks Compose and plugin separation, FZI attach/detach, URDF, TF and
-SRDF frames, invalid attachments, every mock controller preset, and the
-Hand pivot round trip. It uses localhost domains 191–193 and writes to
-`reports/fr3_migration`. Run it with those domains free. GenericSystem
-does not simulate contact, load calibration, or device communication.

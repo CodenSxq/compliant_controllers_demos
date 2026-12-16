@@ -1,33 +1,29 @@
 # SpaceMouse teleoperation
 
-SpaceMouse interface for the Cartesian impedance controller.
+Move or twist the SpaceMouse cap to move the simulated end effector.
+Releasing it holds the current target.
 
 ## Franka simulation with Docker
 
-The simulation reuses the existing `compliant-controllers:fr3-gz-sim`
-image. Build it first using the [Franka Gazebo instructions](../../compliant_controllers_fr3/gazebo/#docker).
-Compose builds the teleoperation image.
+Build the [shared image](../../README.md#docker), then run
+`docker compose build franka-gazebo` in the [FR3 Gazebo directory](../../compliant_controllers_fr3/gazebo/).
+Follow the [display setup](../../docs/troubleshooting.md#x11-and-wayland)
+for a local window. The simulation and teleoperation use ROS domain 31.
 
-First, identify the device (`/dev/hidraw3` is used below as an example).
+Identify the device in a host terminal.
 
 ```bash
 grep -H SpaceMouse /sys/class/hidraw/hidraw*/device/uevent
 ```
 
-From this directory, with the SpaceMouse connected:
+From this directory, replace `/dev/hidraw3` with the device you found.
 
 ```bash
 export SPACEMOUSE_DEVICE=/dev/hidraw3
-
-# Allow the container to display Gazebo on your local X11/XWayland desktop.
-xhost +si:localuser:root
 docker compose up --build -d
-docker compose logs -f teleop
 ```
 
-Move or twist the SpaceMouse cap to move the simulated end effector. Releasing
-it holds the current target. Stop with `docker compose down`, then revoke
-X11 access with `xhost -si:localuser:root`.
+Stop both containers with `docker compose down`.
 
 ## Native ROS workspace
 

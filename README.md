@@ -9,7 +9,9 @@ ROS 2 Humble examples for [compliant_controllers](https://github.com/smihael/com
 | UR5e | [`compliant_controllers_ur`](compliant_controllers_ur/) | [<img src="docs/previews/ur-gazebo.png" alt="UR5e in Gazebo" width="112">](compliant_controllers_ur/gazebo/)<br>`ROS_DOMAIN_ID=3` | [<img src="docs/previews/ur-mujoco.png" alt="UR5e in MuJoCo" width="112">](compliant_controllers_ur/mujoco/)<br>`ROS_DOMAIN_ID=6` |
 | Flexiv Rizon 4s | [`compliant_controllers_flexiv`](compliant_controllers_flexiv/) | [<img src="docs/previews/flexiv-gazebo.png" alt="Flexiv Rizon 4s in Gazebo" width="112">](compliant_controllers_flexiv/gazebo/)<br>`ROS_DOMAIN_ID=7` | [<img src="docs/previews/flexiv-mujoco.png" alt="Flexiv Rizon 4s in MuJoCo" width="112">](compliant_controllers_flexiv/mujoco/)<br>`ROS_DOMAIN_ID=8` |
 
-Set `ROS_DOMAIN_ID` to override the Compose defaults.
+Select a screenshot for launch instructions. Set `ROS_DOMAIN_ID` to override
+the Compose defaults. See [viewer setup and troubleshooting](docs/troubleshooting.md)
+for X11, Wayland and ROS discovery.
 
 ## Examples
 
@@ -53,14 +55,41 @@ For a local FR3 preview, see [FR3 workspace setup](compliant_controllers_fr3/#pr
 
 ## Docker
 
-From the repository root, build the shared image and start a simulator.
+With Docker Engine and Compose v2, build the shared image once from the
+repository root.
 
 ```bash
 docker build -t compliant-controllers:humble-desktop-full .
-cd compliant_controllers_ur/gazebo
-docker compose up --build
 ```
 
-The default build uses the `dev` branches in [controllers.repos](controllers.repos).
-For local commits, run [`./build-image.sh`](build-image.sh) in place of the first command.
+Then choose a simulator directory from the table. For the UR5e in Gazebo, run
+
+```bash
+cd compliant_controllers_ur/gazebo
+docker compose up --build -d --wait
+```
+
+Stop the simulation with `docker compose down` in the same directory.
+For a window, follow the [viewer guide](docs/troubleshooting.md#open-a-viewer).
+
+The shared image uses the `dev` branches in [controllers.repos](controllers.repos).
+To build from local commits, run [`./build-image.sh`](build-image.sh) from the repository root.
 It reads the three sibling repositories from `CONTROLLER_SRC` (default `..`).
+
+## Simulator tools
+
+All four arms accept `tools:=` in Gazebo and MuJoCo. Choose one sensor
+(`kwr75b` or `onrobot`), one gripper (`hand` or `robotiq`), or both.
+Add `d405` for a camera model. Leave the built-in gripper off.
+
+With FZI and the [tool descriptions](compliant_controllers_fr3/#prepare-dependencies)
+installed, try a UR5e with a sensor and gripper in a sourced workspace.
+
+```bash
+ros2 launch compliant_controllers_ur gazebo.launch.xml tools:=onrobot,robotiq headless:=false
+```
+
+The controller uses the gripper TCP by default, then the sensor or camera
+frame if no gripper is present. Use `tool_tcp:=` to select another mounted tip.
+These models supply frames for control and visualization. They do not simulate
+contact forces, payload dynamics or camera images.

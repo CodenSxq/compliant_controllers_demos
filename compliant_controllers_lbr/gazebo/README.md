@@ -1,66 +1,29 @@
-# LBR Gazebo (FRI 1.15)
+# KUKA LBR iiwa14 in Gazebo
 
-LBR Gazebo demo using the `lbr_fri_ros2_stack` Humble
-branch and FRI client version 1.15. The FRI client is required to build the
-LBR stack; Gazebo itself runs in simulation and does not connect to a physical
-KUKA controller.
+[Cartesian impedance settings](config/lbr_gz_controllers.yaml) · `lbr_link_0` → `lbr_link_ee` · Compose domain `2`
+
+The Humble LBR stack builds with FRI 1.15 by default. Set `FRI_CLIENT_VERSION`
+to change the build version. Gazebo runs without a physical KUKA controller.
 
 ## Docker
 
-Build the shared controller image once from the `compliant_controllers_demos`
-repository root:
+Build the [shared image](../../README.md#docker) once. From this directory,
+start the simulator headless or follow the [viewer guide](../../docs/troubleshooting.md#open-a-viewer).
 
 ```bash
-docker build . -t compliant-controllers:humble-desktop-full
-cd compliant_controllers_lbr/gazebo
-docker build -f Dockerfile -t compliant-controllers:lbr-gz-sim ../..
+export HEADLESS=true
+docker compose up --build -d --wait
 ```
 
-Run from this directory:
+To send one 5 mm step along the base frame's X axis, run `docker compose run --rm demo`.
+Each run starts from the current pose. Stop the simulator with `docker compose down`.
+
+## ROS 2 workspace
+
+From a sourced [Humble workspace](../../README.md#ros-2-workspace) with the
+robot and simulator dependencies installed, run
 
 ```bash
-xhost +si:localuser:root
-docker compose up --build
-```
-
-The default model is `iiwa14` and the default controller is
-`cartesian_impedance_controller`. For headless execution:
-
-```bash
-HEADLESS=true docker compose up --build
-```
-
-Set `SHOW_RVIZ=true` to enable RViz, or `ROS_DOMAIN_ID` to override the default
-of 2. `LBR_BASE_IMAGE` overrides the shared image for Compose builds;
-for a direct build use `--build-arg BASE_IMAGE=...`. `FRI_CLIENT_VERSION`
-defaults to 1.15 and can be overridden as an environment variable for Compose
-or a build argument for Docker.
-
-Stop the demo with `docker compose down`.
-GUI forwarding uses the host's X11 display.
-
-## Send a Cartesian step
-
-Start the simulation and send one **5 mm step along base-frame X** as soon as its
-controllers are healthy:
-
-```bash
-docker compose --profile demo up --build
-```
-
-For an already-running simulation, run the step on demand:
-
-```bash
-docker compose run --rm demo
-```
-
-Each invocation sends one step relative to the current pose and exits. Repeat
-the command to send another step. The sender times out after 30 seconds if it
-cannot finish. Plain `docker compose up` starts only the simulation.
-
-Use the same `ROS_DOMAIN_ID` for the simulation and command sender.
-
-```bash
-docker compose logs demo
-docker compose --profile demo down
+export ROS_DOMAIN_ID=2
+ros2 launch compliant_controllers_lbr gazebo.launch.xml headless:=false
 ```
