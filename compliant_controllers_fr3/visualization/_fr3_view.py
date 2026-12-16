@@ -92,14 +92,15 @@ def view(context):
     if value('camera_only') == 'true':
         return camera_actions(domain_id)
 
-    directory = Path(__file__).resolve().parent
+    rviz_config = Path(value('rviz_config')).expanduser()
+    if value('rviz') == 'true' and not rviz_config.is_file():
+        raise FileNotFoundError(f'RViz configuration not found: {rviz_config}')
     model_node = '/robot_state_publisher' if simulation else value('description_node')
     description = get_description(model_node, domain_id)
     urdf = ParameterValue(description, value_type=str)
     tf_remaps = [('/tf', '/fr3_view/tf'), ('/tf_static', '/fr3_view/tf_static')]
     joint_sources = ['/joint_states'] if simulation else [
         '/fr3/joint_states', '/fr3/franka_gripper/joint_states']
-    rviz_config = 'fr3_mujoco_view.rviz' if simulation else 'fr3_view.rviz'
     actions = [
         SetEnvironmentVariable('ROS_DOMAIN_ID', domain_id),
         Node(
@@ -119,7 +120,7 @@ def view(context):
         Node(
             package='rviz2', executable='rviz2', namespace='fr3_view',
             condition=IfCondition(LaunchConfiguration('rviz')),
-            arguments=['-d', str(directory / rviz_config)],
+            arguments=['-d', str(rviz_config)],
             remappings=tf_remaps, output='screen',
         ),
     ]

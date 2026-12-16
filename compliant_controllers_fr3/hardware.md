@@ -98,4 +98,8 @@ ros2 launch ./visualization/fr3_view.launch.xml ros_domain_id:=11 start_camera:=
 ros2 launch ./visualization/fr3_view.launch.xml target:=mujoco
 ```
 
+Both targets use the same robot and TF layout. To load a custom layout, pass
+`rviz_config:=/path/to/view.rviz`. Set its RobotModel topic to
+`/fr3_view/robot_description` and its fixed frame to `fr3_link0`.
+
 The MuJoCo view defaults to domain 4. The real view defaults to domain 42.

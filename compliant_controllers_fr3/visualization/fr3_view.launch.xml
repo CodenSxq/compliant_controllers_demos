@@ -10,6 +10,7 @@
     <choice value="true" />
     <choice value="false" />
   </arg>
+  <arg name="rviz_config" default="$(dirname)/fr3_default.rviz" description="Path to an RViz layout for /fr3_view/robot_description" />
   <arg name="rviz" default="true">
     <choice value="true" />
     <choice value="false" />
