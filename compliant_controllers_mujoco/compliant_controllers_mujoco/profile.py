@@ -15,7 +15,6 @@ class Profile:
     controller_file: str
     home: dict[str, float]
     controllers: tuple[str, ...] = ('cartesian_impedance_controller',)
-    world_child: str = ''
 
     @classmethod
     def load(cls, package):

@@ -15,7 +15,8 @@ RUN git config --global http.version HTTP/1.1 && \
       https://raw.githubusercontent.com/lbr-stack/lbr_fri_ros2_stack/humble/\
 lbr_fri_ros2_stack/repos-fri-${FRI_CLIENT_VERSION}.yaml
 
-COPY common/ src/common/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/
 COPY compliant_controllers_lbr/gazebo/ src/compliant_controllers_lbr/gazebo/
@@ -27,5 +28,5 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     apt-get -o Acquire::Retries=5 update && \
     rosdep install --from-paths src --skip-keys "mujoco_ros2_control mujoco_ros2_control_msgs compliant_controllers_mujoco" --ignore-src --rosdistro ${ROS_DISTRO} -y && \
     colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "source /lbr_ws/install/setup.bash && exec ros2 launch compliant_controllers_lbr lbr_gazebo.launch.xml model:=iiwa14 ctrl:=cartesian_impedance_controller show_gazebo_gui:=${SHOW_GAZEBO_GUI:-true} show_rviz:=${SHOW_RVIZ:-false}"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["bash", "-c", "source /lbr_ws/install/setup.bash && exec ros2 launch compliant_controllers_lbr gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} model:=${ROBOT_MODEL:-iiwa14} headless:=${HEADLESS:-false} show_rviz:=${SHOW_RVIZ:-false}"]

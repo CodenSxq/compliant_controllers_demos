@@ -1,0 +1,23 @@
+<launch>
+  <arg name="world" default="empty.sdf"/>
+  <arg name="headless" default="true" description="Run without the Gazebo GUI"/>
+  <arg name="paused" default="false"/>
+  <arg name="server_flags" default="-s --headless-rendering"/>
+  <arg name="bridge_clock" default="false"/>
+  <arg name="controller_debug" default="false"/>
+
+  <let name="run_flag" value=""/>
+  <let name="run_flag" value="-r" unless="$(var paused)"/>
+  <let name="display_flags" value="$(var server_flags)"/>
+  <let name="display_flags" value="" unless="$(var headless)"/>
+  <let name="default_verbosity" value="-v 2"/>
+  <let name="default_verbosity" value="-v 4" if="$(var controller_debug)"/>
+  <let name="default_verbosity" value="" unless="$(var headless)"/>
+  <arg name="verbosity_flags" default="$(var default_verbosity)"/>
+
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="$(var world) $(var run_flag) $(var verbosity_flags) $(var display_flags)"/>
+  </include>
+  <node if="$(var bridge_clock)" pkg="ros_gz_bridge" exec="parameter_bridge"
+        args="/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock" output="screen"/>
+</launch>

@@ -1,7 +1,7 @@
 services:
   flexiv-gazebo:
     environment:
-      SHOW_GAZEBO_GUI: "true"
+      HEADLESS: "${HEADLESS:-false}"
       DISPLAY: "${DISPLAY}"
       LIBGL_ALWAYS_SOFTWARE: "0"
     devices:

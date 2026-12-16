@@ -16,17 +16,18 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     rm -rf /var/lib/apt/lists/* && \
     colcon build --packages-select franka_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
-COPY common/ src/common/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/
 COPY compliant_controllers_fr3/mujoco/ src/compliant_controllers_fr3/mujoco/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
-    colcon build --packages-select compliant_controllers_mujoco compliant_controllers_fr3 --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
+    colcon build --packages-select compliant_controllers_tools compliant_controllers_mujoco compliant_controllers_fr3 --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
     source install/setup.bash && \
     /opt/mujoco-model/bin/python src/compliant_controllers_fr3/mujoco/scripts/generate_model.py \
       --output install/compliant_controllers_fr3/share/compliant_controllers_fr3/model
 
 COPY compliant_controllers_mujoco/docker/mujoco-entrypoint.sh /fr3-mujoco-entrypoint.sh
 ENTRYPOINT ["/fr3-mujoco-entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_fr3 fr3_mujoco.launch.xml headless:=${MUJOCO_HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_fr3 mujoco.launch.xml headless:=${HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]

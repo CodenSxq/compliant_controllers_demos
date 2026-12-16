@@ -51,7 +51,8 @@ RUN rosdep install \
     --skip-keys="libfranka franka_mobile franka_mobile_sensors" \
     -y
 
-COPY common/ /controllers_ws/src/common/
+COPY tests/simulator_checks/ /controllers_ws/src/tests/simulator_checks/
+COPY compliant_controllers_tools/ /controllers_ws/src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ /controllers_ws/src/compliant_controllers_gz/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml /controllers_ws/src/compliant_controllers_fr3/
 COPY compliant_controllers_fr3/gazebo/ /controllers_ws/src/compliant_controllers_fr3/gazebo/
@@ -69,5 +70,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-${ROS_DISTRO}-gz-ros2-control \
       ros-${ROS_DISTRO}-rqt-image-view \
     && rm -rf /var/lib/apt/lists/*
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "source /controllers_ws/install/setup.bash && exec ros2 launch compliant_controllers_fr3 fr3_gazebo.launch.xml show_gazebo_gui:=${SHOW_GAZEBO_GUI:-true} show_rviz:=${SHOW_RVIZ:-false} load_gripper:=${LOAD_GRIPPER:-false} compliance_frame:=${COMPLIANCE_FRAME:-}"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["bash", "-c", "source /controllers_ws/install/setup.bash && exec ros2 launch compliant_controllers_fr3 gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} headless:=${HEADLESS:-false} show_rviz:=${SHOW_RVIZ:-false} load_gripper:=${LOAD_GRIPPER:-false} compliance_frame:=${COMPLIANCE_FRAME:-}"]

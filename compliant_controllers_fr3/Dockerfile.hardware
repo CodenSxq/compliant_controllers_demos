@@ -41,12 +41,12 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     apt-get install -y --no-install-recommends python3-scipy ros-humble-joint-state-publisher && \
     rm -rf /var/lib/apt/lists/*
 
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/
 COPY compliant_controllers_fr3/launch src/compliant_controllers_fr3/launch
 COPY compliant_controllers_fr3/config src/compliant_controllers_fr3/config
 COPY compliant_controllers_fr3/scripts src/compliant_controllers_fr3/scripts
 COPY compliant_controllers_fr3/compliant_controllers_fr3 src/compliant_controllers_fr3/compliant_controllers_fr3
-COPY compliant_controllers_fr3/meshes src/compliant_controllers_fr3/meshes
 COPY compliant_controllers_fr3/urdf src/compliant_controllers_fr3/urdf
 COPY compliant_controllers_fr3/visualization src/compliant_controllers_fr3/visualization
 RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
@@ -55,5 +55,5 @@ RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
 COPY compliant_controllers_fr3/entrypoint.sh /franka_entrypoint.sh
 RUN chmod 755 /franka_entrypoint.sh
 ENTRYPOINT ["/franka_entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["bringup"]

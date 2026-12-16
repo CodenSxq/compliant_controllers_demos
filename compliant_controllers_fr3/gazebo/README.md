@@ -19,7 +19,7 @@ Start the Gazebo demo with its GUI from this directory:
 
 ```bash
 xhost +si:localuser:root
-SHOW_GAZEBO_GUI=true docker compose up --build
+HEADLESS=false docker compose up --build
 ```
 
 Gazebo starts headless by default. Use `docker compose up --build` for headless

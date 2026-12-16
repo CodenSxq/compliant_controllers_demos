@@ -7,15 +7,13 @@ import os
 import xacro
 from ament_index_python.packages import get_package_share_directory
 
-from compliant_controllers_gz.launch import controller_wrapper, configured_gazebo
+from compliant_controllers_gz.launch import controller_wrapper
 from launch import LaunchDescription, LaunchContext
 from launch.actions import (
     OpaqueFunction,
     RegisterEventHandler,
-    SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
-from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -72,12 +70,11 @@ def _build_robot_description(
 
 
 def _build_runtime_nodes(
-        context: LaunchContext, show_rviz, controller_debug, world,
+        context: LaunchContext, world,
         startup_timeout):
     namespace = context.perform_substitution(LaunchConfiguration('namespace'))
     arm_id = context.perform_substitution(LaunchConfiguration('arm_id'))
     controller_manager = f'/{namespace}/controller_manager' if namespace else '/controller_manager'
-    rviz_flag = context.perform_substitution(show_rviz).lower() in ('true', '1', 'yes')
     controller_name = context.perform_substitution(LaunchConfiguration('controller_name'))
     world_name = os.path.splitext(os.path.basename(context.perform_substitution(world)))[0]
     impl_library = context.perform_substitution(LaunchConfiguration('impl_library'))
@@ -128,24 +125,7 @@ def _build_runtime_nodes(
         ],
     )
 
-    nodes = [spawn, spawn_to_controllers, resume_world]
-
-    # RViz
-    if rviz_flag:
-        rviz_config = os.path.join(get_package_share_directory('franka_description'), 'rviz', 'visualize_franka.rviz')
-        nodes.append(Node(
-            package='rviz2', executable='rviz2', name='rviz2',
-            namespace=LaunchConfiguration('namespace'), output='screen',
-            arguments=['--display-config', rviz_config, '-f', 'world']
-        ))
-
-    # Joint state publisher
-    #nodes.append(Node(
-    #    package='joint_state_publisher', executable='joint_state_publisher', name='joint_state_publisher',
-    #    parameters=[{'source_list': ['joint_states'], 'rate': 30}], output='screen'
-    #))
-
-    return nodes
+    return [spawn_to_controllers, spawn, resume_world]
 
 
 def generate_launch_description():
@@ -156,25 +136,16 @@ def generate_launch_description():
     franka_hand = LaunchConfiguration('franka_hand')
     startup_timeout = LaunchConfiguration('startup_timeout')
     world = LaunchConfiguration('world')
-    show_gazebo_gui = LaunchConfiguration('show_gazebo_gui')
-    controller_debug = LaunchConfiguration('controller_debug')
-    show_rviz = LaunchConfiguration('show_rviz')
     robot_description = OpaqueFunction(
         function=_build_robot_description,
         args=[arm_id, load_gripper, franka_hand, extra_urdf_file])
-    os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
-    set_controller_debug = SetEnvironmentVariable(name='CONTROLLER_DEBUG', value=controller_debug)
-    gazebo = OpaqueFunction(
-        function=configured_gazebo, args=[world, show_gazebo_gui, controller_debug], kwargs={'paused': True})
     runtime_nodes = OpaqueFunction(
         function=_build_runtime_nodes,
-        args=[show_rviz, controller_debug, world, startup_timeout],
+        args=[world, startup_timeout],
     )
 
     return LaunchDescription(
         [
-            set_controller_debug,
-            gazebo,
             robot_description,
             runtime_nodes,
         ]

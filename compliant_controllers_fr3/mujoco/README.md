@@ -83,5 +83,5 @@ If dependencies are installed natively, generate the model and launch:
 
 ```bash
 python scripts/generate_model.py --output /tmp/fr3-mujoco-model
-ros2 launch compliant_controllers_fr3 fr3_mujoco.launch.xml model_dir:=/tmp/fr3-mujoco-model headless:=false
+ros2 launch compliant_controllers_fr3 mujoco.launch.xml model_dir:=/tmp/fr3-mujoco-model headless:=false
 ```

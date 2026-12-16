@@ -16,17 +16,18 @@ RUN git init /tmp/lbr-stack && \
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     colcon build --packages-select lbr_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
-COPY common/ src/common/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/
 COPY compliant_controllers_lbr/mujoco/ src/compliant_controllers_lbr/mujoco/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
-    colcon build --packages-select compliant_controllers_mujoco compliant_controllers_lbr --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
+    colcon build --packages-select compliant_controllers_tools compliant_controllers_mujoco compliant_controllers_lbr --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \
     source install/setup.bash && \
     /opt/mujoco-model/bin/python src/compliant_controllers_lbr/mujoco/scripts/generate_model.py \
       --output install/compliant_controllers_lbr/share/compliant_controllers_lbr/model
 
 COPY compliant_controllers_mujoco/docker/mujoco-entrypoint.sh /lbr-mujoco-entrypoint.sh
 ENTRYPOINT ["/lbr-mujoco-entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_lbr iiwa14_mujoco.launch.xml headless:=${MUJOCO_HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_lbr mujoco.launch.xml headless:=${HEADLESS:-true} controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller}"]

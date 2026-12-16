@@ -131,3 +131,33 @@ def test_demo_tool_models(robot, parent):
 def test_invalid_tool_selection(tools):
     with pytest.raises(ValueError):
         driver('demo')['selection'](tools)
+
+
+def test_d405_mounts(tmp_path):
+    from ament_index_python.packages import get_package_share_directory
+    import xacro
+
+    share = Path(get_package_share_directory('compliant_controllers_tools'))
+    model = tmp_path / 'mount.urdf.xacro'
+    model.write_text('''<robot name="fixture" xmlns:xacro="http://www.ros.org/wiki/xacro">
+      <link name="fixture_flange"/>
+      <xacro:include filename="$(find compliant_controllers_tools)/urdf/platform_flange.xacro"/>
+      <xacro:include filename="$(find compliant_controllers_tools)/urdf/d405_tool.xacro"/>
+      <xacro:platform_flange parent="fixture_flange" name="plate"/>
+      <xacro:d405_tool parent="plate" on_platform="true"/>
+    </robot>''')
+    platform = ET.fromstring(xacro.process_file(str(model)).toxml())
+    assert platform.find("joint[@name='d405_holder_joint']/parent").get('link') == 'plate'
+    meshes = platform.findall('.//mesh')
+    assert len(meshes) == 2
+    for mesh in meshes:
+        uri = mesh.get('filename')
+        assert uri.startswith('package://compliant_controllers_tools/meshes/mounts/')
+        assert (share / uri.split('/', 3)[3]).is_file()
+
+    hand = ET.fromstring(xacro.process_file(str(share / 'urdf/d405.urdf.xacro')).toxml())
+    assert hand.find("link[@name='d405_holder']") is not None
+    assert hand.find("link[@name='d405_holder']/visual") is None
+    for robot in (platform, hand):
+        assert robot.find("link[@name='d405_preview_optical_frame']") is not None
+        assert robot.find("joint[@name='d405_camera_envelope_joint']/parent").get('link') == 'd405_holder'

@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /demo_overlay
-COPY common/ src/common/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/
 COPY compliant_controllers_fr3/gazebo/ src/compliant_controllers_fr3/gazebo/
@@ -19,4 +20,4 @@ RUN /bin/bash -c "source /opt/ros/${ROS_DISTRO}/setup.bash && \
     source /controllers_ws/install/setup.bash && \
     colcon build --packages-up-to franka_gazebo_bringup compliant_controllers_fr3 \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF"
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

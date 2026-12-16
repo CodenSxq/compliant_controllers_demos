@@ -32,7 +32,7 @@ The camera and optional viewer run inside the Gazebo container:
 ENABLE_SURFACE_CAMERA=true SHOW_CAMERA_VIEWER=true docker compose up -d
 ```
 
-For headless simulation set `SHOW_GAZEBO_GUI=false` and leave the viewer off.
+For headless simulation set `HEADLESS=true` and leave the viewer off.
 
 Run the full demo from the mounted source:
 

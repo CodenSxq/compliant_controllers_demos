@@ -1,5 +1,6 @@
 **
-!common/**
+!tests/simulator_checks/**
+!compliant_controllers_tools/**
 !compliant_controllers_gz/**
 !compliant_controllers_fr3/CMakeLists.txt
 !compliant_controllers_fr3/package.xml

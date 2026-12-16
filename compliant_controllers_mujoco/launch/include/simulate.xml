@@ -1,0 +1,27 @@
+<launch>
+  <arg name="robot_package"/>
+  <arg name="robot"/>
+  <group if="$(not-equals $(var tools) none)">
+    <include unless="$(env EXTERNAL_TOOLS false)" file="$(find-pkg-share compliant_controllers_tools)/launch/demo.launch.xml">
+      <arg name="robot" value="$(var robot)"/>
+      <arg name="parent_frame" value="$(var tool_parent)"/>
+    </include>
+  </group>
+  <arg name="model_dir" default="$(find-pkg-share $(var robot_package))/model"/>
+  <arg name="headless" default="true">
+    <choice value="true"/>
+    <choice value="false"/>
+  </arg>
+  <arg name="controller_name" default="cartesian_impedance_controller"/>
+  <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/_simulate.py"/>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" type="str" value="$(var model_xml)"/>
+  </node>
+  <node pkg="mujoco_ros2_control" exec="ros2_control_node" output="screen" on_exit="shutdown">
+    <param from="$(var control_config)"/>
+    <!-- Wall time lets controllers activate while physics is paused. -->
+    <param name="use_sim_time" value="false"/>
+    <param name="robot_description" type="str" value="$(var model_xml)"/>
+    <remap from="~/robot_description" to="/robot_description"/>
+  </node>
+</launch>

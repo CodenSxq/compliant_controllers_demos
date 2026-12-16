@@ -1,5 +1,18 @@
 name: flexiv-mujoco-sim
 services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-8}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_ROBOT: flexiv
+      TOOL_PARENT: "${TOOL_PARENT:-flange}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-8}"
+      TOOL_NAMESPACE: flexiv/robotiq
   flexiv-mujoco:
     build:
       context: ../..
@@ -12,8 +25,12 @@ services:
     network_mode: host
     ipc: host
     environment:
+      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_PARENT: "${TOOL_PARENT:-flange}"
+      EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-8}"
-      MUJOCO_HEADLESS: "true"
+      HEADLESS: "${HEADLESS:-true}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
       test: [CMD, /flexiv-mujoco-entrypoint.sh, ros2, run, compliant_controllers_flexiv, check_ready.py]

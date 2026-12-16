@@ -42,15 +42,14 @@ Run the UR5e in Gazebo from a workspace with this repository at
 source /opt/ros/humble/setup.bash
 vcs import src < src/compliant_controllers_demos/controllers.repos
 rosdep install --from-paths src/{compliant_controllers,compliant_controllers_msgs,ros2_control_robot_dynamics,compliant_controllers_demos/compliant_controllers_{ur,gz,mujoco}} \
-  --ignore-src --skip-keys "mujoco_ros2_control mujoco_ros2_control_msgs" -y
+  --ignore-src --skip-keys "compliant_controllers_tools mujoco_ros2_control mujoco_ros2_control_msgs" -y
 colcon build --packages-up-to compliant_controllers_ur --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 source install/setup.bash
 export ROS_DOMAIN_ID=3
-ros2 launch compliant_controllers_ur ur_gz.launch.xml ur_type:=ur5e
+ros2 launch compliant_controllers_ur gazebo.launch.xml model:=ur5e
 ```
 
-Keep `common/` alongside the robot packages. For a local FR3 preview,
-see [FR3 workspace setup](compliant_controllers_fr3/#prepare-dependencies).
+For a local FR3 preview, see [FR3 workspace setup](compliant_controllers_fr3/#prepare-dependencies).
 
 ## Docker
 

@@ -2,7 +2,7 @@
 services:
   franka-gazebo:
     environment:
-      SHOW_GAZEBO_GUI: "${SHOW_GAZEBO_GUI:-false}"
+      HEADLESS: "${HEADLESS:-true}"
       SHOW_RVIZ: "${SHOW_RVIZ:-false}"
       DISPLAY: "${DISPLAY:-:0}"
       QT_X11_NO_MITSHM: "1"

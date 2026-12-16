@@ -1,0 +1,7 @@
+function(install_mujoco_demo)
+  install(DIRECTORY mujoco/launch mujoco/config DESTINATION share/${PROJECT_NAME})
+  install(PROGRAMS mujoco/scripts/generate_model.py DESTINATION lib/${PROJECT_NAME})
+  set(checks_dir "${compliant_controllers_mujoco_DIR}/../simulator_checks")
+  include("${checks_dir}/install.cmake")
+  install_simulator_checks(mujoco "" False ${ARGN})
+endfunction()

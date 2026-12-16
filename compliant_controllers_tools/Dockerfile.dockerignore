@@ -6,6 +6,8 @@
 !compliant_controllers_tools/entrypoint.sh
 **/__pycache__
 !compliant_controllers_tools/docker/record_versions.py
+!compliant_controllers_tools/config/**
+!compliant_controllers_tools/meshes/**
 !compliant_controllers_tools/urdf/**
 !compliant_controllers_tools/compliant_controllers_tools/**
 !compliant_controllers_tools/docker/install-fzi.bash

@@ -1,5 +1,18 @@
 name: ur-gz-sim
 services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_ROBOT: ur
+      TOOL_PARENT: "${TOOL_PARENT:-tool0}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
+      TOOL_NAMESPACE: ur/robotiq
   ur-gazebo:
     build:
       context: ../..
@@ -13,11 +26,16 @@ services:
     network_mode: host
     ipc: host
     environment:
+      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_PARENT: "${TOOL_PARENT:-tool0}"
+      EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-3}"
       GZ_PARTITION: "${GZ_PARTITION:-compliant-ur-sim}"
       IGN_PARTITION: "${GZ_PARTITION:-compliant-ur-sim}"
-      UR_TYPE: "${UR_TYPE:-ur5e}"
-      SHOW_GAZEBO_GUI: "${SHOW_GAZEBO_GUI:-false}"
+      ROBOT_MODEL: "${ROBOT_MODEL:-ur5e}"
+      CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
+      HEADLESS: "${HEADLESS:-true}"
       SHOW_RVIZ: "${SHOW_RVIZ:-false}"
       DISPLAY: "${DISPLAY:-:0}"
       QT_X11_NO_MITSHM: "1"

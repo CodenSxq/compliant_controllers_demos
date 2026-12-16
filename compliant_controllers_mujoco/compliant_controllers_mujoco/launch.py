@@ -3,10 +3,9 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from launch.actions import Shutdown
+from launch.actions import SetLaunchConfiguration, Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 
 from .profile import Profile
 
@@ -39,32 +38,18 @@ def setup(context):
         raise ValueError(f'Unknown controller {controller} for {profile.model}. Choose from {profile.controllers}')
     model_dir = Path(LaunchConfiguration('model_dir').perform(context))
     headless = LaunchConfiguration('headless').perform(context)
-    description = ParameterValue(robot_description(profile, model_dir, headless), value_type=str)
-    actions = [
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            name='robot_state_publisher',
-            parameters=[{'robot_description': description}],
-            output='screen',
-        ),
-        # Wall time allows controller activation while MuJoCo is paused. Physics
-        # runs at 1x real time; /clock remains available for external clients.
-        Node(
-            package='mujoco_ros2_control',
-            executable='ros2_control_node',
-            parameters=[
-                str(profile.share / 'config' / profile.controller_file),
-                {'use_sim_time': False, 'robot_description': description},
-            ],
-            remappings=[('~/robot_description', '/robot_description')],
-            output='screen',
-            on_exit=Shutdown(),
-        ),
+    return [
+        SetLaunchConfiguration('model_xml', robot_description(profile, model_dir, headless)),
+        SetLaunchConfiguration('control_config', str(profile.share / 'config' / profile.controller_file)),
+        # The startup helper waits for the manager and reports a failed activation.
         Node(
             package='compliant_controllers_mujoco',
             executable='start_controllers.py',
             arguments=[
+                '--robot', profile.share.name.removeprefix('compliant_controllers_'),
+                '--tools', LaunchConfiguration('tools'),
+                '--parent', LaunchConfiguration('tool_parent'),
+                '--tcp', LaunchConfiguration('tool_tcp'),
                 '--controller',
                 controller,
                 '--model',
@@ -80,12 +65,3 @@ def setup(context):
             ),
         ),
     ]
-    if profile.world_child:
-        actions.append(
-            Node(
-                package='tf2_ros',
-                executable='static_transform_publisher',
-                arguments=['0', '0', '0', '0', '0', '0', 'world', profile.world_child],
-            )
-        )
-    return actions

@@ -1,5 +1,18 @@
 name: lbr-mujoco-sim
 services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-5}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_ROBOT: lbr
+      TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-5}"
+      TOOL_NAMESPACE: lbr/robotiq
   lbr-mujoco:
     build:
       context: ../..
@@ -12,8 +25,12 @@ services:
     network_mode: host
     ipc: host
     environment:
+      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
+      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
+      EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-5}"
-      MUJOCO_HEADLESS: "true"
+      HEADLESS: "${HEADLESS:-true}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
       test: [CMD, /lbr-mujoco-entrypoint.sh, ros2, run, compliant_controllers_lbr, check_ready.py]

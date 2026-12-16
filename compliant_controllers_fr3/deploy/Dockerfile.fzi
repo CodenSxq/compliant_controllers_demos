@@ -2,13 +2,7 @@ ARG ROBOT_IMAGE=compliant-controllers:fr3-robot
 FROM ${ROBOT_IMAGE}
 WORKDIR /extension
 RUN --mount=from=dependencies,target=/deps \
-    if [ -d /deps/debs/fzi ]; then dpkg -i /deps/debs/fzi/*.deb; else \
-    apt-get update && apt-get install -y --no-install-recommends libfmt-dev libtinyxml-dev \
-      libtinyxml2-dev ros-humble-srdfdom && rm -rf /var/lib/apt/lists/*; fi
-COPY --from=dependencies manipulation_pipeline_interfaces src/manipulation_pipeline_interfaces
-COPY --from=dependencies tool_change_interfaces src/tool_change_interfaces
-COPY --from=dependencies tool_change_manager src/tool_change_manager
-RUN source /opt/ros/humble/setup.bash && MAKEFLAGS=-j3 colcon build \
-    --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+    --mount=type=bind,source=compliant_controllers_tools/docker/install-fzi.bash,target=/install-fzi.bash \
+    bash /install-fzi.bash
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "hardware:=preview"]

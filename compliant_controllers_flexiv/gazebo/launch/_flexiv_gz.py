@@ -3,15 +3,13 @@
 import os
 import xml.etree.ElementTree as ET
 
-from compliant_controllers_gz.launch import controller_wrapper, configured_gazebo
+from compliant_controllers_gz.launch import controller_wrapper
 from launch import LaunchDescription, LaunchContext
 from launch.actions import (
     OpaqueFunction,
     RegisterEventHandler,
-    SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
-from launch.conditions import IfCondition
 from launch.substitutions import (
     Command,
     FindExecutable,
@@ -79,7 +77,7 @@ def _build_robot_description(context: LaunchContext, load_gripper, use_fake_hard
 _urdf_cache = {}
 
 
-def _build_runtime_nodes(context: LaunchContext, show_rviz, controller_debug):
+def _build_runtime_nodes(context: LaunchContext, show_rviz):
     controller_name = context.perform_substitution(LaunchConfiguration('controller_name'))
     impl_library = context.perform_substitution(LaunchConfiguration('impl_library'))
     rviz_flag = context.perform_substitution(show_rviz).lower() in ('true', '1', 'yes')
@@ -136,27 +134,12 @@ def _resolve_robot_description(context: LaunchContext, load_gripper, use_fake_ha
 
 
 def generate_launch_description():
-    os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(
-        get_package_share_directory('flexiv_description')
-    )
-
 
     load_gripper = LaunchConfiguration('load_gripper')
     use_fake_hardware = LaunchConfiguration('use_fake_hardware')
     fake_sensor_commands = LaunchConfiguration('fake_sensor_commands')
     controller_name = LaunchConfiguration('controller_name')
-    world = LaunchConfiguration('world')
-    show_gazebo_gui = LaunchConfiguration('show_gazebo_gui')
-    controller_debug = LaunchConfiguration('controller_debug')
     show_rviz = LaunchConfiguration('show_rviz')
-
-    set_controller_debug = SetEnvironmentVariable(
-        name='CONTROLLER_DEBUG', value=controller_debug
-    )
-
-    gazebo = OpaqueFunction(
-        function=configured_gazebo, args=[world, show_gazebo_gui, controller_debug]
-    )
 
     robot_description = OpaqueFunction(
         function=_resolve_robot_description,
@@ -164,13 +147,11 @@ def generate_launch_description():
     )
 
     runtime_nodes = OpaqueFunction(
-        function=_build_runtime_nodes, args=[show_rviz, controller_debug],
+        function=_build_runtime_nodes, args=[show_rviz],
     )
 
     return LaunchDescription(
         [
-            set_controller_debug,
-            gazebo,
             robot_description,
             runtime_nodes,
         ]

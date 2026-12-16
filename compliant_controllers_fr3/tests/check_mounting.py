@@ -77,7 +77,14 @@ robot_pattern = np.array([[.025*np.cos(a), .025*np.sin(a), 0, 1]
                          for a in np.deg2rad([45, 135, 225, 315])])
 platform_visual = root.find("link[@name='d405_platform']/visual")
 platform = pose('d405_platform') @ matrix(platform_visual.find('origin'))
-platform_path = ROOT/'meshes/platform_flange.stl'
+def mesh_path(visual):
+    uri = visual.find('geometry/mesh').get('filename')
+    package, path = uri.removeprefix('package://').split('/', 1)
+    assert package == 'compliant_controllers_tools', uri
+    return Path(get_package_share_directory(package)) / path
+
+platform_path = mesh_path(platform_visual)
+holder_path = mesh_path(root.find("link[@name='d405_holder']/visual"))
 platform_m6 = holes(platform_path, 3.3, 1)
 check('platform to robot ISO 50-4 M6 pattern', (platform@platform_m6.T).T, robot_pattern, 4)
 platform_dowel = holes(platform_path, 3.1, 1)
@@ -85,13 +92,13 @@ check('platform dowel to robot flange dowel', (platform@platform_dowel.T).T,
       np.array([[.025, 0, 0, 1]]), 1)
 holder_to_plate = np.linalg.inv(platform) @ pose('d405_holder')
 holder_to_plate[:3, 3] *= 1000
-holder_m4 = holes(ROOT/'meshes/d405_robotiq_foldplate_fingers.stl', 2.25, -2, holder_to_plate)
+holder_m4 = holes(holder_path, 2.25, -2, holder_to_plate)
 platform_m4 = holes(platform_path, 2.25, 1)
 selected = np.linalg.norm(holder_m4[:, None, :2]-platform_m4[None, :, :2], axis=2).argmin(axis=1)
 check('fork to platform M4 pattern', holder_m4, platform_m4[selected], 4)
 platform_bounds = trimesh.load(platform_path).bounds
 assert np.allclose(platform_bounds[:, 2], [0, 3])
-holder_mesh = trimesh.load(ROOT/'meshes/d405_robotiq_foldplate_fingers.stl')
+holder_mesh = trimesh.load(holder_path)
 holder_mesh.apply_transform(holder_to_plate)
 for center in holder_m4:
     lateral_distances = np.linalg.norm(holder_mesh.vertices[:, :2] - 1000*center[:2], axis=1)

@@ -19,23 +19,19 @@ from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 from compliant_controllers_mujoco.profile import Profile
 
-LAUNCH = {
-    'fr3': ['fr3_gazebo.launch.xml', 'show_rviz:=false', 'show_gazebo_gui:=false'],
-    'lbr': ['lbr_gazebo.launch.xml', 'show_rviz:=false', 'show_gazebo_gui:=false', 'model:=iiwa14'],
-    'ur': ['ur_gz.launch.xml', 'launch_rviz:=false', 'gazebo_gui:=false', 'ur_type:=ur5e'],
-    'flexiv': ['rizon4s_gz.launch.xml', 'show_gazebo_gui:=false'],
-}
+ROBOTS = ('fr3', 'lbr', 'ur', 'flexiv')
 
 
 @contextmanager
-def simulation(sim, robot, package, output):
-    args = list(LAUNCH[robot])
+def simulation(sim, robot, package, output, tools):
+    args = [f'{sim}.launch.xml', 'headless:=true']
+    if tools:
+        args.append('tools:=' + tools)
     if sim == 'mujoco':
         model = output / robot
         generator = Path(get_package_prefix(package)) / 'lib' / package / 'generate_model.py'
         subprocess.run([sys.executable, str(generator), '--output', str(model)], check=True)
-        args = [Profile.load(package).model + '_mujoco.launch.xml', 'headless:=true',
-                'model_dir:=' + str(model)]
+        args.append('model_dir:=' + str(model))
     elif robot == 'flexiv':
         model = output / 'flexiv-gz'
         subprocess.run(['ros2', 'run', package, 'generate_gazebo_model.py', '--output', str(model)],
@@ -67,10 +63,10 @@ def simulation(sim, robot, package, output):
                 os.killpg(child.pid, signal.SIGKILL)
 
 
-def verify(sim, robot, output):
+def verify(sim, robot, output, tools=False):
     package = 'compliant_controllers_' + robot
     namespace = '/lbr' if robot == 'lbr' and sim == 'gazebo' else ''
-    domain = (201 if sim == 'gazebo' else 205) + list(LAUNCH).index(robot)
+    domain = (201 if sim == 'gazebo' else 205) + ROBOTS.index(robot)
     partition = f'offline_{robot}_{os.getpid()}'
     os.environ.update(ROS_LOCALHOST_ONLY='1', ROS_DOMAIN_ID=str(domain),
                       IGN_PARTITION=partition, GZ_PARTITION=partition,
@@ -100,7 +96,7 @@ def verify(sim, robot, output):
         node.create_subscription(Clock, '/clock', tick, qos_profile_sensor_data)
     client = node.create_client(ListControllers, namespace + '/controller_manager/list_controllers')
     try:
-        with simulation(sim, robot, package, output) as child:
+        with simulation(sim, robot, package, output, tools) as child:
             deadline = time.monotonic() + 50
             while child.poll() is None and time.monotonic() < deadline:
                 rclpy.spin_once(node, timeout_sec=0.2)
@@ -114,6 +110,9 @@ def verify(sim, robot, output):
                     active = {c.name for c in future.result().controller if c.state == 'active'}
                     if {'joint_state_broadcaster', 'cartesian_impedance_controller'} <= active:
                         print('PASS', sim, robot, len(required), 'joints', sorted(active), flush=True)
+                        if tools:
+                            from simulator_tools import verify_tools
+                            verify_tools(node, robot, tools, client)
                         return
                 time.sleep(0.2)
             raise RuntimeError(f'{robot}: {len(samples)} joint samples. See {output}/{robot}.log')
@@ -125,10 +124,12 @@ def verify(sim, robot, output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sim', choices=['mujoco', 'gazebo'])
-    parser.add_argument('--robot', choices=list(LAUNCH))
+    parser.add_argument('--tools', choices=['d405', 'kwr75b', 'onrobot,robotiq,d405', 'kwr75b,hand,d405'],
+                        help='Check the attached tool model, finger states and wrench transform')
+    parser.add_argument('--robot', choices=ROBOTS)
     parser.add_argument('--output', type=Path, default=Path('reports'))
     args = parser.parse_args()
     args.output = args.output / args.sim
     args.output.mkdir(parents=True, exist_ok=True)
-    for name in [args.robot] if args.robot else LAUNCH:
-        verify(args.sim, name, args.output.resolve())
+    for name in [args.robot] if args.robot else ROBOTS:
+        verify(args.sim, name, args.output.resolve(), args.tools)

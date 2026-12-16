@@ -6,6 +6,8 @@ WORKDIR /tools_ws
 COPY compliant_controllers_tools/package.xml compliant_controllers_tools/CMakeLists.txt src/compliant_controllers_tools/
 COPY compliant_controllers_tools/compliant_controllers_tools src/compliant_controllers_tools/compliant_controllers_tools
 COPY compliant_controllers_tools/launch src/compliant_controllers_tools/launch
+COPY compliant_controllers_tools/config src/compliant_controllers_tools/config
+COPY compliant_controllers_tools/meshes src/compliant_controllers_tools/meshes
 COPY compliant_controllers_tools/urdf src/compliant_controllers_tools/urdf
 COPY compliant_controllers_tools/scripts src/compliant_controllers_tools/scripts
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF

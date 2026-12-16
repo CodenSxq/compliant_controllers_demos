@@ -7,9 +7,9 @@
 !compliant_controllers_fr3/compliant_controllers_fr3/**
 !compliant_controllers_fr3/entrypoint.sh
 !compliant_controllers_fr3/deploy/entrypoint.sh
-!compliant_controllers_fr3/meshes/**
 !compliant_controllers_fr3/urdf/**
 !compliant_controllers_fr3/visualization/**
 **/__pycache__
 **/*.pyc
-!common/docker/record_versions.py
+!compliant_controllers_tools/**
+**/__pycache__

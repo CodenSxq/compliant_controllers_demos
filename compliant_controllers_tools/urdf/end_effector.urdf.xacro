@@ -33,17 +33,7 @@
   </xacro:if>
   <xacro:if value="${'d405' in parts}">
     <!-- Illustrative side mount for the simulator, independent of gripper choice. -->
-    <joint name="d405_camera_envelope_joint" type="fixed">
-      <parent link="${base}"/><child link="d405_camera_envelope"/>
-      <origin xyz="0.08 0 0.05" rpy="0 ${-pi/2} 0"/>
-    </joint>
-    <link name="d405_camera_envelope">
-      <visual><geometry><box size="0.023 0.042 0.042"/></geometry></visual>
-    </link>
-    <joint name="d405_preview_optical_joint" type="fixed">
-      <parent link="d405_camera_envelope"/><child link="d405_preview_optical_frame"/>
-      <origin xyz="0.0015 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
-    </joint>
-    <link name="d405_preview_optical_frame"/>
+    <xacro:include filename="d405_tool.xacro"/>
+    <xacro:d405_camera parent="${base}" xyz="0.08 0 0.05" rpy="0 ${-pi/2} 0"/>
   </xacro:if>
 </robot>

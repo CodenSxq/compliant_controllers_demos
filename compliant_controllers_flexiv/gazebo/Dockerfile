@@ -13,15 +13,16 @@ RUN mkdir -p src && git init src/flexiv_description && \
     git -C src/flexiv_description checkout FETCH_HEAD
 RUN source /controllers_ws/install/setup.bash && \
     colcon build --packages-select flexiv_description --cmake-args -DBUILD_TESTING=OFF
-COPY common/ src/common/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_flexiv/CMakeLists.txt compliant_controllers_flexiv/package.xml src/compliant_controllers_flexiv/
 COPY compliant_controllers_flexiv/gazebo/ src/compliant_controllers_flexiv/gazebo/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
-    colcon build --packages-select compliant_controllers_gz compliant_controllers_flexiv --cmake-args -DBUILD_TESTING=OFF && \
+    colcon build --packages-select compliant_controllers_tools compliant_controllers_gz compliant_controllers_flexiv --cmake-args -DBUILD_TESTING=OFF && \
     source install/setup.bash && \
     python3 src/compliant_controllers_flexiv/gazebo/scripts/generate_gazebo_model.py --output install/compliant_controllers_flexiv/share/compliant_controllers_flexiv/gazebo_model
 COPY compliant_controllers_flexiv/gazebo/docker-entrypoint.sh /flexiv-gazebo-entrypoint.sh
 ENTRYPOINT ["/flexiv-gazebo-entrypoint.sh"]
-RUN --mount=type=bind,source=common/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
-CMD ["bash", "-c", "exec ros2 launch compliant_controllers_flexiv rizon4s_gz.launch.xml show_gazebo_gui:=${SHOW_GAZEBO_GUI:-false}"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["bash", "-c", "exec ros2 launch compliant_controllers_flexiv gazebo.launch.xml controller_name:=${CONTROLLER_NAME:-cartesian_impedance_controller} headless:=${HEADLESS:-true}"]

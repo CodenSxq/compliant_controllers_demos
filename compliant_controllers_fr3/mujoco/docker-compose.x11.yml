@@ -1,7 +1,7 @@
 services:
   fr3-mujoco:
     environment:
-      MUJOCO_HEADLESS: "false"
+      HEADLESS: "${HEADLESS:-false}"
       DISPLAY: "${DISPLAY}"
       LIBGL_ALWAYS_SOFTWARE: "0"
     devices:
