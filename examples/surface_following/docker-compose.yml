@@ -17,6 +17,8 @@ services:
     environment:
       <<: *ros-environment
       HEADLESS: "${HEADLESS:-false}"
+      GZ_PARTITION: "${GZ_PARTITION:-compliant-surface-sim}"
+      IGN_PARTITION: "${GZ_PARTITION:-compliant-surface-sim}"
       ENABLE_SURFACE_CAMERA: "${ENABLE_SURFACE_CAMERA:-false}"
       SHOW_CAMERA_VIEWER: "${SHOW_CAMERA_VIEWER:-false}"
       DISPLAY: "${DISPLAY:-:0}"
