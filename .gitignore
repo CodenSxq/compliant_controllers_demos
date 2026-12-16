@@ -5,3 +5,4 @@ __pycache__
 *.npz
 NOTES.md
 diagnostics
+compose.x11.local.yml

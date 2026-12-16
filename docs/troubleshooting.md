@@ -28,14 +28,36 @@ docker compose up --build -d
 
 For RViz alongside Gazebo on FR3, LBR or UR, also set `SHOW_RVIZ=true`.
 
-**MuJoCo and Flexiv Gazebo** use an extra Compose file for the display
-and GPU. Keep these settings in the same terminal until you stop the viewer.
+### Local X11 override for MuJoCo and Flexiv Gazebo
+
+Save this example as `compose.x11.local.yml` next to the demo's
+`docker-compose.yml`. Git ignores this local file. Replace `ur-mujoco` with
+the simulator service from `docker compose config --services` if needed
+(`fr3-mujoco`, `lbr-mujoco`, `flexiv-mujoco` or `flexiv-gazebo`).
+
+```yaml
+services:
+  ur-mujoco:
+    environment:
+      HEADLESS: "false"
+      DISPLAY: "${DISPLAY:?Open a terminal in your graphical session}"
+      LIBGL_ALWAYS_SOFTWARE: "0"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+```
+
+Check `ls /dev/dri/renderD*` and adjust the device path for your GPU.
+For software rendering, remove the `devices` section and set
+`LIBGL_ALWAYS_SOFTWARE` to `"1"`.
 
 ```bash
-export COMPOSE_FILE=docker-compose.yml:docker-compose.x11.yml
-export HEADLESS=false
+export COMPOSE_FILE=docker-compose.yml:compose.x11.local.yml
 docker compose up --build -d --wait
 ```
+
+### Stop the viewer
 
 When finished, stop the containers and revoke the display access you granted.
 
@@ -49,16 +71,13 @@ xhost -si:localuser:root
 
 - **Cannot open display** — Run Compose as your desktop user. Check that
   `DISPLAY` is set and `/tmp/.X11-unix` contains the corresponding socket.
-- **Missing render device** — The X11 override maps `/dev/dri/renderD128`.
-  Run `ls /dev/dri/renderD*` and set `DRI_RENDER_DEVICE` to an available device
-  before starting Compose. Without one, use the base file headless.
 - **Qt picks Wayland for a local ROS launch** — Prefix the native Gazebo or
   RViz command with `QT_QPA_PLATFORM=xcb` to use XWayland. For example, try
   `QT_QPA_PLATFORM=xcb rviz2` from a sourced ROS terminal.
 - **The window opens but rendering fails** — For a native viewer, try
   `LIBGL_ALWAYS_SOFTWARE=1 rviz2` to check whether the GPU driver is involved.
-- **No desktop on the simulator host** — Run `HEADLESS=true docker compose up -d`
-  with the base file. For FR3, open [RViz on a workstation](../compliant_controllers_fr3/hardware.md#view-the-headless-deployment-from-the-workstation).
+- **No desktop on the simulator host** — Run
+  `HEADLESS=true docker compose -f docker-compose.yml up -d`. For FR3, open [RViz on a workstation](../compliant_controllers_fr3/hardware.md#view-the-headless-deployment-from-the-workstation).
 
 ## ROS nodes cannot see the simulator
 
