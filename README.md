@@ -83,6 +83,16 @@ All four arms accept `tools:=` in Gazebo and MuJoCo. Choose one sensor
 (`kwr75b` or `onrobot`), one gripper (`hand` or `robotiq`), or both.
 Add `d405` for a camera model. Leave the built-in gripper off.
 
+For Docker, [prepare the dependencies](compliant_controllers_fr3/#prepare-dependencies)
+and build the tool images from the repository root. The Robotiq build is
+independent of the arm and simulator images.
+
+```bash
+compliant_controllers_tools/build-demo.bash "$DEPS"
+docker build --build-context dependencies="$DEPS" --target robotiq \
+  -f compliant_controllers_tools/Dockerfile -t compliant-controllers:robotiq .
+```
+
 With FZI and the [tool descriptions](compliant_controllers_fr3/#prepare-dependencies)
 installed, try a UR5e with a sensor and gripper in a sourced workspace.
 

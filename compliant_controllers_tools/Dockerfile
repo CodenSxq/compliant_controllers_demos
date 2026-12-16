@@ -1,4 +1,5 @@
 ARG BASE_IMAGE=compliant-controllers:humble-desktop-full
+ARG ROBOTIQ_BASE_IMAGE=ros:humble-ros-core
 FROM ${BASE_IMAGE} AS base
 USER root
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
@@ -24,16 +25,30 @@ COPY --from=dependencies onrobot_ft_ros2 src/onrobot_ft_ros2
 RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
-FROM base AS robotiq
-RUN --mount=from=dependencies,target=/deps \
-    if [ -d /deps/debs/robotiq ]; then dpkg -i /deps/debs/robotiq/*.deb; else \
-    apt-get update && apt-get install -y --no-install-recommends ros-humble-gripper-controllers \
-    && rm -rf /var/lib/apt/lists/*; fi
+FROM ${ROBOTIQ_BASE_IMAGE} AS robotiq-runtime
+SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
+WORKDIR /tools_ws
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-controller-manager ros-humble-gripper-controllers \
+    ros-humble-joint-state-broadcaster ros-humble-xacro \
+    ros-humble-launch-ros ros-humble-launch-xml && rm -rf /var/lib/apt/lists/*
+
+FROM robotiq-runtime AS robotiq-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake python3-colcon-common-extensions ros-humble-ament-cmake
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY --from=dependencies robotiq_description src/robotiq_description
 COPY --from=dependencies serial src/serial
 COPY --from=dependencies robotiq_driver src/robotiq_driver
 COPY --from=dependencies robotiq_controllers src/robotiq_controllers
-RUN source /opt/ros/humble/setup.bash && colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+RUN source /opt/ros/humble/setup.bash && colcon build --merge-install \
+    --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+
+FROM robotiq-runtime AS robotiq
+COPY --from=robotiq-build /tools_ws/install/ install/
+COPY compliant_controllers_tools/entrypoint.sh /tool-entrypoint
+ENTRYPOINT ["/tool-entrypoint"]
+CMD ["ros2", "pkg", "list"]
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
 FROM base AS camera
