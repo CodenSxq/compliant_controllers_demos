@@ -1,5 +1,6 @@
 """Kinematic tool model attached to an existing robot TF tree. No physical drivers."""
 
+import os
 from pathlib import Path
 import re
 
@@ -46,6 +47,13 @@ def setup(context):
         package='robot_state_publisher', executable='robot_state_publisher', namespace=namespace,
         parameters=[{'robot_description': ParameterValue(xml, value_type=str)}], remappings=remaps,
     ))
+    if (robot == 'fr3' and {'kwr75b', 'hand'} <= parts
+            and os.getenv('FR3_SIM_SENSORS', '').lower() in ('1', 'true')):
+        actions.append(Node(
+            package='compliant_controllers_tools', executable='sim_wrist.py',
+            namespace=namespace, output='screen',
+            parameters=[{'tool_xml': ParameterValue(xml, value_type=str)}],
+        ))
     if parts & {'kwr75b', 'onrobot'}:
         actions.append(Node(
             package='compliant_controllers_tools', executable='republish_tcp_wrench.py',
