@@ -2,7 +2,7 @@
 
 [Cartesian impedance settings](config/fr3_mujoco_controllers.yaml) · `fr3_link0` → `fr3_link8` · Compose domain `4`
 
-The arm runs without a gripper or libfranka. Set `MUJOCO_ROS_DOMAIN_ID` to
+The default arm runs without a gripper or libfranka. Set `MUJOCO_ROS_DOMAIN_ID` to
 override the shell domain. For a remote view, use [RViz on a workstation](../hardware.md#view-the-headless-deployment-from-the-workstation)
 with `target:=mujoco`.
 
@@ -32,3 +32,40 @@ export ROS_DOMAIN_ID=4
 ros2 run compliant_controllers_fr3 generate_model.py --output /tmp/fr3-mujoco
 ros2 launch compliant_controllers_fr3 mujoco.launch.xml model_dir:=/tmp/fr3-mujoco headless:=false
 ```
+
+## Wrist sensors and tool visuals
+
+See [the shared sensor guide](../../docs/fr3-sim-sensors.md) for lab meshes,
+frame conventions, domain isolation and the hardware-compatible topic names.
+
+Build the simulator and [Tools image](../../README.md#docker) from this checkout.
+The override mounts model assets from the Tools image and requires Compose
+support for image mounts with subpaths. From this directory, run
+
+```bash
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
+ASSEMBLY=kwr75b,hand,d405 docker compose --profile tools \
+  -f docker-compose.yml -f compose.sensors.yaml up -d --wait
+```
+
+For a native workspace, install the [FR3 tool dependencies](../README.md#prepare-dependencies)
+and generate the arm model as above. Set `MUJOCO_PYTHON` if the Python interpreter
+with MuJoCo, trimesh, pycollada and ROS 2 differs from the launch interpreter.
+
+```bash
+FR3_SIM_SENSORS=true ros2 launch compliant_controllers_fr3 mujoco.launch.xml \
+  model_dir:=/tmp/fr3-mujoco assembly:=kwr75b,hand,d405 headless:=false
+```
+
+At startup MuJoCo adds the tool visuals from `/fr3/tools/robot_description`
+to a private copy of the arm scene. The fingers stay at zero displacement.
+The KWR75B, closed Hand and D405 envelope add no contact geometry, payload
+mass or controlled joints. Optional plate and holder meshes require a separate
+description package available to both services. Tools estimates the free-space
+Hand reaction at `/fr3/tools/wrench` and `/fr3/tools/wrench_tcp`.
+
+An EGL renderer follows `/joint_states` in the same scene. It uses the
+approximate `d405_preview_optical_frame` pose, a 58° vertical field of view
+and 640×480 pixels at up to 8 Hz. Read `/camera/d405/color/image_raw` (RGB8)
+and `/camera/d405/depth/image_rect_raw` (32-bit float metres), each with
+`camera_info` in its namespace.

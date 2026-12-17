@@ -23,16 +23,33 @@ def add_visuals(robot, root, output):
         body = root.find(f".//body[@name='{link.attrib['name']}']")
         for visual_index, visual in enumerate(link.findall('visual')):
             mesh_element = visual.find('geometry/mesh')
-            if mesh_element is None or body is None:
-                raise ValueError('Expected a mesh visual on a retained body')
-            package, relative = mesh_element.attrib['filename'][len('package://') :].split('/', 1)
-            path = Path(get_package_share_directory(package)) / relative
-            imported = trimesh.load_scene(path, process=False)
+            if body is None:
+                raise ValueError(f"Missing visual body: {link.attrib['name']}")
             origin = visual.find('origin')
             xyz = '0 0 0' if origin is None else origin.get('xyz', '0 0 0')
             rpy = '0 0 0' if origin is None else origin.get('rpy', '0 0 0')
             transform = trimesh.transformations.euler_matrix(*map(float, rpy.split()), axes='sxyz')
             transform[:3, 3] = list(map(float, xyz.split()))
+            if mesh_element is None:
+                # Camera envelopes and fasteners use URDF primitives.
+                shape = visual.find('geometry')[0]
+                if shape.tag == 'box':
+                    sizes = [float(x) / 2 for x in shape.get('size').split()]
+                elif shape.tag == 'cylinder':
+                    sizes = [float(shape.get('radius')), float(shape.get('length')) / 2]
+                elif shape.tag == 'sphere':
+                    sizes = [float(shape.get('radius'))]
+                else:
+                    raise ValueError(f'Unsupported tool geometry: {shape.tag}')
+                color = visual.find('material/color')
+                ET.SubElement(body, 'geom', type=shape.tag, pos=xyz, size=' '.join(map(str, sizes)),
+                              quat=' '.join(map(str, trimesh.transformations.quaternion_from_matrix(transform))),
+                              rgba=color.get('rgba') if color is not None else '0.7 0.7 0.7 1',
+                              group='1', contype='0', conaffinity='0', mass='0')
+                continue
+            package, relative = mesh_element.attrib['filename'][len('package://') :].split('/', 1)
+            path = Path(get_package_share_directory(package)) / relative
+            imported = trimesh.load_scene(path, process=False)
             scale = np.diag([*map(float, mesh_element.get('scale', '1 1 1').split()), 1.0])
             for part_index, node in enumerate(imported.graph.nodes_geometry):
                 placement, geometry_name = imported.graph[node]

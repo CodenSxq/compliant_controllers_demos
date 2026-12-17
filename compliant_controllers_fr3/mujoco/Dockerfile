@@ -7,6 +7,7 @@ WORKDIR /mujoco_ws
 COPY compliant_controllers_mujoco/docker/install.sh /install-mujoco.sh
 RUN bash /install-mujoco.sh
 
+ENV MUJOCO_PYTHON=/opt/mujoco-model/bin/python MUJOCO_GL=egl
 ARG FRANKA_DESCRIPTION_REF=2.7.0
 RUN git clone --depth 1 --branch ${FRANKA_DESCRIPTION_REF} \
     https://github.com/frankarobotics/franka_description.git src/franka_description
