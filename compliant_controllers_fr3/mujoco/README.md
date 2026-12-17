@@ -6,6 +6,9 @@ The arm runs without a gripper or libfranka. Set `MUJOCO_ROS_DOMAIN_ID` to
 override the shell domain. For a remote view, use [RViz on a workstation](../hardware.md#view-the-headless-deployment-from-the-workstation)
 with `target:=mujoco`.
 
+RViz is off by default. Set `show_rviz:=true` for ROS launch or `SHOW_RVIZ=true`
+with the [local display override](../../docs/troubleshooting.md#local-x11-override-for-mujoco-and-flexiv-gazebo).
+
 ## Docker
 
 Build the [shared image](../../README.md#docker) once. From this directory,

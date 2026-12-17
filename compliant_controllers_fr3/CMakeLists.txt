@@ -9,7 +9,7 @@ if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo")
 endif()
 if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
   find_package(compliant_controllers_mujoco REQUIRED)
-  install_mujoco_demo(${model_args})
+  install_mujoco_demo(fr3_link0 fr3_link8 ${model_args})
 endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")

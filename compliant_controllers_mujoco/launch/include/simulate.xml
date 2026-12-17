@@ -12,6 +12,10 @@
     <choice value="true"/>
     <choice value="false"/>
   </arg>
+  <arg name="show_rviz" default="$(env SHOW_RVIZ false)">
+    <choice value="true"/>
+    <choice value="false"/>
+  </arg>
   <arg name="controller_name" default="cartesian_impedance_controller"/>
   <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/_simulate.py"/>
   <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
@@ -24,4 +28,6 @@
     <param name="robot_description" type="str" value="$(var model_xml)"/>
     <remap from="~/robot_description" to="/robot_description"/>
   </node>
+  <node if="$(var show_rviz)" pkg="rviz2" exec="rviz2" name="rviz2"
+        args="-d $(find-pkg-share $(var robot_package))/config/robot.rviz" output="screen"/>
 </launch>

@@ -9,7 +9,7 @@ if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/gazebo")
 endif()
 if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
   find_package(compliant_controllers_mujoco REQUIRED)
-  install_mujoco_demo(${model_args})
+  install_mujoco_demo(base_link tool0 ${model_args})
 endif()
 
 ament_package()

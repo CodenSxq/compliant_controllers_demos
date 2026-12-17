@@ -40,6 +40,7 @@ services:
     environment:
       HEADLESS: "false"
       DISPLAY: "${DISPLAY:?Open a terminal in your graphical session}"
+      QT_X11_NO_MITSHM: "1"
       LIBGL_ALWAYS_SOFTWARE: "0"
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
@@ -55,6 +56,11 @@ For software rendering, remove the `devices` section and set
 export COMPOSE_FILE=docker-compose.yml:compose.x11.local.yml
 ../../compose.sh up --build -d --wait
 ```
+
+MuJoCo can also display RViz with the robot model, grid and base and tip axes.
+With the override above, run `SHOW_RVIZ=true ../../compose.sh up -d --wait`.
+Set `HEADLESS: "true"` in the override to open only RViz. Both windows are
+independent and RViz defaults to off.
 
 ### Stop the viewer
 

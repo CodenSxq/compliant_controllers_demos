@@ -2,6 +2,9 @@
 
 [Cartesian impedance settings](config/iiwa14_controllers.yaml) · `lbr_link_0` → `lbr_link_ee` · Compose domain `5`
 
+RViz is off by default. Set `show_rviz:=true` for ROS launch or `SHOW_RVIZ=true`
+with the [local display override](../../docs/troubleshooting.md#local-x11-override-for-mujoco-and-flexiv-gazebo).
+
 ## Docker
 
 Build the [shared image](../../README.md#docker) once. From this directory,

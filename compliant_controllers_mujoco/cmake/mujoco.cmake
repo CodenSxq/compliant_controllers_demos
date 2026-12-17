@@ -1,4 +1,7 @@
-function(install_mujoco_demo)
+function(install_mujoco_demo base_frame tip_frame)
+  configure_file("${compliant_controllers_mujoco_DIR}/robot.rviz.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/robot.rviz" @ONLY)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/robot.rviz" DESTINATION share/${PROJECT_NAME}/config)
   install(DIRECTORY mujoco/launch mujoco/config DESTINATION share/${PROJECT_NAME})
   install(PROGRAMS mujoco/scripts/generate_model.py DESTINATION lib/${PROJECT_NAME})
   set(checks_dir "${compliant_controllers_mujoco_DIR}/../simulator_checks")

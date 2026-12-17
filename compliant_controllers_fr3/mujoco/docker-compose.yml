@@ -33,6 +33,7 @@ services:
       EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
       HEADLESS: "${HEADLESS:-true}"
+      SHOW_RVIZ: "${SHOW_RVIZ:-false}"
       CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
     healthcheck:
       test: [CMD, /fr3-mujoco-entrypoint.sh, ros2, run, compliant_controllers_fr3, check_ready.py]

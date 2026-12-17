@@ -2,6 +2,9 @@
 
 [Cartesian impedance settings](config/rizon4s_controllers.yaml) · `base_link` → `flange` · Compose domain `8`
 
+RViz is off by default. Set `show_rviz:=true` for ROS launch or `SHOW_RVIZ=true`
+with the [local display override](../../docs/troubleshooting.md#local-x11-override-for-mujoco-and-flexiv-gazebo).
+
 ## Docker
 
 Build the [shared image](../../README.md#docker) once. From this directory,
