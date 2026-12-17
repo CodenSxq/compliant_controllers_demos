@@ -6,4 +6,4 @@ From the repository root, source the built ROS 2 Humble workspace and run the of
 ./tests/run.bash
 ```
 
-For additional FR3 mock integration checks, run `./tests/fr3/offline.bash`.
+For additional FR3 mock integration checks, run `./tests/fr3_offline.bash`.

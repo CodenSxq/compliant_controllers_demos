@@ -12,7 +12,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import JointState
 from std_msgs.msg import String
 from compliant_controllers_msgs.srv import GetControllerState
-from check_catalog import CASES, FLANGE, pose, render
+from check_fr3_catalog import CASES, FLANGE, pose, render
 import numpy as np
 
 

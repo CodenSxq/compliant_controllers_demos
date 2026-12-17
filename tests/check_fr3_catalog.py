@@ -19,7 +19,7 @@ from tf2_msgs.msg import TFMessage
 from tool_change_interfaces.msg import State, ToolLibrary
 from tool_change_interfaces.srv import SetTool
 import xacro
-from frames import FLANGE, pose
+from fr3_frames import FLANGE, pose
 
 URDF = Path(get_package_share_directory('compliant_controllers_fr3')) / "urdf"
 HAND = 'fr3_hand_tcp'

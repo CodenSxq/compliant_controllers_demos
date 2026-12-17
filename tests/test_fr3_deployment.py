@@ -9,11 +9,11 @@ import xml.etree.ElementTree as ET
 import pytest
 import numpy as np
 import xacro
-from frames import FLANGE, pose
+from fr3_frames import FLANGE, pose
 from compliant_controllers_tools.assembly import identity, tool_xml
 from compliant_controllers_fr3.models import description, render, TIPS, with_arm_interface
 
-DEPLOY = Path(__file__).resolve().parents[2] / 'compliant_controllers_fr3' / 'deploy'
+DEPLOY = Path(__file__).resolve().parents[1] / 'compliant_controllers_fr3' / 'deploy'
 
 
 @pytest.mark.parametrize('assembly,tcp', [(name, 'auto') for name in TIPS] + [

@@ -16,7 +16,7 @@ RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     rm -rf /var/lib/apt/lists/* && \
     colcon build --packages-select franka_description --packages-ignore mujoco_3d_lidar \
       --cmake-args -DBUILD_TESTING=OFF
-COPY docker/simulator_checks/ src/docker/simulator_checks/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/

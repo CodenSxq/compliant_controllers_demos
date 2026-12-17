@@ -3,7 +3,7 @@
 set -euo pipefail
 export USER_UID="$(id -u)" USER_GID="$(id -g)"
 here=$(cd "$(dirname "$0")" && pwd)
-cd "$here/../../compliant_controllers_fr3/deploy"
+cd "$here/../compliant_controllers_fr3/deploy"
 export ASSEMBLY=onrobot_robotiq TCP=auto COMPOSE_PROFILES=robotiq
 stack=(docker compose -p "fr3-integration-$$" -f compose.yaml)
 "${stack[@]}" config --format json | python3 -c '
@@ -21,4 +21,4 @@ cleanup() {
 }
 trap cleanup EXIT
 "${stack[@]}" up -d --no-build --pull never
-"${stack[@]}" exec -T robot /fr3-entrypoint python3 - < "$here/inspect_stack.py"
+"${stack[@]}" exec -T robot /fr3-entrypoint python3 - < "$here/fr3_inspect_stack.py"

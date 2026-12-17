@@ -15,7 +15,7 @@ RUN git config --global http.version HTTP/1.1 && \
       https://raw.githubusercontent.com/lbr-stack/lbr_fri_ros2_stack/humble/\
 lbr_fri_ros2_stack/repos-fri-${FRI_CLIENT_VERSION}.yaml
 
-COPY docker/simulator_checks/ src/docker/simulator_checks/
+COPY tests/simulator_checks/ src/tests/simulator_checks/
 COPY compliant_controllers_gz/ src/compliant_controllers_gz/
 COPY compliant_controllers_lbr/CMakeLists.txt compliant_controllers_lbr/package.xml src/compliant_controllers_lbr/
 COPY compliant_controllers_lbr/gazebo/ src/compliant_controllers_lbr/gazebo/

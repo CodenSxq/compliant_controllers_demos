@@ -47,7 +47,7 @@ RUN rosdep install \
     --skip-keys="libfranka franka_mobile franka_mobile_sensors" \
     -y
 
-COPY docker/simulator_checks/ /controllers_ws/src/docker/simulator_checks/
+COPY tests/simulator_checks/ /controllers_ws/src/tests/simulator_checks/
 COPY compliant_controllers_tools/ /controllers_ws/src/compliant_controllers_tools/
 COPY compliant_controllers_gz/ /controllers_ws/src/compliant_controllers_gz/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml /controllers_ws/src/compliant_controllers_fr3/

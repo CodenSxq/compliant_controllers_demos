@@ -1,5 +1,5 @@
 **
-!docker/simulator_checks/**
+!tests/simulator_checks/**
 !compliant_controllers_tools/**
 !compliant_controllers_gz/**
 !compliant_controllers_ur/CMakeLists.txt
