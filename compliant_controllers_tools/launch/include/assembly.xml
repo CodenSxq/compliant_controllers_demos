@@ -1,0 +1,8 @@
+<launch>
+  <!-- Keep the original simulator options as defaults for existing callers. -->
+  <arg name="tools" default="$(env DEMO_TOOLS bare)"/>
+  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
+  <arg name="assembly" default="$(var tools)" description="Mounted tools in flange-to-tip order"/>
+  <arg name="tcp" default="$(var tool_tcp)" description="Mounted TCP frame, or auto"/>
+  <let name="assembly" value="bare" if="$(equals $(var assembly) none)"/>
+</launch>

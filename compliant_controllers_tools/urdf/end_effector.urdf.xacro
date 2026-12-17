@@ -6,9 +6,15 @@
   <xacro:property name="selection" value="$(arg tools)"/>
   <xacro:property name="parts" value="${selection.split(',')}"/>
   <link name="${base}"/>
+  <xacro:property name="plate" value="${'kwr75b' in parts and 'd405' in parts and 'hand' in parts}"/>
+  <xacro:if value="${plate}">
+    <xacro:include filename="platform_flange.xacro"/>
+    <xacro:platform_flange parent="${base}" name="d405_platform" yaw="${-3*pi/4}"/>
+  </xacro:if>
   <xacro:if value="${'kwr75b' in parts}">
     <xacro:include filename="$(find kunwei_ft_driver)/urdf/kunwei_sensor.urdf.xacro"/>
-    <xacro:kunwei_sensor parent="${base}" sensor_frame="ft_sensor" adapter_yaw="${pi}" yaw="${pi}"/>
+    <xacro:kunwei_sensor parent="${'d405_platform' if plate else base}" sensor_frame="ft_sensor"
+        xyz="0 0 ${platform_flange_thickness if plate else 0}" adapter_yaw="${pi}" yaw="${pi}"/>
   </xacro:if>
   <xacro:if value="${'onrobot' in parts}">
     <xacro:include filename="$(find onrobot_ft_ros2)/urdf/onrobot.xacro"/>
@@ -18,6 +24,10 @@
   </xacro:if>
   <xacro:property name="mount" value="${'ft_sensor' if 'kwr75b' in parts else 'onrobot_tool_mount_link' if 'onrobot' in parts else base}"/>
   <xacro:if value="${'robotiq' in parts}">
+    <xacro:if value="${'$(arg robot)' == 'fr3' and 'onrobot' in parts}">
+      <xacro:include filename="franka_desk.xacro"/>
+      <xacro:franka_desk_frames parent="${base}"/>
+    </xacro:if>
     <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
     <xacro:robotiq_gripper name="RobotiqGripperHardwareInterface" prefix="" parent="${mount}" include_ros2_control="false">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -32,8 +42,12 @@
         tcp_xyz="0 0 ${0.0959 if 'kwr75b' in parts else 0.1034}" safety_distance="0.03"/>
   </xacro:if>
   <xacro:if value="${'d405' in parts}">
-    <!-- Illustrative side mount for the simulator, independent of gripper choice. -->
     <xacro:include filename="d405_tool.xacro"/>
-    <xacro:d405_camera parent="${base}" xyz="0.08 0 0.05" rpy="0 ${-pi/2} 0"/>
+    <xacro:if value="${'hand' in parts}">
+      <xacro:d405_tool parent="${'d405_platform' if plate else '$(arg robot)_hand'}" on_platform="${plate}"/>
+    </xacro:if>
+    <xacro:unless value="${'hand' in parts}">
+      <xacro:d405_camera parent="${base}" xyz="0.08 0 0.05" rpy="0 ${-pi/2} 0"/>
+    </xacro:unless>
   </xacro:if>
 </robot>

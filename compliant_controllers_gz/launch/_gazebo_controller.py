@@ -19,11 +19,11 @@ def setup(context):
     for name in ('impl_library', 'log_file'):
         if cfg.get(name):
             overrides[name] = cfg[name]
-    _, _, tcp = identity(cfg['robot'], cfg['tools'], cfg['tool_tcp'])
+    _, _, tcp = identity(cfg['robot'], cfg['assembly'], cfg['tcp'], cfg['tool_parent'])
     if cfg.get('compliance_frame') and cfg['compliance_frame'] != tcp:
-        raise ValueError('Select the mounted TCP with tool_tcp, or leave compliance_frame empty')
+        raise ValueError('Select the mounted TCP with tcp, or leave compliance_frame empty')
     command = [
-        '--manager', manager, '--robot', cfg['robot'], '--tools', cfg['tools'],
+        '--manager', manager, '--robot', cfg['robot'], '--tools', cfg['assembly'],
         '--control-frame', cfg['tool_parent'], '--compliance-frame', tcp,
         '--controller', cfg['controller_name'], '--overrides', json.dumps(overrides),
     ]

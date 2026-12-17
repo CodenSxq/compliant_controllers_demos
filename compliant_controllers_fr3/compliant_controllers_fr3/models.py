@@ -1,12 +1,12 @@
 """FR3 preset TCPs and the independent FZI planning catalog."""
 
-import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 import xacro
-import yaml
+from compliant_controllers_tools.assembly import external_assemblies, tool_xml, workcell_assemblies
+from compliant_controllers_tools.fzi import combine
 
 FLANGE = 'fr3_link8'
 HAND = 'fr3_hand_tcp'
@@ -34,19 +34,15 @@ FILES = {
 }
 
 
-def load_assemblies(package):
-    share = Path(get_package_share_directory(package))
-    config = share / 'config/fr3_assemblies.yaml'
-    for name, spec in yaml.safe_load(config.read_text(encoding='utf-8')).items():
-        tips = spec['tips']
-        if not isinstance(tips, list) or not tips or not all(isinstance(t, str) and t for t in tips):
-            raise ValueError(f'{config}: {name} needs a list of TCP frames')
-        FILES[name] = share / 'urdf' / spec['urdf']
-        TIPS[name] = tips
+for name, (path, tips) in workcell_assemblies('fr3').items():
+    FILES[name] = path
+    TIPS[name] = tips
 
-
-if os.getenv('FR3_ASSEMBLY_PACKAGE'):
-    load_assemblies(os.environ['FR3_ASSEMBLY_PACKAGE'])
+for name, (_, tips) in external_assemblies().items():
+    if name in TIPS or name == 'none':
+        raise ValueError(f'Custom tool name {name} conflicts with an FR3 preset')
+    FILES[name] = FILES['bare']
+    TIPS[name] = tips
 
 
 def description(assembly):
@@ -60,7 +56,10 @@ def description(assembly):
 
 def render(assembly):
     path, mappings = description(assembly)
-    return ET.fromstring(xacro.process_file(str(path), mappings=mappings).toxml())
+    xml = xacro.process_file(str(path), mappings=mappings).toxml()
+    if assembly in external_assemblies():
+        xml, _, _ = combine(xml, tool_xml('fr3', FLANGE, assembly), FLANGE)
+    return ET.fromstring(xml)
 
 
 def fixed(model, parent, child, xyz='0 0 0'):

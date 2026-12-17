@@ -5,7 +5,7 @@ services:
     environment:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
       ARM_DESCRIPTION: /lbr/robot_description
-      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
       TOOL_ROBOT: lbr
       TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
   robotiq:
@@ -31,8 +31,8 @@ services:
       - /dev/dri:/dev/dri
     environment:
       HOME: /tmp
-      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
-      TOOL_TCP: "${TOOL_TCP:-auto}"
+      DEMO_TOOLS: "${ASSEMBLY:-${DEMO_TOOLS:-bare}}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
       TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
       EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"

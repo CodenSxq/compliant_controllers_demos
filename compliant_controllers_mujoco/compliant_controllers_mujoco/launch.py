@@ -47,9 +47,9 @@ def setup(context):
             executable='start_controllers.py',
             arguments=[
                 '--robot', profile.share.name.removeprefix('compliant_controllers_'),
-                '--tools', LaunchConfiguration('tools'),
+                '--tools', LaunchConfiguration('assembly'),
                 '--parent', LaunchConfiguration('tool_parent'),
-                '--tcp', LaunchConfiguration('tool_tcp'),
+                '--tcp', LaunchConfiguration('tcp'),
                 '--controller',
                 controller,
                 '--model',

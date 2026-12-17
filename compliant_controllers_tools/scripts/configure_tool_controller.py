@@ -61,7 +61,7 @@ def configure(node, args):
         from compliant_controllers_tools.assembly import identity
         from compliant_controllers_tools.snapshot import fetch
 
-        assembly, _, tcp = identity(args.robot, args.tools, args.compliance_frame or 'auto')
+        assembly, _, tcp = identity(args.robot, args.tools, args.compliance_frame or 'auto', args.control_frame)
         service = f'/{args.robot}/fzi/mounted_model/get_parameters'
         model = fetch(node, service, assembly, tcp, args.control_frame)
         args.compliance_frame = tcp

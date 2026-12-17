@@ -10,9 +10,8 @@ from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-import xacro
 
-from compliant_controllers_tools.assembly import identity, selection
+from compliant_controllers_tools.assembly import driver_parts, identity, tool_xml
 from compliant_controllers_tools.fzi import simulation_model
 
 
@@ -20,18 +19,16 @@ def setup(context):
     def arg(key):
         return LaunchConfiguration(key).perform(context)
 
-    robot, parent, tools = arg('robot'), arg('parent_frame'), arg('tools')
+    robot, parent, tools = arg('robot'), arg('parent_frame'), arg('assembly')
     if not all(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name) for name in (robot, parent)):
         raise ValueError('Expected a robot name and an unqualified end frame')
-    parts = selection(tools)
+    assembly, tips, tcp = identity(robot, tools, arg('tcp'), parent)
+    parts = driver_parts(assembly)
     if context.launch_configurations.get('load_gripper', 'false').lower() in ('true', '1', 'yes'):
         raise ValueError('Disable load_gripper before selecting demo tools')
     share = Path(get_package_share_directory('compliant_controllers_tools'))
-    xml = xacro.process_file(str(share / 'urdf/end_effector.urdf.xacro'), mappings={
-        'parent': parent, 'robot': robot, 'tools': tools,
-    }).toxml()
+    xml = tool_xml(robot, parent, assembly)
     namespace = f'/{robot}/tools'
-    assembly, tips, tcp = identity(robot, tools, arg('tool_tcp'))
     actions = simulation_model(robot, parent, xml, assembly, tips, tcp, arg('arm_description'))
     remaps = []
     if 'robotiq' in parts:

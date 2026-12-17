@@ -1,6 +1,5 @@
 <launch>
-  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
-  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
   <arg name="model" description="Type/series of used UR robot." default="ur5e">
     <choice value="ur3" />
     <choice value="ur5" />
@@ -36,7 +35,7 @@
     <arg name="bridge_clock" value="true"/>
   </include>
   <include file="$(find-pkg-share compliant_controllers_ur)/launch/_ur_gz.py" />
-  <include if="$(equals $(var tools) none)" file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
+  <include if="$(equals $(var assembly) bare)" file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
     <arg name="namespace" value=""/>
     <arg name="arm_id" value="$(var model)"/>
     <arg name="controller_manager" value="/controller_manager"/>

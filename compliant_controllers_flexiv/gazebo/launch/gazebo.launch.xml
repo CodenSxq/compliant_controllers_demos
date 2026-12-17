@@ -1,6 +1,5 @@
 <launch>
-  <arg name="tools" default="$(env DEMO_TOOLS none)" description="Comma-separated mounted demo tools"/>
-  <arg name="tool_tcp" default="$(env TOOL_TCP auto)"/>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
   <arg name="controller_name" default="cartesian_impedance_controller">
     <choice value="cartesian_impedance_controller"/>
   </arg>

@@ -5,7 +5,7 @@ services:
     environment:
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
       ARM_DESCRIPTION: /robot_description
-      TOOL_TCP: "${TOOL_TCP:-auto}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
       TOOL_ROBOT: fr3
       TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
   robotiq:
@@ -27,8 +27,8 @@ services:
     ipc: host
     environment:
       HOME: /tmp
-      DEMO_TOOLS: "${DEMO_TOOLS:-none}"
-      TOOL_TCP: "${TOOL_TCP:-auto}"
+      DEMO_TOOLS: "${ASSEMBLY:-${DEMO_TOOLS:-bare}}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
       TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
       EXTERNAL_TOOLS: "true"
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"

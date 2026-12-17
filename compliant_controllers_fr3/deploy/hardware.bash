@@ -3,6 +3,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export ASSEMBLY=${1:?Usage: hardware.bash ASSEMBLY [compose arguments]}; shift
+ASSEMBLY=${ASSEMBLY//,/_}
 unset COMPOSE_PROFILES
 if [[ $ASSEMBLY == *onrobot* && -z ${ONROBOT_IP:-} ]]; then
     echo "Export ONROBOT_IP for the HEX sensor" >&2; exit 2
@@ -13,6 +14,10 @@ case "$ASSEMBLY" in
 esac
 export WRENCH_TARGET_FRAME=''
 if [[ $ASSEMBLY == kwr75b_hand* ]]; then export WRENCH_TARGET_FRAME=fr3_hand_tcp; fi
+if [[ ${TCP:-auto} != auto && $ASSEMBLY == kwr75b* ]]; then
+    WRENCH_TARGET_FRAME=$TCP
+    if [[ $TCP == ft_sensor ]]; then WRENCH_TARGET_FRAME=''; fi
+fi
 profiles=()
 if [[ $ASSEMBLY != bare ]]; then
     IFS=_ read -ra tools <<<"$ASSEMBLY"

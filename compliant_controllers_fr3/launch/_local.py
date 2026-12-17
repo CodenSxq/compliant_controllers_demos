@@ -21,11 +21,11 @@ from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-import xacro
 import yaml
 
+from compliant_controllers_tools.assembly import driver_parts
 from compliant_controllers_tools.fzi import model_nodes
-from compliant_controllers_fr3.models import FLANGE, TIPS, description, public_model
+from compliant_controllers_fr3.models import FLANGE, TIPS, description, public_model, render
 
 NAME = 'cartesian_impedance_controller'
 FZI = '/fr3/fzi'
@@ -117,9 +117,10 @@ def start_with_model(assembly, tcp, mode, arg):
         if event.returncode:
             return [Shutdown(reason='Mounted model unavailable or inconsistent')]
         sources = []
-        if 'hand' in assembly:
+        drivers = driver_parts(assembly)
+        if 'hand' in drivers:
             sources.append('franka_gripper/joint_states')
-        if 'robotiq' in assembly:
+        if 'robotiq' in drivers:
             sources.append('robotiq/joint_states')
         if mode == 'mock':
             actions = mock_arm(snapshot.read_text(encoding='utf-8'), sources)
@@ -179,7 +180,7 @@ def setup(context):
     if (
         mode == 'real'
         and component == 'all'
-        and 'onrobot' in assembly
+        and 'onrobot' in driver_parts(assembly)
         and not arg('onrobot_ip_address')
     ):
         raise ValueError('Set onrobot_ip_address for the HEX sensor')
@@ -190,8 +191,7 @@ def setup(context):
     if component == 'accessories' and mode != 'real':
         raise ValueError('Accessory drivers require hardware:=real')
     if component in ('all', 'model') or mode == 'preview':
-        path, mappings = description(assembly)
-        xml = xacro.process_file(str(path), mappings=mappings).toxml()
+        xml = ET.tostring(render(assembly), encoding='unicode')
     actions = []
     if component in ('all', 'model'):
         actions += model_nodes(assembly, xml, tcp, TIPS[assembly], 'fr3_link0', FLANGE, FZI)
@@ -223,12 +223,13 @@ def setup(context):
             ]
         else:
             actions.extend(start_with_model(assembly, tcp, mode, arg))
-    if mode == 'real' and component in ('all', 'accessories') and assembly != 'bare':
+    if mode == 'real' and component in ('all', 'accessories') and driver_parts(assembly):
         actions.append(
             include(
                 'compliant_controllers_fr3',
                 '_accessories.py',
                 assembly=assembly,
+                tcp=tcp,
                 hardware='real',
             )
         )

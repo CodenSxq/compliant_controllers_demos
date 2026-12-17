@@ -15,7 +15,7 @@ def setup(context):
     spawn = Node(package='ros_gz_sim', executable='create',
                  arguments=['-world', 'rizon4s', '-name', 'rizon4s', '-file', str(model)], output='screen')
     controllers = ['joint_state_broadcaster']
-    if LaunchConfiguration('tools').perform(context) == 'none':
+    if LaunchConfiguration('assembly').perform(context) == 'bare':
         controllers.append(controller)
     spawners = [Node(package='controller_manager', executable='spawner',
         arguments=[name, '--controller-manager-timeout', '60'], output='screen',

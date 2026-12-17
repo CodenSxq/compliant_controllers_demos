@@ -25,5 +25,5 @@ def controller_wrapper(*, joint=False, **arguments):
             arguments[name] = LaunchConfiguration(name)
     return IncludeLaunchDescription(
         PythonLaunchDescriptionSource(path), launch_arguments=arguments.items(),
-        condition=LaunchConfigurationEquals('tools', 'none')
+        condition=LaunchConfigurationEquals('assembly', 'bare')
     )

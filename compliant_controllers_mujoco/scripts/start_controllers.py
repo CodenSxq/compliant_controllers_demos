@@ -56,7 +56,7 @@ def main():
         call(node, SetPause, 'set_pause', SetPause.Request(paused=True))
         call(node, ResetWorld, 'reset_world', ResetWorld.Request())
         controllers = ['joint_state_broadcaster']
-        if args.tools == 'none':
+        if args.tools == 'bare':
             controllers.append(args.controller)
         for controller in controllers:
             subprocess.run(
@@ -74,7 +74,7 @@ def main():
                 check=True,
                 timeout=90,
             )
-        if args.tools != 'none':
+        if args.tools != 'bare':
             subprocess.run([
                 'ros2', 'run', 'compliant_controllers_tools', 'configure_tool_controller.py',
                 '--robot', args.robot, '--tools', args.tools, '--manager', '/controller_manager',
