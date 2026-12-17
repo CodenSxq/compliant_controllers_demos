@@ -1,0 +1,17 @@
+platform:
+  # Undo the print-bed registration with the fork toward Hand TCP +X.
+  holder_xyz: [0.050009104, -0.050009104, 0.005415177]
+  holder_rpy: [0.6806784082777885, 0, -2.356194490192345]
+  # Center the 23 mm camera envelope on the two mounting holes.
+  camera_mount_xyz: "0 0.045775647 0.021507482"
+  camera_mount_rpy: "1.5707963267948966 -1.5707963267948966 0"
+hand:
+  holder_xyz: "0.02045 0 0.0175"
+  holder_rpy: "3.141592653589793 -1.5707963267948966 0"
+  camera_mount_xyz: "0.0149540784861047 0 0.0410267986812785"
+  camera_mount_rpy: "0 0.4363323129985824 0"
+tcp_frames:
+  d405_preview_optical_frame:
+    parent_link: d405_camera_envelope
+    xyz: [0.0015, 0.0, 0.0]
+    rpy: [-1.5707963267948966, 0.0, -1.5707963267948966]

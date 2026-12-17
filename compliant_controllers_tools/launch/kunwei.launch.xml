@@ -1,0 +1,10 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+  </arg>
+  <arg name="host" default="192.168.1.88" />
+  <arg name="port" default="5152" />
+  <arg name="sensor_prefix" default="ft_sensor" />
+  <arg name="target_frame" default="$(env WRENCH_TARGET_FRAME '')" />
+  <include file="$(dirname)/_kunwei.py" />
+</launch>

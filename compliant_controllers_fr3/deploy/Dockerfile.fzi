@@ -1,0 +1,8 @@
+ARG ROBOT_IMAGE=compliant-controllers:fr3-robot
+FROM ${ROBOT_IMAGE}
+WORKDIR /extension
+RUN --mount=from=dependencies,target=/deps \
+    --mount=type=bind,source=compliant_controllers_tools/docker/install-fzi.bash,target=/install-fzi.bash \
+    bash /install-fzi.bash
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
+CMD ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "hardware:=preview"]

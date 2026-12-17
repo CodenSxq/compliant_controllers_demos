@@ -1,0 +1,47 @@
+<launch>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
+  <arg name="model" default="iiwa14">
+    <choice value="iiwa7"/>
+    <choice value="iiwa14"/>
+    <choice value="med7"/>
+    <choice value="med14"/>
+  </arg>
+  <arg name="ctrl_cfg_pkg" default="compliant_controllers_lbr" description="Package containing controller configuration" />
+  <arg name="ctrl_cfg" default="config/lbr_gz_controllers.yaml" description="Controller configuration file" />
+  <arg name="controller_name" default="cartesian_impedance_controller" description="Generic Cartesian controller wrapper to spawn" />
+  <arg name="joint_friction" default="0.0" description="Simulated joint dry friction in Nm; upstream uses 0.1" />
+  <arg name="impl_library" default="libcartesian_impedance_impl.so" />
+  <arg name="show_rviz" default="false" />
+  <arg name="gravity_compensation_enabled" default="true" />
+  <arg name="log_level" default="info" description="Logging level (debug, info, warn, error, fatal)">
+    <choice value="debug" />
+    <choice value="info" />
+    <choice value="warn" />
+    <choice value="error" />
+    <choice value="fatal" />
+  </arg>
+  <arg name="sys_cfg_pkg" default="lbr_description" description="Package containing system configuration files" />
+  <arg name="sys_cfg" default="ros2_control/lbr_system_config.yaml" description="System configuration file path" />
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/controller_args.xml" />
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml">
+    <arg name="verbosity_flags" value=""/>
+  </include>
+  <include file="$(find-pkg-share compliant_controllers_lbr)/launch/_lbr_gazebo.py" />
+  <node pkg="controller_manager" exec="spawner" namespace="$(var robot_name)" output="screen"
+        args="joint_state_broadcaster --controller-manager controller_manager --ros-args --log-level $(var log_level)"/>
+  <include if="$(equals $(var assembly) bare)" file="$(find-pkg-share compliant_controllers)/launch/cartesian_wrapper.launch.py">
+    <arg name="namespace" value="$(var robot_name)"/>
+    <arg name="arm_id" value="lbr"/>
+    <arg name="controller_manager" value="/$(var robot_name)/controller_manager"/>
+    <arg name="joints" value="lbr_A1,lbr_A2,lbr_A3,lbr_A4,lbr_A5,lbr_A6,lbr_A7"/>
+    <arg name="control_frame" value="lbr_link_ee"/>
+    <arg name="base_frame" value="lbr_link_0"/>
+    <arg name="robot_description_node" value="/$(var robot_name)/robot_state_publisher"/>
+    <arg name="robot_description_param" value="robot_description"/>
+  </include>
+  <arg name="tool_parent" default="$(env TOOL_PARENT $(var robot_name)_link_ee)"/>
+  <let name="arm_namespace" value="/$(var robot_name)"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/tools.xml">
+    <arg name="robot" value="lbr"/>
+  </include>
+</launch>

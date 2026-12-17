@@ -1,0 +1,10 @@
+model: ur5e
+hardware: UrMujocoSystem
+controller_file: ur5e_controllers.yaml
+home:
+  shoulder_pan_joint: 0.0
+  shoulder_lift_joint: -1.5707963268
+  elbow_joint: 1.5707963268
+  wrist_1_joint: -1.5707963268
+  wrist_2_joint: -1.5707963268
+  wrist_3_joint: 0.0

@@ -1,2 +1,3 @@
 **
 !controllers.repos
+!compliant_controllers_tools/docker/record_versions.py

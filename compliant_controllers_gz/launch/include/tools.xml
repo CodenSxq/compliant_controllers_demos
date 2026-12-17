@@ -1,0 +1,12 @@
+<launch>
+  <arg name="robot"/>
+  <arg name="arm_namespace" default=""/>
+  <group if="$(not-equals $(var assembly) bare)">
+    <include unless="$(env EXTERNAL_TOOLS false)" file="$(find-pkg-share compliant_controllers_tools)/launch/demo.launch.xml">
+      <arg name="robot" value="$(var robot)"/>
+      <arg name="parent_frame" value="$(var tool_parent)"/>
+      <arg name="arm_description" value="$(var arm_namespace)/robot_description"/>
+    </include>
+    <include file="$(find-pkg-share compliant_controllers_gz)/launch/_gazebo_controller.py"/>
+  </group>
+</launch>

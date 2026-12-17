@@ -1,0 +1,20 @@
+<launch>
+  <arg name="namespace" default="fr3" />
+  <arg name="device_path" default="" />
+  <arg name="operator_position_front" default="false" />
+  <arg name="use_sim_time" default="false" />
+  <arg name="base_frame" default="fr3_link0" />
+  <arg name="ee_frame" default="fr3_link8" />
+  <arg name="output_topic" default="cartesian_command" />
+  <arg name="linear_scale" default="0.08" />
+  <arg name="angular_scale" default="0.35" />
+  <arg name="deadband" default="0.04" />
+  <arg name="publish_hz" default="100.0" />
+  <arg name="command_timeout" default="0.25" />
+  <arg name="max_linear_step" default="0.004" />
+  <arg name="max_angular_step" default="0.02" />
+  <arg name="k_lin" default="250.0" />
+  <arg name="k_rot" default="18.0" />
+  <arg name="damping_ratio" default="1.0" />
+  <include file="$(dirname)/_bringup.py" />
+</launch>

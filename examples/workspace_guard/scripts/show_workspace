@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+import itertools
+import json
+from pathlib import Path
+import sys
+
+import rclpy
+from geometry_msgs.msg import Point
+from rclpy.time import Time
+from tf2_ros import Buffer, TransformException, TransformListener
+from visualization_msgs.msg import Marker, MarkerArray
+
+
+def point(xyz):
+    return Point(x=xyz[0], y=xyz[1], z=xyz[2])
+
+
+def marker(index, kind, rgb, size):
+    m = Marker()
+    m.header.frame_id = 'world'
+    m.ns = 'fixed_workspace'
+    m.id = index
+    m.type = kind
+    m.pose.orientation.w = 1.
+    m.color.r, m.color.g, m.color.b = rgb
+    m.color.a = 1.
+    m.scale.x = m.scale.y = m.scale.z = size
+    return m
+
+
+def main():
+    box = json.loads(Path(sys.argv[1]).read_text())
+    assert box['reference_frame'] == 'world'
+    lo, hi = box['min_xyz_m'], box['max_xyz_m']
+    assert all(abs(b-a-.1)<1e-9 for a,b in zip(lo,hi))
+    wire = marker(0, Marker.LINE_LIST, (.05, 1., .35), .0015)
+    for i in range(3):
+        for bits in itertools.product((0, 1), repeat=2):
+            coords = iter(bits)
+            a = [lo[j] if j == i or next(coords) == 0 else hi[j] for j in range(3)]
+            b = a.copy()
+            b[i] = hi[i]
+            wire.points.extend([point(a), point(b)])
+    anchor = marker(1, Marker.SPHERE, (1., .65, .05), .009)
+    anchor.pose.position = point(box['anchor_xyz_m'])
+    tcp = marker(2, Marker.SPHERE, (1., .05, .6), .006)
+    rclpy.init()
+    node = rclpy.create_node('fixed_cube_visualization')
+    buf = Buffer()
+    listener = TransformListener(buf, node)
+    pub = node.create_publisher(MarkerArray, '/inspection/fixed_workspace', 1)
+    def update():
+        tcp.action = Marker.DELETE
+        try:
+            tf = buf.lookup_transform('world', box['tcp_frame'], Time())
+            age = (node.get_clock().now().nanoseconds-Time.from_msg(tf.header.stamp).nanoseconds)/1e9
+            if 0 <= age < .5:
+                p = tf.transform.translation
+                tcp.pose.position = point((p.x,p.y,p.z))
+                tcp.action = Marker.ADD
+        except TransformException:
+            pass
+        # Wire ring keeps the anchor visible when the two positions coincide.
+        import math
+        anchor.type = Marker.LINE_STRIP
+        anchor.scale.x = .001
+        anchor.points = [point((.006*math.cos(i*math.pi/24),.006*math.sin(i*math.pi/24),0.)) for i in range(49)]
+        pub.publish(MarkerArray(markers=[wire,anchor,tcp]))
+    node.create_timer(.2,update)
+    rclpy.spin(node)
+
+
+if __name__ == '__main__':
+    main()

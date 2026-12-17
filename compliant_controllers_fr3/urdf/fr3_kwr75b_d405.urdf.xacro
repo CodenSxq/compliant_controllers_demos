@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_kwr75b_d405">
+  <xacro:include filename="fr3_tool_stack.urdf.xacro"/>
+</robot>

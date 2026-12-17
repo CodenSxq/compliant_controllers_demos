@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Visual screw envelopes; dimensions are illustrative. -->
+  <xacro:macro name="fastener" params="name parent xyz radius length z color head_radius:=0 head_length:=0 head_z:=0">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/><child link="${name}"/>
+      <origin xyz="${xyz}"/>
+    </joint>
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${z}"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="${name}_color"><color rgba="${color}"/></material>
+      </visual>
+      <xacro:if value="${head_length > 0}">
+        <visual>
+          <origin xyz="0 0 ${head_z}"/>
+          <geometry><cylinder radius="${head_radius}" length="${head_length}"/></geometry>
+          <material name="${name}_color"/>
+        </visual>
+      </xacro:if>
+    </link>
+  </xacro:macro>
+</robot>

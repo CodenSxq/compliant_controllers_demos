@@ -1,0 +1,90 @@
+name: lbr-gz-sim
+services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
+      ARM_DESCRIPTION: /lbr/robot_description
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
+      TOOL_ROBOT: lbr
+      TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
+      TOOL_NAMESPACE: lbr/robotiq
+  lbr-gazebo:
+    build:
+      context: ../..
+      dockerfile: compliant_controllers_lbr/gazebo/Dockerfile
+      network: host
+      args:
+        BASE_IMAGE: "${LBR_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
+        FRI_CLIENT_VERSION: "${FRI_CLIENT_VERSION:-1.15}"
+    image: compliant-controllers:lbr-gz-sim
+    container_name: compliant-demos-lbr-gazebo
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    init: true
+    network_mode: host
+    ipc: host
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      HOME: /tmp
+      DEMO_TOOLS: "${ASSEMBLY:-${DEMO_TOOLS:-bare}}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
+      TOOL_PARENT: "${TOOL_PARENT:-lbr_link_ee}"
+      EXTERNAL_TOOLS: "true"
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
+      GZ_PARTITION: "${GZ_PARTITION:-compliant-lbr-sim}"
+      IGN_PARTITION: "${GZ_PARTITION:-compliant-lbr-sim}"
+      ROBOT_MODEL: "${ROBOT_MODEL:-iiwa14}"
+      CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
+      HEADLESS: "${HEADLESS:-false}"
+      SHOW_RVIZ: "${SHOW_RVIZ:-false}"
+      DISPLAY: "${DISPLAY:-:0}"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_LOADER_DRIVER_OVERRIDE: "llvmpipe"
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -lc 'source /opt/ros/humble/setup.bash &&
+          source /lbr_ws/install/setup.bash &&
+          controllers=$$(ros2 control list_controllers -c /lbr/controller_manager 2>/dev/null) &&
+          echo "$$controllers" | grep -q "joint_state_broadcaster.*active" &&
+          echo "$$controllers" | grep -q "cartesian_impedance_controller.*active" &&
+          timeout 3 ros2 topic echo --once /lbr/joint_states >/dev/null 2>&1'
+      interval: 3s
+      timeout: 8s
+      retries: 20
+      start_period: 10s
+
+  demo:
+    profiles: [demo]
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    image: compliant-controllers:lbr-gz-sim
+    pull_policy: never
+    init: true
+    network_mode: host
+    ipc: host
+    environment:
+      HOME: /tmp
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-2}"
+    depends_on:
+      lbr-gazebo:
+        condition: service_healthy
+    command:
+      - bash
+      - -c
+      - |
+        source /opt/ros/humble/setup.bash &&
+        source /lbr_ws/install/setup.bash &&
+        exec timeout 30s ros2 run compliant_controllers send_cartesian_command.py \
+          --ros-args -r __ns:=/lbr \
+          -p base_frame:=lbr_link_0 -p ee_frame:=lbr_link_ee \
+          -p dx:=0.005 -p dy:=0.0 -p dz:=0.0 \
+          -p k_lin:=300.0 -p k_rot:=20.0

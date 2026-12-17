@@ -1,0 +1,8 @@
+<launch>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT tool0)"/>
+  <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/include/simulate.xml">
+    <arg name="robot" value="ur"/>
+    <arg name="robot_package" value="compliant_controllers_ur"/>
+  </include>
+</launch>

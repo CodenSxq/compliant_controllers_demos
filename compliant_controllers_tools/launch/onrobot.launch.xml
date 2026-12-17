@@ -1,0 +1,11 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+  </arg>
+  <arg name="ip_address" />
+  <arg name="port" default="49152" />
+  <arg name="namespace" default="$(env TOOL_NAMESPACE '')" />
+  <arg name="sensor_id" default="onrobot_fts_link" />
+  <arg name="topic_name" default="wrench" />
+  <include file="$(dirname)/_onrobot.py" />
+</launch>

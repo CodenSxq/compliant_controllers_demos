@@ -1,0 +1,26 @@
+{
+  "reference_frame": "world",
+  "tcp_frame": "fr3_hand_tcp",
+  "anchor_xyz_m": [
+    0.5951203007632209,
+    -0.33262491076027195,
+    -0.01
+  ],
+  "anchor_definition": "bottom face center directly below measured green plate center",
+  "center_xyz_m": [
+    0.5951203007632209,
+    -0.33262491076027195,
+    0.04
+  ],
+  "min_xyz_m": [
+    0.5451203007632208,
+    -0.38262491076027194,
+    -0.01
+  ],
+  "max_xyz_m": [
+    0.6451203007632209,
+    -0.28262491076027196,
+    0.09
+  ],
+  "reanchor_requires_user_request": true
+}

@@ -1,0 +1,21 @@
+<launch>
+  <arg name="robot_ip" description="Required FCI IP or hostname" />
+  <arg name="load_gripper" default="false" />
+  <arg name="description_file" default="" description="Optional custom xacro file; empty uses upstream Franka bringup" />
+  <arg name="control_cpu" default="auto" description="1 kHz control CPU; auto prefers the highest eligible isolated CPU, empty inherits" />
+  <arg name="mounted_urdf" default="" description="Validated kinematic URDF for the mounted assembly" />
+  <arg name="description_mappings" default="{}" description="JSON object of custom xacro arguments (string values)" />
+  <arg name="extra_joint_state_sources" default="[]" description="JSON list of accessory joint-state topics for a custom description" />
+  <arg name="control_frame" default="fr3_link8" />
+  <arg name="start_controller" default="true" description="Activate the impedance controller after configuration" />
+  <arg name="compliance_frame" default="" description="Frame for Cartesian compliance; empty/world/fr3_link0 uses base axes, or specify a fixed URDF frame such as fr3_link8 or fr3_hand_tcp" />
+  <arg name="controller_name" default="cartesian_impedance_controller">
+    <choice value="cartesian_impedance_controller" />
+    <choice value="joint_impedance_controller" />
+    <choice value="none" />
+  </arg>
+  <arg name="robot_profile_file" default="" />
+  <arg name="friction_compensation_profile" default="friction_compensation_sigmoid" />
+  <arg name="friction_compensation_enabled" default="false" />
+  <include file="$(dirname)/_fr3_hardware.py" />
+</launch>

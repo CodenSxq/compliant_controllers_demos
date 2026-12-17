@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="platform_mesh" default=""/>
+  <xacro:property name="platform_flange_thickness" value="0.003"/>
+  <xacro:macro name="platform_flange" params="parent name yaw:=0">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/><child link="${name}"/>
+    </joint>
+    <link name="${name}">
+      <xacro:if value="${'$(arg platform_mesh)' != ''}">
+        <visual>
+          <!-- Align the bolt pattern without rotating the attachment frame. -->
+          <origin rpy="0 0 ${yaw}"/>
+          <geometry>
+            <mesh filename="$(arg platform_mesh)" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="d405_platform_gray"><color rgba="0.46 0.49 0.53 1"/></material>
+        </visual>
+      </xacro:if>
+    </link>
+  </xacro:macro>
+</robot>

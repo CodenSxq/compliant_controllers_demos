@@ -1,51 +1,40 @@
 # Surface-following example
 
-The simulator extends the locally built `compliant-controllers:fr3-gz-sim`
-image. Build it first using the [Franka Gazebo instructions](../../fr3_gz_sim/#docker).
-The entire example is mounted at `/opt/demo` in both containers.
-Edit notebooks, scripts, fixtures, URDF and startup scripts without rebuilding.
+Build the [shared image](../../README.md#docker), then run
+`../../compose.sh build franka-gazebo` in the [FR3 Gazebo directory](../../compliant_controllers_fr3/gazebo/).
+Stop any other FR3 simulation on ROS domain 1 before starting this example.
 
-From this directory:
+Follow the [display setup](../../docs/troubleshooting.md#x11-and-wayland)
+for the Gazebo window, or set `HEADLESS=true`. From this directory, run
 
 ```bash
-xhost +si:localuser:root
-docker compose up --build -d
+../../compose.sh up --build -d
 ```
 
-Defaults: Gazebo GUI on, **ROS domain 1** (shared with Franka Gazebo), **Jupyter port 8889**, token `surface`.
-Open http://localhost:8889/lab?token=surface and select
-`notebooks/surface_following.ipynb`.
+Open [JupyterLab](http://localhost:8889/lab?token=surface) and select
+[`surface_following.ipynb`](notebooks/surface_following.ipynb). You can edit
+the notebooks and scripts without rebuilding the image.
 
-Choose a port and domain using environment variables or a local `.env` file:
+To use a different port and ROS domain, set them in a local `.env` file or run
 
 ```bash
-JUPYTER_PORT=8890 ROS_DOMAIN_ID=1 docker compose up -d
+JUPYTER_PORT=8890 ROS_DOMAIN_ID=21 ../../compose.sh up -d
 ```
 
-Host networking supports ROS discovery. `JUPYTER_PORT` sets the actual host
-listening port; an occupied port causes a clear failure instead of silently
-selecting another. Set `JUPYTER_TOKEN` to change the token.
+Set `JUPYTER_TOKEN` to change the default token (`surface`).
 
-The camera and optional viewer run inside the Gazebo container:
+To open the camera viewer in the Gazebo container, run
 
 ```bash
-ENABLE_SURFACE_CAMERA=true SHOW_CAMERA_VIEWER=true docker compose up -d
+ENABLE_SURFACE_CAMERA=true SHOW_CAMERA_VIEWER=true ../../compose.sh up -d
 ```
 
-For headless simulation set `SHOW_GAZEBO_GUI=false` and leave the viewer off.
-
-Run the full demo from the mounted source:
+You can also run the full demo from the terminal.
 
 ```bash
-docker compose exec notebook bash /opt/demo/docker/entrypoint.sh \
+../../compose.sh exec notebook bash /opt/demo/docker/entrypoint.sh \
   python /opt/demo/scripts/surface_demo.py \
   --execute --travel 0.18 --output /opt/demo/notebooks/surface_run.npz
 ```
 
-```bash
-docker compose ps
-docker compose logs notebook
-docker compose down
-```
-
-Rebuild after changing dependencies or the Franka launch package.
+Stop Gazebo and JupyterLab with `../../compose.sh down`.

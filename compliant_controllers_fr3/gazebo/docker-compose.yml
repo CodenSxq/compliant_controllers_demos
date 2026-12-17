@@ -1,0 +1,90 @@
+name: fr3-gz-sim
+services:
+  tools:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: tools}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+      ARM_DESCRIPTION: /robot_description
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
+      TOOL_ROBOT: fr3
+      TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.demo.yaml, service: robotiq}
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+      TOOL_NAMESPACE: fr3/robotiq
+  franka-gazebo:
+    build:
+      context: ../..
+      dockerfile: compliant_controllers_fr3/gazebo/Dockerfile
+      network: host
+      args:
+        BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
+    image: compliant-controllers:fr3-gz-sim
+    container_name: compliant-demos-franka-gazebo
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    init: true
+    network_mode: host
+    ipc: host
+    environment:
+      HOME: /tmp
+      DEMO_TOOLS: "${ASSEMBLY:-${DEMO_TOOLS:-bare}}"
+      TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
+      TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
+      EXTERNAL_TOOLS: "true"
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+      GZ_PARTITION: "${GZ_PARTITION:-compliant-franka-sim}"
+      IGN_PARTITION: "${GZ_PARTITION:-compliant-franka-sim}"
+      CONTROLLER_NAME: "${CONTROLLER_NAME:-cartesian_impedance_controller}"
+      HEADLESS: "${HEADLESS:-true}"
+      SHOW_RVIZ: "${SHOW_RVIZ:-false}"
+      LOAD_GRIPPER: "${LOAD_GRIPPER:-false}"
+      COMPLIANCE_FRAME: "${COMPLIANCE_FRAME:-}"
+      DISPLAY: "${DISPLAY:-:0}"
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - franka-description:/controllers_ws/install/franka_description/share/franka_description
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -lc 'source /opt/ros/humble/setup.bash &&
+          source /controllers_ws/install/setup.bash &&
+          controllers=$$(ros2 control list_controllers -c /controller_manager 2>/dev/null) &&
+          echo "$$controllers" | grep -q "joint_state_broadcaster.*active" &&
+          echo "$$controllers" | grep -q "cartesian_impedance_controller.*active" &&
+          timeout 3 ros2 topic echo --once /joint_states >/dev/null 2>&1'
+      interval: 3s
+      timeout: 8s
+      retries: 20
+      start_period: 10s
+
+  demo:
+    profiles: [demo]
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    image: compliant-controllers:fr3-gz-sim
+    pull_policy: never
+    init: true
+    network_mode: host
+    ipc: host
+    environment:
+      HOME: /tmp
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+    depends_on:
+      franka-gazebo:
+        condition: service_healthy
+    command:
+      - bash
+      - -c
+      - |
+        source /opt/ros/humble/setup.bash &&
+        source /controllers_ws/install/setup.bash &&
+        exec timeout 30s ros2 run compliant_controllers send_cartesian_command.py \
+          --ros-args -r __ns:=/ \
+          -p base_frame:=fr3_link0 -p ee_frame:=fr3_link8 \
+          -p dx:=0.005 -p dy:=0.0 -p dz:=0.0 \
+          -p k_lin:=300.0 -p k_rot:=20.0
+
+volumes:
+  franka-description:

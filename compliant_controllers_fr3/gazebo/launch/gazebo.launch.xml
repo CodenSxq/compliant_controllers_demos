@@ -1,0 +1,34 @@
+<launch>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
+  <arg name="arm_id" default="fr3" description="Arm identifier" />
+  <arg name="namespace" default="" description="Robot namespace" />
+  <arg name="joint_friction" default="0.0" description="Simulated arm joint dry friction in Nm; upstream uses 0.2" />
+  <arg name="load_gripper" default="false" description="Load gripper in URDF" />
+  <arg name="extra_urdf_file" default="" description="Optional URDF fragment appended to the robot description" />
+  <arg name="franka_hand" default="franka_hand" description="Gripper variant" />
+  <arg name="startup_timeout" default="30.0" description="Maximum seconds to wait for controller initialization while Gazebo is paused" />
+  <arg name="controller_name" default="cartesian_impedance_controller" description="Primary controller to spawn" />
+  <arg name="impl_library" default="" />
+  <arg name="control_frame" default="fr3_link8" />
+  <arg name="compliance_frame" default="" description="Frame for Cartesian stiffness axes; empty uses base/world axes, or specify a fixed URDF frame such as fr3_link8 or fr3_hand_tcp" />
+  <arg name="base_frame" default="" />
+  <arg name="gravity_compensation_enabled" default="" />
+  <arg name="world" default="empty.sdf" description="Gazebo world file" />
+  <arg name="show_rviz" default="false" description="Launch RViz" />
+  <arg name="controller_debug" default="false" description="Enable debug logging for controller_manager (Gazebo process)" />
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/controller_args.xml" />
+  <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share franka_description)/.."/>
+  <set_env name="CONTROLLER_DEBUG" value="$(var controller_debug)"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/world.xml">
+    <arg name="paused" value="true"/>
+    <arg name="bridge_clock" value="true"/>
+  </include>
+  <include file="$(find-pkg-share compliant_controllers_fr3)/launch/_fr3_gazebo.py" />
+  <node if="$(var show_rviz)" pkg="rviz2" exec="rviz2" name="rviz2" namespace="$(var namespace)"
+        args="--display-config $(find-pkg-share franka_description)/rviz/visualize_franka.rviz -f world" output="screen"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT $(var arm_id)_link8)"/>
+  <let name="arm_namespace" value="$(var namespace)"/>
+  <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/tools.xml">
+    <arg name="robot" value="fr3"/>
+  </include>
+</launch>

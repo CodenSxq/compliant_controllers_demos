@@ -1,0 +1,17 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="franka_desk_frames" params="parent">
+    <joint name="franka_desk_ee_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="franka_desk_ee"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <link name="franka_desk_ee"/>
+
+    <joint name="franka_desk_ee_tcp_joint" type="fixed">
+      <parent link="franka_desk_ee"/>
+      <child link="franka_desk_ee_tcp"/>
+      <origin xyz="0 0 0.195" rpy="0 0 -1.5707963267948966"/>
+    </joint>
+    <link name="franka_desk_ee_tcp"/>
+  </xacro:macro>
+</robot>

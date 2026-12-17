@@ -1,0 +1,51 @@
+name: fr3-hardware
+x-service: &service
+  pull_policy: never
+  user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+  network_mode: host
+  ipc: host
+  init: true
+  stop_signal: SIGINT
+  environment:
+    HOME: /tmp
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
+services:
+  model:
+    <<: *service
+    image: compliant-controllers:fr3-fzi
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=model",
+              "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}"]
+  robot:
+    <<: *service
+    image: compliant-controllers:fr3-robot
+    depends_on: [model]
+    cpuset: "${FRANKA_CPUSET:-27}"
+    cap_add: [SYS_NICE]
+    ulimits:
+      rtprio: 99
+      rttime: -1
+      memlock: ${FRANKA_MEMLOCK:-8428281856}
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=robot",
+              "hardware:=real", "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}",
+              "robot_ip:=${ROBOT_IP:?Set ROBOT_IP}", "controller:=${CONTROLLER_NAME:-cartesian_impedance_controller}",
+              "start_controller:=${START_CONTROLLER:-false}"]
+  hand:
+    <<: *service
+    profiles: [hand]
+    image: compliant-controllers:fr3-robot
+    command: ["ros2", "launch", "compliant_controllers_fr3", "franka_hand.launch.xml",
+              "hardware:=real", "robot_ip:=${ROBOT_IP}"]
+  kunwei:
+    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: kunwei}
+    environment:
+      WRENCH_TARGET_FRAME: "${WRENCH_TARGET_FRAME:-}"
+  camera:
+    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: camera}
+  onrobot:
+    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: onrobot}
+    environment:
+      TOOL_NAMESPACE: fr3
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: robotiq}
+    environment:
+      TOOL_NAMESPACE: fr3/robotiq

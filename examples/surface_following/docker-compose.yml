@@ -1,5 +1,6 @@
 x-ros-environment: &ros-environment
   ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+  HOME: /tmp
   FIXTURE_BASE_Z: "${FIXTURE_BASE_Z:-0.55}"
 
 services:
@@ -11,12 +12,15 @@ services:
         SIM_BASE_IMAGE: "${SIM_BASE_IMAGE:-compliant-controllers:fr3-gz-sim}"
     image: compliant-controllers-demos:gazebo
     container_name: compliant-demos-gazebo
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host
     environment:
       <<: *ros-environment
-      SHOW_GAZEBO_GUI: "${SHOW_GAZEBO_GUI:-true}"
+      HEADLESS: "${HEADLESS:-false}"
+      GZ_PARTITION: "${GZ_PARTITION:-compliant-surface-sim}"
+      IGN_PARTITION: "${GZ_PARTITION:-compliant-surface-sim}"
       ENABLE_SURFACE_CAMERA: "${ENABLE_SURFACE_CAMERA:-false}"
       SHOW_CAMERA_VIEWER: "${SHOW_CAMERA_VIEWER:-false}"
       DISPLAY: "${DISPLAY:-:0}"
@@ -40,6 +44,7 @@ services:
       dockerfile: examples/surface_following/docker/Dockerfile.jupyter
     image: compliant-controllers-demos:jupyter
     container_name: compliant-demos-jupyter
+    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
     init: true
     network_mode: host
     ipc: host

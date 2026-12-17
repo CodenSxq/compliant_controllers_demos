@@ -1,0 +1,67 @@
+"""Build a MuJoCo effort-interface launch from a robot package profile."""
+
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from launch.actions import SetLaunchConfiguration, Shutdown
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+from .profile import Profile
+
+
+def robot_description(profile, model_dir, headless):
+    robot = ET.parse(model_dir / f'{profile.model}.urdf').getroot()
+    control = ET.SubElement(robot, 'ros2_control', name=profile.hardware, type='system')
+    hardware = ET.SubElement(control, 'hardware')
+    ET.SubElement(hardware, 'plugin').text = 'mujoco_ros2_control/MujocoSystemInterface'
+    for name, value in {
+        'mujoco_model': str(model_dir / 'scene.xml'),
+        'headless': headless,
+        'sim_speed_factor': '1.0',
+    }.items():
+        ET.SubElement(hardware, 'param', name=name).text = value
+    for name, position in profile.home.items():
+        joint = ET.SubElement(control, 'joint', name=name)
+        ET.SubElement(joint, 'command_interface', name='effort')
+        state = ET.SubElement(joint, 'state_interface', name='position')
+        ET.SubElement(state, 'param', name='initial_value').text = str(position)
+        ET.SubElement(joint, 'state_interface', name='velocity')
+        ET.SubElement(joint, 'state_interface', name='effort')
+    return ET.tostring(robot, encoding='unicode')
+
+
+def setup(context):
+    profile = Profile.load(LaunchConfiguration('robot_package').perform(context))
+    controller = LaunchConfiguration('controller_name').perform(context)
+    if controller not in profile.controllers:
+        raise ValueError(f'Unknown controller {controller} for {profile.model}. Choose from {profile.controllers}')
+    model_dir = Path(LaunchConfiguration('model_dir').perform(context))
+    headless = LaunchConfiguration('headless').perform(context)
+    return [
+        SetLaunchConfiguration('model_xml', robot_description(profile, model_dir, headless)),
+        SetLaunchConfiguration('control_config', str(profile.share / 'config' / profile.controller_file)),
+        # The startup helper waits for the manager and reports a failed activation.
+        Node(
+            package='compliant_controllers_mujoco',
+            executable='start_controllers.py',
+            arguments=[
+                '--robot', profile.share.name.removeprefix('compliant_controllers_'),
+                '--tools', LaunchConfiguration('assembly'),
+                '--parent', LaunchConfiguration('tool_parent'),
+                '--tcp', LaunchConfiguration('tcp'),
+                '--controller',
+                controller,
+                '--model',
+                profile.model,
+                '--hardware',
+                profile.hardware,
+            ],
+            output='screen',
+            on_exit=lambda event, context: (
+                [Shutdown(reason='Controller startup failed; see startup log')]
+                if event.returncode
+                else []
+            ),
+        ),
+    ]

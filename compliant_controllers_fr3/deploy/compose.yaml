@@ -1,0 +1,36 @@
+name: fr3-preview
+x-service: &service
+  pull_policy: never
+  init: true
+  user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+  stop_signal: SIGINT
+  environment:
+    HOME: /tmp
+    ROS_DOMAIN_ID: "191"
+    ROS_LOCALHOST_ONLY: "1"
+services:
+  model:
+    <<: *service
+    image: compliant-controllers:fr3-fzi
+    network_mode: none
+    ipc: shareable
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=model",
+              "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}"]
+  robot:
+    <<: *service
+    image: compliant-controllers:fr3-robot
+    network_mode: service:model
+    ipc: service:model
+    depends_on: [model]
+    command: ["ros2", "launch", "compliant_controllers_fr3", "local.launch.xml", "component:=robot",
+              "assembly:=${ASSEMBLY:-bare}", "tcp:=${TCP:-auto}", "hardware:=mock",
+              "start_controller:=true"]
+  robotiq:
+    extends: {file: ../../compliant_controllers_tools/compose.mock.yaml, service: robotiq}
+    profiles: [robotiq]
+    network_mode: service:model
+    ipc: service:model
+    depends_on: [model]
+    environment:
+      ROS_DOMAIN_ID: "191"
+      TOOL_NAMESPACE: fr3/robotiq

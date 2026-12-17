@@ -1,0 +1,21 @@
+repositories:
+  compliant_controllers:
+    type: git
+    url: https://github.com/smihael/compliant_controllers.git
+    version: 1e7457d58189efaee3584c2df421a448565ab92c
+  compliant_controllers_msgs:
+    type: git
+    url: https://github.com/smihael/compliant_controllers_msgs.git
+    version: c97e5b0c4ee7d2895c46a5b6ef35b7885b0057a1
+  ros2_control_robot_dynamics:
+    type: git
+    url: https://github.com/smihael/ros2_control_robot_dynamics.git
+    version: 091b3cbc3edd1577d0579282601208143086efc0
+  tool_changer:
+    type: git
+    url: https://github.com/fzi-forschungszentrum-informatik/tool_changer.git
+    version: 3a54d5f006ed5a380a1dcb81b76b59f4fafc96f5
+  manipulation_pipeline:
+    type: git
+    url: https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline.git
+    version: 246f7ceb4567b5020e6f3f6fdc1e5845d1f2e17d

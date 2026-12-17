@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="kwr75b_tool.xacro"/>
+  <xacro:include filename="franka_hand_tool.xacro"/>
+  <xacro:include filename="$(find compliant_controllers_tools)/urdf/d405_tool.xacro"/>
+  <xacro:include filename="$(find compliant_controllers_tools)/urdf/platform_flange.xacro"/>
+  <xacro:macro name="fr3_tool_stack" params="stack sensor_frame holder_xyz holder_rpy show_camera show_fasteners camera_fork_angle_deg:=0">
+    <xacro:unless value="${stack in ('none', 'kwr75b', 'hand', 'kwr75b,hand', 'hand,d405', 'kwr75b,hand,d405')}">
+      ${xacro.fatal('Unsupported FR3 tool stack: ' + stack)}
+    </xacro:unless>
+    <xacro:property name="tools" value="${stack.split(',')}"/>
+    <xacro:property name="on_kwr" value="${'kwr75b' in tools}"/>
+    <xacro:property name="on_platform" value="${on_kwr and 'd405' in tools}"/>
+    <xacro:if value="${on_platform}">
+      <xacro:platform_flange parent="fr3_link8" name="d405_platform" yaw="${-3*pi/4}"/>
+    </xacro:if>
+    <xacro:if value="${on_kwr}">
+      <xacro:kwr75b_tool parent="${'d405_platform' if on_platform else 'fr3_link8'}"
+                        mount_z="${platform_flange_thickness if on_platform else 0}"
+                        sensor_frame="${sensor_frame}" show_fasteners="${show_fasteners}"/>
+    </xacro:if>
+    <xacro:if value="${'hand' in tools}">
+      <xacro:fr3_hand_tool parent="${sensor_frame if on_kwr else 'fr3_link8'}"
+                          on_kwr="${on_kwr}" show_fasteners="${show_fasteners}"/>
+    </xacro:if>
+    <xacro:if value="${'d405' in tools}">
+      <xacro:d405_tool parent="${'d405_platform' if on_platform else 'tool_mount'}"
+                      on_platform="${on_platform}" holder_xyz="${holder_xyz}" holder_rpy="${holder_rpy}"
+                      camera_fork_angle_deg="${camera_fork_angle_deg}"
+                      show_camera="${show_camera}" show_fasteners="${show_fasteners}"/>
+    </xacro:if>
+  </xacro:macro>
+</robot>

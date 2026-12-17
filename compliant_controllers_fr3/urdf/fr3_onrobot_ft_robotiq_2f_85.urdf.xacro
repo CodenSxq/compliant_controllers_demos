@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_onrobot_ft_robotiq_2f_85">
+  <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+
+  <xacro:arg name="robot_type" default="fr3"/>
+  <xacro:arg name="arm_prefix" default=""/>
+  <xacro:arg name="no_prefix" default="false"/>
+  <xacro:arg name="ft_prefix" default="onrobot_"/>
+  <xacro:arg name="ft_parent" default=""/>
+  <xacro:arg name="xyz_onrobot" default="0 0 0"/>
+  <xacro:arg name="rpy_onrobot" default="0 0 -1.5707963267948966"/>
+  <xacro:arg name="onrobot_ip_address" default="192.168.1.1"/>
+  <xacro:arg name="onrobot_sampling_rate" default="500"/>
+  <xacro:arg name="onrobot_internal_filter_rate" default="0"/>
+  <xacro:arg name="onrobot_use_hardware_biasing" default="false"/>
+  <xacro:arg name="ros2_control" default="false"/>
+  <xacro:arg name="robot_ip" default=""/>
+  <xacro:arg name="robotiq_prefix" default=""/>
+  <xacro:arg name="robotiq_parent" default=""/>
+  <xacro:arg name="xyz_robotiq" default="0 0 0"/>
+  <xacro:arg name="rpy_robotiq" default="0 0 0"/>
+  <xacro:arg name="include_ros2_control" default="true"/>
+  <xacro:arg name="use_fake_hardware" default="false"/>
+  <xacro:arg name="mock_sensor_commands" default="false"/>
+  <xacro:arg name="com_port" default="/dev/ttyUSB0"/>
+
+  <xacro:property name="prefix" value="$(arg arm_prefix)"/>
+  <xacro:property name="modified_prefix" value="${prefix + '_' if prefix else ''}"/>
+  <xacro:property name="robot_type" value="$(arg robot_type)"/>
+  <xacro:property name="ft_parent_arg" value="$(arg ft_parent)"/>
+  <xacro:property name="default_ft_parent" value="${modified_prefix + robot_type + '_link8'}"/>
+  <xacro:property name="ft_parent_link"
+    value="${default_ft_parent if ft_parent_arg == '' else ft_parent_arg}"/>
+  <xacro:property name="robotiq_parent_arg" value="$(arg robotiq_parent)"/>
+  <xacro:property name="default_robotiq_parent" value="$(arg ft_prefix)tool_mount_link"/>
+  <xacro:property name="robotiq_parent_link"
+    value="${default_robotiq_parent if robotiq_parent_arg == '' else robotiq_parent_arg}"/>
+
+  <xacro:include filename="$(find compliant_controllers_tools)/urdf/franka_desk.xacro"/>
+  <xacro:franka_desk_frames parent="${default_ft_parent}"/>
+
+  <xacro:include filename="$(find onrobot_ft_ros2)/urdf/onrobot.xacro"/>
+
+  <xacro:franka_robot
+    robot_type="${robot_type}"
+    gazebo="false"
+    hand="false"
+    ros2_control="$(arg ros2_control)"
+    robot_ip="$(arg robot_ip)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    fake_sensor_commands="$(arg mock_sensor_commands)"
+    no_prefix="$(arg no_prefix)"
+    arm_prefix="${modified_prefix}"
+    connected_to="base"/>
+
+  <xacro:onrobot_ft_mount
+    parent="${ft_parent_link}"
+    prefix="$(arg ft_prefix)">
+    <origin xyz="$(arg xyz_onrobot)" rpy="$(arg rpy_onrobot)"/>
+  </xacro:onrobot_ft_mount>
+
+  <xacro:robotiq_gripper
+    name="RobotiqGripperHardwareInterface"
+    prefix="$(arg robotiq_prefix)"
+    parent="${robotiq_parent_link}"
+    include_ros2_control="$(arg include_ros2_control)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    com_port="$(arg com_port)">
+    <origin xyz="$(arg xyz_robotiq)" rpy="$(arg rpy_robotiq)"/>
+  </xacro:robotiq_gripper>
+</robot>

@@ -1,0 +1,8 @@
+<launch>
+  <include file="$(find-pkg-share compliant_controllers_tools)/launch/include/assembly.xml"/>
+  <arg name="tool_parent" default="$(env TOOL_PARENT flange)"/>
+  <include file="$(find-pkg-share compliant_controllers_mujoco)/launch/include/simulate.xml">
+    <arg name="robot" value="flexiv"/>
+    <arg name="robot_package" value="compliant_controllers_flexiv"/>
+  </include>
+</launch>
