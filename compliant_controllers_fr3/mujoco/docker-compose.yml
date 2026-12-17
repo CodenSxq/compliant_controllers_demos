@@ -31,6 +31,7 @@ services:
       TOOL_TCP: "${TCP:-${TOOL_TCP:-auto}}"
       TOOL_PARENT: "${TOOL_PARENT:-fr3_link8}"
       EXTERNAL_TOOLS: "true"
+      FR3_SIM_PAYLOAD: "${FR3_SIM_PAYLOAD:-bare}"
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
       HEADLESS: "${HEADLESS:-true}"
       SHOW_RVIZ: "${SHOW_RVIZ:-false}"

@@ -59,13 +59,38 @@ FR3_SIM_SENSORS=true ros2 launch compliant_controllers_fr3 mujoco.launch.xml \
 
 At startup MuJoCo adds the tool visuals from `/fr3/tools/robot_description`
 to a private copy of the arm scene. The fingers stay at zero displacement.
-The KWR75B, closed Hand and D405 envelope add no contact geometry, payload
-mass or controlled joints. Optional plate and holder meshes require a separate
-description package available to both services. Tools estimates the free-space
-Hand reaction at `/fr3/tools/wrench` and `/fr3/tools/wrench_tcp`.
+The visuals add no contact geometry or controlled joints. Optional plate and
+holder meshes require a separate description package available to both
+services. Tools estimates the free-space Hand reaction at `/fr3/tools/wrench`
+and `/fr3/tools/wrench_tcp`.
 
 An EGL renderer follows `/joint_states` in the same scene. It uses the
 approximate `d405_preview_optical_frame` pose, a 58° vertical field of view
 and 640×480 pixels at up to 8 Hz. Read `/camera/d405/color/image_raw` (RGB8)
 and `/camera/d405/depth/image_rect_raw` (32-bit float metres), each with
 `camera_info` in its namespace.
+
+## Franka Desk payload
+
+Use `FR3_SIM_PAYLOAD=desk` with `plate,kwr75b,hand,d405` at `fr3_link8`.
+Build the current `fr3-workcell` checkout as a merged install and point
+`FR3_WORKCELL_INSTALL` at its install directory. Then run:
+
+```bash
+FR3_SIM_PAYLOAD=desk ASSEMBLY=plate,kwr75b,hand,d405 docker compose --profile tools \
+  -f docker-compose.yml -f compose.sensors.yaml -f compose.workcell.yaml up --build -d --wait
+```
+
+For native ROS launch, source the workcell install and set
+`FR3_ASSEMBLY_PACKAGE=rlcl_workcell` along with `FR3_SIM_PAYLOAD=desk`.
+The simulator reads `config/fr3_kwr75b_hand_d405.endeffector-profile.json`
+from the installed `rlcl_workcell` package at startup. Rebuild that package
+if its install predates the Desk export.
+
+MuJoCo and the Cartesian impedance controller use the same mass, centre
+of mass and inertia tensor at the flange. The controller keeps the FZI tool
+frames and TCP and uses only the combined Desk load for tool gravity
+compensation. The KWR75B simulation still uses the downstream Hand inertia.
+Set `FR3_SIM_PAYLOAD=bare` (the default) for the original simulator dynamics
+and tool behaviour. This setting is independent of `ASSEMBLY=bare`, which
+runs the simulator without a tool stack.

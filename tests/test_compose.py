@@ -20,6 +20,8 @@ def test_fr3_sensors(backend, arm, workcell):
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
                USER_UID='1001', USER_GID='1001', FR3_WORKCELL_INSTALL='/example/install',
                ASSEMBLY=('plate,' if workcell else '') + 'kwr75b,hand,d405')
+    if workcell and backend == 'mujoco':
+        env['FR3_SIM_PAYLOAD'] = 'desk'
     services = json.loads(subprocess.check_output(
         command + ['config', '--format', 'json'], cwd=directory, env=env))['services']
     for name in [arm, 'tools']:
@@ -35,6 +37,8 @@ def test_fr3_sensors(backend, arm, workcell):
             assert service['environment']['FR3_ASSEMBLY_PACKAGE'] == 'rlcl_workcell'
         else:
             assert '/workcell' not in mounts
+    if backend == 'mujoco':
+        assert services[arm]['environment']['FR3_SIM_PAYLOAD'] == env.get('FR3_SIM_PAYLOAD', 'bare')
 
 
 @pytest.mark.parametrize('backend', ['gazebo', 'mujoco'])

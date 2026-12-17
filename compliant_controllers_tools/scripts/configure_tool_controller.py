@@ -52,6 +52,24 @@ def profile_parameters(path, name):
     return dict(flatten(profile))
 
 
+def lump_tool_inertia(robot, parent, inertial):
+    """Replace the mounted part masses with a single load at the flange."""
+    flange = robot.find(f"link[@name='{parent}']")
+    if flange.find('inertial') is not None or inertial.tag != 'inertial':
+        raise ValueError(f'Expected a massless {parent} and one tool inertial element')
+    flange.append(inertial)
+    pending = ['tool_adapter']
+    while pending:
+        name = pending.pop()
+        link = robot.find(f"link[@name='{name}']")
+        for inertial in link.findall('inertial'):
+            link.remove(inertial)
+        pending.extend(
+            joint.find('child').get('link') for joint in robot.findall(f"joint/parent[@link='{name}']/..")
+        )
+    return ElementTree.tostring(robot, encoding='unicode')
+
+
 def configure(node, args):
     manager = args.manager
     target = manager.rsplit('/', 1)[0] + '/' + args.controller
@@ -71,6 +89,8 @@ def configure(node, args):
     for frame in (args.control_frame, args.compliance_frame):
         if frame and frame not in links:
             raise ValueError(f'{frame!r} is absent from the FZI model')
+    if args.tool_inertial:
+        model = lump_tool_inertia(robot, args.control_frame, ElementTree.parse(args.tool_inertial).getroot())
 
     parameters = profile_parameters(args.profile_file, args.profile)
     parameters.update(json.loads(args.overrides))
@@ -146,16 +166,19 @@ def main():
     parser.add_argument('--profile', default='friction_compensation_sigmoid')
     parser.add_argument('--friction-compensation', choices=['true', 'false', ''], default='')
     parser.add_argument('--activate', action='store_true')
+    parser.add_argument('--tool-inertial', type=Path)
     args, ros_args = parser.parse_known_args()
     if args.tools and not args.robot:
         parser.error('tools require a robot name')
+    if args.tool_inertial and not args.tools:
+        parser.error('--tool-inertial requires a mounted Tools snapshot')
     if ros_args and ros_args[0] != '--ros-args':
         parser.error(f'Unexpected arguments {ros_args}')
     rclpy.init(args=[])
     node = rclpy.create_node('configure_tool_controller')
     try:
         configure(node, args)
-    except (RuntimeError, ValueError, ElementTree.ParseError) as exc:
+    except (OSError, RuntimeError, ValueError, ElementTree.ParseError) as exc:
         node.get_logger().error(str(exc))
         return 1
     finally:

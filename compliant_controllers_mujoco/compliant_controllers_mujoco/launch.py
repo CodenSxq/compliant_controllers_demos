@@ -12,7 +12,9 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
+from .payload import fr3_payload
 from .profile import Profile
+from .tools import read_scene
 
 
 def robot_description(profile, model_dir, headless, scene=None):
@@ -43,14 +45,33 @@ def setup(context):
         raise ValueError(f'Unknown controller {controller} for {profile.model}. Choose from {profile.controllers}')
     model_dir = Path(LaunchConfiguration('model_dir').perform(context))
     headless = LaunchConfiguration('headless').perform(context)
-    enabled = (profile.model == 'fr3' and os.getenv('FR3_SIM_SENSORS', '').lower() in ('1', 'true')
-               and LaunchConfiguration('assembly').perform(context) != 'bare')
-    scene = model_dir / 'scene.xml'
-    if enabled:
+    assembly = LaunchConfiguration('assembly').perform(context)
+    parent = LaunchConfiguration('tool_parent').perform(context)
+    payload = None
+    if profile.model == 'fr3':
+        payload = fr3_payload(os.getenv('FR3_SIM_PAYLOAD', 'bare'), assembly, parent)
+    visuals = (profile.model == 'fr3' and os.getenv('FR3_SIM_SENSORS', '').lower() in ('1', 'true')
+               and assembly != 'bare')
+    arm_scene = scene = model_dir / 'scene.xml'
+    cleanup = []
+    controller_payload = []
+    if visuals or payload is not None:
         workspace = tempfile.TemporaryDirectory(prefix='fr3-mujoco-')
         scene = Path(workspace.name) / 'scene.xml'
+        cleanup = [RegisterEventHandler(OnShutdown(on_shutdown=[
+            OpaqueFunction(function=lambda context: workspace.cleanup())]))]
+    if payload is not None:
+        base_scene = read_scene(arm_scene)
+        payload.add_to_mjcf(base_scene.getroot())
+        arm_scene = scene.with_name('arm.xml') if visuals else scene
+        base_scene.write(arm_scene, encoding='unicode')
+        # Tools captures the arm URDF only once. Keep that FZI input independent
+        # of payload mode and pass the exact flange inertia to controller startup.
+        inertial = scene.with_name('tool-inertial.xml')
+        ET.ElementTree(payload.urdf_inertial()).write(inertial, encoding='unicode')
+        controller_payload = ['--tool-inertial', str(inertial)]
     description = robot_description(profile, model_dir, headless, scene)
-    actions = [SetLaunchConfiguration('model_xml', description)]
+    actions = [SetLaunchConfiguration('model_xml', description), *cleanup]
     startup = [
         Node(package='mujoco_ros2_control', executable='ros2_control_node', output='screen',
              on_exit=Shutdown(), remappings=[('~/robot_description', '/robot_description')],
@@ -73,6 +94,7 @@ def setup(context):
                 profile.model,
                 '--hardware',
                 profile.hardware,
+                *controller_payload,
             ],
             output='screen',
             on_exit=lambda event, context: (
@@ -83,7 +105,7 @@ def setup(context):
         ),
     ]
 
-    if not enabled:
+    if not visuals:
         return actions + startup
 
     python = os.getenv('MUJOCO_PYTHON', sys.executable)
@@ -100,9 +122,7 @@ def setup(context):
     # The Tools publisher may be part of this launch. Keep the event loop free
     # while waiting for its URDF and let the arm publisher start immediately.
     return actions + [
-        RegisterEventHandler(OnShutdown(on_shutdown=[
-            OpaqueFunction(function=lambda context: workspace.cleanup())])),
         ExecuteProcess(cmd=[python, '-m', 'compliant_controllers_mujoco.tools',
-                            str(model_dir / 'scene.xml'), str(scene), LaunchConfiguration('tool_parent')],
+                            str(arm_scene), str(scene), parent],
                        output='screen', on_exit=prepared),
     ]

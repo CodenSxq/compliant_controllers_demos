@@ -31,6 +31,7 @@ def main():
     parser.add_argument('--tcp', required=True)
     parser.add_argument('--model', required=True)
     parser.add_argument('--hardware', required=True)
+    parser.add_argument('--tool-inertial')
     args, ros_args = parser.parse_known_args()
     rclpy.init(args=ros_args)
     node = Node(f'start_{args.model}_controllers')
@@ -80,6 +81,7 @@ def main():
                 '--robot', args.robot, '--tools', args.tools, '--manager', '/controller_manager',
                 '--controller', args.controller, '--control-frame', args.parent,
                 '--compliance-frame', args.tcp, '--activate',
+                *(['--tool-inertial', args.tool_inertial] if args.tool_inertial else []),
             ], check=True, timeout=90)
         call(node, SetPause, 'set_pause', SetPause.Request(paused=False))
         node.get_logger().info(f'{args.model} controllers active; MuJoCo resumed.')
