@@ -65,6 +65,7 @@ SHELL ["/bin/bash", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-${ROS_DISTRO}-gz-ros2-control \
       ros-${ROS_DISTRO}-ros-gz-bridge \
+      python3-scipy python3-numpy ros-${ROS_DISTRO}-sensor-msgs \
       ros-${ROS_DISTRO}-rqt-image-view \
     && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

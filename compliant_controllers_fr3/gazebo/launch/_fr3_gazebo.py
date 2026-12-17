@@ -12,10 +12,16 @@ from launch import LaunchDescription, LaunchContext
 from launch.actions import (
     OpaqueFunction,
     RegisterEventHandler,
+    Shutdown,
 )
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+
+
+def _sensor_preview(context):
+    return LaunchConfiguration('fr3_sim_sensors').perform(context).lower() in ('1', 'true')
 
 
 def _build_robot_description(
@@ -63,10 +69,24 @@ def _build_robot_description(
         with open(fragment_path, encoding='utf-8') as fragment_file:
             fragment_xml = fragment_file.read().strip()
         urdf_xml = urdf_xml.replace('</robot>', f'{fragment_xml}\n</robot>')
-    return [Node(
+    actions = [Node(
         package='robot_state_publisher', executable='robot_state_publisher', name='robot_state_publisher',
         output='both', parameters=[{'robot_description': urdf_xml}]
     )]
+    if _sensor_preview(context):
+        if arm_id_str != 'fr3' or LaunchConfiguration('assembly').perform(context) == 'bare':
+            raise ValueError('FR3_SIM_SENSORS requires an FR3 tool assembly')
+        # Tools may start later in this same launch. Wait in a separate process.
+        actions.extend([
+            Node(package='compliant_controllers_gz', executable='fr3_preview.py',
+                 parameters=[{'arm_xml': ParameterValue(urdf_xml, value_type=str)}],
+                 output='screen', on_exit=Shutdown(reason='FR3 sensor preview exited')),
+            Node(package='ros_gz_bridge', executable='parameter_bridge', arguments=[
+                '/fr3/d405/image@sensor_msgs/msg/Image[ignition.msgs.Image',
+                '/fr3/d405/depth_image@sensor_msgs/msg/Image[ignition.msgs.Image',
+            ], output='screen'),
+        ])
+    return actions
 
 
 def _build_runtime_nodes(
@@ -81,7 +101,8 @@ def _build_runtime_nodes(
 
     spawn = Node(
         package='ros_gz_sim', executable='create', name='spawn_fr3',
-        arguments=['-topic', '/robot_description'], output='screen'
+        arguments=['-topic', '/fr3/gazebo_description' if _sensor_preview(context)
+                   else '/robot_description'], output='screen'
     )
 
     jsb_spawner = Node(

@@ -13,7 +13,10 @@
   <arg name="compliance_frame" default="" description="Frame for Cartesian stiffness axes; empty uses base/world axes, or specify a fixed URDF frame such as fr3_link8 or fr3_hand_tcp" />
   <arg name="base_frame" default="" />
   <arg name="gravity_compensation_enabled" default="" />
-  <arg name="world" default="empty.sdf" description="Gazebo world file" />
+  <let name="fr3_sim_sensors" value="$(env FR3_SIM_SENSORS false)"/>
+  <let name="default_world" value="empty.sdf"/>
+  <let name="default_world" value="$(find-pkg-share compliant_controllers_fr3)/config/fr3_sensors.sdf" if="$(var fr3_sim_sensors)"/>
+  <arg name="world" default="$(var default_world)" description="Gazebo world file" />
   <arg name="show_rviz" default="false" description="Launch RViz" />
   <arg name="controller_debug" default="false" description="Enable debug logging for controller_manager (Gazebo process)" />
   <include file="$(find-pkg-share compliant_controllers_gz)/launch/include/controller_args.xml" />

@@ -4,6 +4,7 @@ find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
 ament_python_install_package(${PROJECT_NAME})
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
-install(PROGRAMS scripts/resume_gazebo_when_controller_ready.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/resume_gazebo_when_controller_ready.py scripts/fr3_preview.py
+  DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY ../tests/simulator_checks DESTINATION share/${PROJECT_NAME})
 ament_package(CONFIG_EXTRAS "cmake/gazebo.cmake")
