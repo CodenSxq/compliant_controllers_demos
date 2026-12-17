@@ -40,7 +40,11 @@ cp .env.example .env
 
 Fill in `ROBOT_IP` locally with the FCI address.
 
-Use `../compose.sh` to pass your current UID and GID to Compose.
+Set your UID and GID in each Compose terminal.
+
+```bash
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
+```
 
 The Compose `controllers` service defaults to logical CPU 27. Set `FRANKA_CPUSET`
 in `.env` or the shell to use a different CPU or CPU range.
@@ -61,7 +65,7 @@ control host; the image does not configure the host kernel.
 After filling in `.env`, this only validates the configuration:
 
 ```bash
-../compose.sh config --quiet
+docker compose config --quiet
 ```
 
 Build both images from the local workspace source checkouts and pinned Franka
@@ -75,7 +79,7 @@ If the base is already built and you only changed this demo package, rebuild the
 hardware image with:
 
 ```bash
-../compose.sh build
+docker compose build
 ```
 
 ## Controller startup

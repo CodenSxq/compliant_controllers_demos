@@ -9,10 +9,6 @@ ROS 2 Humble examples for [compliant_controllers](https://github.com/smihael/com
 | Universal Robots | [`compliant_controllers_ur`](compliant_controllers_ur/) | [<img src="docs/previews/ur-gazebo.png" alt="UR5e in Gazebo" width="112">](compliant_controllers_ur/gazebo/) | [<img src="docs/previews/ur-mujoco.png" alt="UR5e in MuJoCo" width="112">](compliant_controllers_ur/mujoco/) | — |
 | Flexiv Rizon 4s | [`compliant_controllers_flexiv`](compliant_controllers_flexiv/) | [<img src="docs/previews/flexiv-gazebo.png" alt="Flexiv Rizon 4s in Gazebo" width="112">](compliant_controllers_flexiv/gazebo/) | [<img src="docs/previews/flexiv-mujoco.png" alt="Flexiv Rizon 4s in MuJoCo" width="112">](compliant_controllers_flexiv/mujoco/) | — |
 
-Select a screenshot for launch instructions or a package for ROS domain settings.
-The previews show the defaults. Gazebo also offers other KUKA and UR
-models. The Franka demos use the FR3.
-
 [Viewer setup and troubleshooting](docs/troubleshooting.md)
 
 ## Examples
@@ -68,16 +64,16 @@ repository root.
 docker build -t compliant-controllers:humble-desktop-full .
 ```
 
-[compose.sh](compose.sh) runs Compose with your terminal’s UID and GID.
-For plain `docker compose`, first run `export USER_UID="$(id -u)" USER_GID="$(id -g)"`.
+Set your UID and GID in each terminal that runs Compose.
 From the repository root, start the UR5e in Gazebo with
 
 ```bash
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
 cd compliant_controllers_ur/gazebo
-../../compose.sh up --build -d --wait
+docker compose up --build -d --wait
 ```
 
-Stop the simulation with `../../compose.sh down` in the same directory.
+Stop the simulation with `docker compose down` in the same directory.
 For a window, follow the [viewer guide](docs/troubleshooting.md#open-a-viewer).
 
 For tools, [prepare the dependencies](compliant_controllers_fr3/#prepare-dependencies)

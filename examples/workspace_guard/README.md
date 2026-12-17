@@ -53,9 +53,10 @@ ros2 run workspace_guard guard_node
 
 The default is check-only. A full JSON CartesianCommand can be checked with
 `ros2 run workspace_guard check_command command.json`. The file must contain the original fresh stamp. For per-cycle checks use the persistent ROS service
-`/fr3_workspace_guard/check_command` of type `workspace_guard/srv/CheckCommand`. The stdio MCP tool is `check_fr3_command`. Launch its server in the same sourced environment:
+`/fr3_workspace_guard/check_command` of type `workspace_guard/srv/CheckCommand`. The stdio MCP tool is `check_fr3_command`. Use a Python environment with `mcp` installed and the ROS workspace sourced.
+
 ```sh
-~/rbs-ws/.venv/bin/python "$(ros2 pkg prefix workspace_guard)/lib/workspace_guard/guard_mcp"
+python3 "$(ros2 pkg prefix workspace_guard)/lib/workspace_guard/guard_mcp"
 ```
 
 By default the allowed range is the fixed world-frame cube. TF provides the measured TCP. To enable an additional physical proximity sensor, set use_range_sensor:=true and set the node parameters range_topic and range_frame to the real calibrated Range source. Missing or stale data vetoes forwarding. The fresh range acts as a proximity veto in every direction, and its sensor frame must resolve into world at acquisition. A single range reading describes only its sensor beam. The default 50 mm threshold, 2 mm box-edge margin and 0.1 s freshness limit are development settings. Verify these against the actual sensor mounting and stopping response.

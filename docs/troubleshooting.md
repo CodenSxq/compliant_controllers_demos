@@ -3,7 +3,11 @@
 ## Open a viewer
 
 Run the commands in the directory containing the demo's `docker-compose.yml`.
-Build the [shared Docker image](../README.md#docker) first.
+Build the [shared Docker image](../README.md#docker) first. In each Compose terminal, run
+
+```bash
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
+```
 
 ### X11 and Wayland
 
@@ -22,7 +26,7 @@ surface-following examples use the same setup.
 
 ```bash
 export HEADLESS=false
-../../compose.sh up --build -d
+docker compose up --build -d
 ```
 
 For RViz alongside Gazebo on FR3, LBR or UR, also set `SHOW_RVIZ=true`.
@@ -31,7 +35,7 @@ For RViz alongside Gazebo on FR3, LBR or UR, also set `SHOW_RVIZ=true`.
 
 Save this example as `compose.x11.local.yml` next to the demo's
 `docker-compose.yml`. Git ignores this local file. Replace `ur-mujoco` with
-the simulator service from `../../compose.sh config --services` if needed
+the simulator service from `docker compose config --services` if needed
 (`fr3-mujoco`, `lbr-mujoco`, `flexiv-mujoco` or `flexiv-gazebo`).
 
 ```yaml
@@ -54,11 +58,11 @@ For software rendering, remove the `devices` section and set
 
 ```bash
 export COMPOSE_FILE=docker-compose.yml:compose.x11.local.yml
-../../compose.sh up --build -d --wait
+docker compose up --build -d --wait
 ```
 
 MuJoCo can also display RViz with the robot model, grid and base and tip axes.
-With the override above, run `SHOW_RVIZ=true ../../compose.sh up -d --wait`.
+With the override above, run `SHOW_RVIZ=true docker compose up -d --wait`.
 Set `HEADLESS: "true"` in the override to open only RViz. Both windows are
 independent and RViz defaults to off.
 
@@ -67,7 +71,7 @@ independent and RViz defaults to off.
 When finished, stop the containers and revoke the display access you granted.
 
 ```bash
-../../compose.sh down
+docker compose down
 unset HEADLESS COMPOSE_FILE
 xhost -si:localuser:"$(id -un)"
 ```
@@ -82,7 +86,7 @@ xhost -si:localuser:"$(id -un)"
 - **The window opens but rendering fails** — For a native viewer, try
   `LIBGL_ALWAYS_SOFTWARE=1 rviz2` to check whether the GPU driver is involved.
 - **No desktop on the simulator host** — Run
-  `HEADLESS=true ../../compose.sh -f docker-compose.yml up -d`. For FR3, open [RViz on a workstation](../compliant_controllers_fr3/hardware.md#view-the-headless-deployment-from-the-workstation).
+  `HEADLESS=true docker compose -f docker-compose.yml up -d`. For FR3, open [RViz on a workstation](../compliant_controllers_fr3/hardware.md#view-the-headless-deployment-from-the-workstation).
 
 ## ROS nodes cannot see the simulator
 
@@ -93,10 +97,10 @@ or [Flexiv](../compliant_controllers_flexiv/README.md).
 
 Shell variables and the local `.env` file can override those defaults.
 For FR3 MuJoCo, `MUJOCO_ROS_DOMAIN_ID` takes precedence over `ROS_DOMAIN_ID`.
-Run `../../compose.sh config | grep ROS_DOMAIN_ID` in the simulator directory
+Run `docker compose config | grep ROS_DOMAIN_ID` in the simulator directory
 to check the resolved settings.
 
-Run `../../compose.sh ps` and `../../compose.sh logs --tail 50` in the demo
+Run `docker compose ps` and `docker compose logs --tail 50` in the demo
 directory. In a sourced ROS terminal, use `ros2 topic list` to find the arm's
 joint state topic. LBR Gazebo publishes under `/lbr`.
 

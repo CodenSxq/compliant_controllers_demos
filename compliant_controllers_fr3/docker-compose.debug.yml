@@ -16,7 +16,7 @@ services:
   sender:
     image: compliant-controllers:fr3-real
     pull_policy: never
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     working_dir: /controllers_ws
     init: true
     network_mode: host

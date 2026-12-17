@@ -23,7 +23,7 @@ services:
         FRI_CLIENT_VERSION: "${FRI_CLIENT_VERSION:-1.15}"
     image: compliant-controllers:lbr-gz-sim
     container_name: compliant-demos-lbr-gazebo
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     init: true
     network_mode: host
     ipc: host
@@ -65,7 +65,7 @@ services:
 
   demo:
     profiles: [demo]
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     image: compliant-controllers:lbr-gz-sim
     pull_policy: never
     init: true

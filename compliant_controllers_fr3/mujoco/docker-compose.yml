@@ -21,7 +21,7 @@ services:
       args:
         BASE_IMAGE: "${FRANKA_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
     image: "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     init: true
     network_mode: host
     ipc: host
@@ -43,7 +43,7 @@ services:
       start_period: 30s
   demo:
     profiles: [demo]
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     image: "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
     pull_policy: never
     init: true

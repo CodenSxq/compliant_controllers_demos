@@ -24,4 +24,4 @@ if [[ $ASSEMBLY != bare ]]; then
     for tool in "${tools[@]}"; do profiles+=(--profile "$tool"); done
 fi
 if [[ $# == 0 ]]; then set -- config; fi
-exec "$here/../../compose.sh" -f "$here/compose.hardware.yaml" "${profiles[@]}" "$@"
+exec docker compose -f "$here/compose.hardware.yaml" "${profiles[@]}" "$@"

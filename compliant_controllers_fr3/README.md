@@ -108,16 +108,17 @@ From the workspace root with `DEMOS` and `DEPS` set, run
 ```bash
 cd "$DEMOS/compliant_controllers_fr3/deploy"
 bash build.bash "$DEPS"
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
 export ASSEMBLY=kwr75b_hand_d405
-../../compose.sh up -d
+docker compose up -d
 ```
 
 Once the mock controller is active, preview its Hand TCP reference with
-`../../compose.sh exec robot /fr3-entrypoint ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame fr3_hand_tcp`.
-Stop the mock stack with `../../compose.sh down` before changing presets.
+`docker compose exec robot /fr3-entrypoint ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame fr3_hand_tcp`.
+Stop the mock stack with `docker compose down` before changing presets.
 
 For a mock Robotiq, build its image with `bash build.bash "$DEPS" robotiq`,
-then run `ASSEMBLY=onrobot_robotiq ../../compose.sh --profile robotiq up`.
+then run `ASSEMBLY=onrobot_robotiq docker compose --profile robotiq up`.
 
 ## Hardware
 
@@ -125,7 +126,8 @@ Read the [arm setup](hardware.md) before connecting. The local preset option
 `hardware:=real` starts physical drivers. Install the drivers listed for the
 assembly, including `realsense2_camera` for the D405.
 
-For Compose, append the driver targets from the table to the build command,
+For Compose, run `export USER_UID="$(id -u)" USER_GID="$(id -g)"` in your shell.
+Append the driver targets from the table to the build command,
 for example `bash build.bash "$DEPS" kunwei camera`. The Hand uses the Franka
 gripper package. [hardware.bash](deploy/hardware.bash) selects the services
 for the assembly in [compose.hardware.yaml](deploy/compose.hardware.yaml).

@@ -12,7 +12,7 @@ services:
         SIM_BASE_IMAGE: "${SIM_BASE_IMAGE:-compliant-controllers:fr3-gz-sim}"
     image: compliant-controllers-demos:gazebo
     container_name: compliant-demos-gazebo
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     init: true
     network_mode: host
     ipc: host
@@ -44,7 +44,7 @@ services:
       dockerfile: examples/surface_following/docker/Dockerfile.jupyter
     image: compliant-controllers-demos:jupyter
     container_name: compliant-demos-jupyter
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     init: true
     network_mode: host
     ipc: host

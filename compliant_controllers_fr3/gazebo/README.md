@@ -11,11 +11,12 @@ Build the [shared image](../../README.md#docker) once. From this directory,
 start the simulator headless or follow the [viewer guide](../../docs/troubleshooting.md#open-a-viewer).
 
 ```bash
-../../compose.sh up --build -d --wait
+export USER_UID="$(id -u)" USER_GID="$(id -g)"
+docker compose up --build -d --wait
 ```
 
-To send one 5 mm step along the base frame's X axis, run `../../compose.sh run --rm demo`.
-Each run starts from the current pose. Stop the simulator with `../../compose.sh down`.
+To send one 5 mm step along the base frame's X axis, run `docker compose run --rm demo`.
+Each run starts from the current pose. Stop the simulator with `docker compose down`.
 
 ## ROS 2 workspace
 
@@ -33,15 +34,15 @@ Start the arm with one of the following settings. The empty value selects
 base axes, which align with the world in this demo.
 
 ```bash
-COMPLIANCE_FRAME='' ../../compose.sh up -d --wait
-COMPLIANCE_FRAME=fr3_link8 ../../compose.sh up -d --wait
-LOAD_GRIPPER=true COMPLIANCE_FRAME=fr3_hand_tcp ../../compose.sh up -d --wait
+COMPLIANCE_FRAME='' docker compose up -d --wait
+COMPLIANCE_FRAME=fr3_link8 docker compose up -d --wait
+LOAD_GRIPPER=true COMPLIANCE_FRAME=fr3_hand_tcp docker compose up -d --wait
 ```
 
 After each start, keep the current reference and set the translational
 stiffness to `(1000, 0, 1000)` N/m in the selected frame.
 
 ```bash
-../../compose.sh exec franka-gazebo bash -lc \
+docker compose exec franka-gazebo bash -lc \
   'source /controllers_ws/install/setup.bash && ros2 run compliant_controllers send_cartesian_position_stiffness.py'
 ```

@@ -21,7 +21,7 @@ services:
       args:
         BASE_IMAGE: "${FLEXIV_BASE_IMAGE:-compliant-controllers:humble-desktop-full}"
     image: compliant-controllers:flexiv-gz-sim
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     init: true
     network_mode: host
     ipc: host
@@ -43,7 +43,7 @@ services:
       start_period: 30s
   demo:
     profiles: [demo]
-    user: "${USER_UID:?Use compose.sh}:${USER_GID:?Use compose.sh}"
+    user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
     image: compliant-controllers:flexiv-gz-sim
     pull_policy: never
     init: true
