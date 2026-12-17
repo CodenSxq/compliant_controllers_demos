@@ -9,7 +9,7 @@ ROS 2 Humble examples for [compliant_controllers](https://github.com/smihael/com
 | Universal Robots | [`compliant_controllers_ur`](compliant_controllers_ur/) | [<img src="docs/previews/ur-gazebo.png" alt="UR5e in Gazebo" width="112">](compliant_controllers_ur/gazebo/) | [<img src="docs/previews/ur-mujoco.png" alt="UR5e in MuJoCo" width="112">](compliant_controllers_ur/mujoco/) | — |
 | Flexiv Rizon 4s | [`compliant_controllers_flexiv`](compliant_controllers_flexiv/) | [<img src="docs/previews/flexiv-gazebo.png" alt="Flexiv Rizon 4s in Gazebo" width="112">](compliant_controllers_flexiv/gazebo/) | [<img src="docs/previews/flexiv-mujoco.png" alt="Flexiv Rizon 4s in MuJoCo" width="112">](compliant_controllers_flexiv/mujoco/) | — |
 
-[Viewer setup and troubleshooting](docs/troubleshooting.md)
+[Add a robot platform](docs/add-a-robot.md) · [Viewer setup and troubleshooting](docs/troubleshooting.md)
 
 ## Examples
 
@@ -40,20 +40,25 @@ Use `assembly:=kwr75b,hand,d405` with `local.launch.xml`, `gazebo.launch.xml` or
 
 ## ROS 2 workspace
 
-Run the UR5e in Gazebo from a workspace with this repository at
-`src/compliant_controllers_demos`. Skip `vcs import` if the controller sources are present.
+Choose a robot from the table and install its robot description and simulator dependencies.
+For FR3, see [dependency setup](compliant_controllers_fr3/#prepare-dependencies).
+
+From the workspace root, install the shared dependencies and build the selected package.
+Skip `vcs import` if the controller sources are already in `src/`.
 
 ```bash
 source /opt/ros/humble/setup.bash
-vcs import src < src/compliant_controllers_demos/controllers.repos
-rosdep install --from-paths src/{compliant_controllers,compliant_controllers_msgs,ros2_control_robot_dynamics,compliant_controllers_demos/compliant_controllers_{ur,gz,mujoco}} \
-  --ignore-src --skip-keys "compliant_controllers_tools mujoco_ros2_control mujoco_ros2_control_msgs" -y
-colcon build --packages-up-to compliant_controllers_ur --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+robot=fr3  # fr3, flexiv, lbr or ur
+demos=src/compliant_controllers_demos
+vcs import src < "$demos/controllers.repos"
+rosdep install --from-paths src/{compliant_controllers,compliant_controllers_msgs,ros2_control_robot_dynamics} \
+  "$demos"/compliant_controllers_{gz,mujoco} --ignore-src \
+  --skip-keys "compliant_controllers_tools mujoco_ros2_control mujoco_ros2_control_msgs" -y
+colcon build --packages-up-to "compliant_controllers_$robot" --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 source install/setup.bash
-ros2 launch compliant_controllers_ur gazebo.launch.xml model:=ur5e
 ```
 
-For a local FR3 preview, see [FR3 workspace setup](compliant_controllers_fr3/#prepare-dependencies).
+Use the Gazebo or MuJoCo link in the table for model generation and launch commands.
 
 ## Docker
 
