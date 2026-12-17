@@ -13,6 +13,8 @@ Check that this stack matches the robot's installed system version before use.
 The launch uses the upstream
 [v2.4.0 bringup interface](https://github.com/frankarobotics/franka_ros2/blob/v2.4.0/franka_bringup/launch/franka.launch.py).
 
+<img src="../docs/previews/fr3-rviz.png" alt="FR3 with a simulated Hand TCP inside the guard box in RViz" width="540">
+
 ## Mounted assemblies
 
 Use [the tool presets](README.md) for FZI and the preset launches.

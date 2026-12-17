@@ -80,9 +80,15 @@ xhost -si:localuser:"$(id -un)"
 
 ## ROS nodes cannot see the simulator
 
-Match the [ROS domain](../README.md) in every terminal. Compose reads the
-shell and local `.env` file. For FR3 MuJoCo, `MUJOCO_ROS_DOMAIN_ID` takes
-precedence over `ROS_DOMAIN_ID`. A native ROS launch uses the shell's domain.
+Set `ROS_DOMAIN_ID` in each ROS terminal to match the running simulator.
+Check the Compose defaults for [Franka](../compliant_controllers_fr3/README.md),
+[KUKA](../compliant_controllers_lbr/README.md), [Universal Robots](../compliant_controllers_ur/README.md)
+or [Flexiv](../compliant_controllers_flexiv/README.md).
+
+Shell variables and the local `.env` file can override those defaults.
+For FR3 MuJoCo, `MUJOCO_ROS_DOMAIN_ID` takes precedence over `ROS_DOMAIN_ID`.
+Run `../../compose.sh config | grep ROS_DOMAIN_ID` in the simulator directory
+to check the resolved settings.
 
 Run `../../compose.sh ps` and `../../compose.sh logs --tail 50` in the demo
 directory. In a sourced ROS terminal, use `ros2 topic list` to find the arm's

@@ -2,6 +2,12 @@
 
 `workspace_guard` is a Python library for ROS 2 Humble. It checks measured and requested tool positions against an axis-aligned workspace. Robot-specific frames come from configuration, and command adapters supply the pose to check.
 
+<img src="../../docs/previews/fr3-rviz.png" alt="FR3 in RViz" width="50%"> <img src="../../docs/previews/workspace-guard.png" alt="Franka Hand with its TCP inside the green 10 cm workspace cube in RViz" width="44%">
+
+The green cube measures **10 × 10 × 10 cm**. The pink dot marks a simulated
+Hand TCP. The orange ring marks the center of the bottom face. The guard
+checks TCP positions only. Other parts of the hand can extend outside the box.
+
 ## Integration
 
 - `workspace_guard.geometry.check_box` checks positions and clearance without ROS.
@@ -24,19 +30,24 @@ Use `clearance_m` to inset the box and `max_age_s` to limit sample age. For opti
 
 ## FR3 Cartesian example
 
-The fixed 100 mm world box is centered in XY on the observed green mounting plate. World Z spans −10 to +90 mm. Its bottom face center is the display anchor. The original robot start pose is recorded separately.
+The [example box](config/fixed_box.json) spans −10 to +90 mm along world Z.
+To view it with a running FR3 Hand model, run the following commands in
+separate terminals from this directory on the same ROS domain.
 
-From a sourced Humble workspace with `compliant_controllers_msgs` available, build the package:
+```sh
+python3 scripts/show_workspace config/fixed_box.json
+rviz2 -d config/workspace_cube.rviz
+```
+
+From the root of a sourced Humble workspace with `compliant_controllers_msgs` available, build the package.
 
 ```sh
 colcon build --packages-select workspace_guard
 source install/local_setup.bash
 ```
 
-Source the overlay on .22:
+Run the guard on the same ROS domain as the robot model.
 ```sh
-source ~/local_ws/fr3_guard_overlay/install/setup.bash
-export ROS_DOMAIN_ID=42
 ros2 run workspace_guard guard_node
 ```
 

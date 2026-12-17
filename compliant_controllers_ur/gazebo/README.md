@@ -1,9 +1,10 @@
-# Universal Robots UR5e in Gazebo
+# Universal Robots in Gazebo
 
 [Cartesian impedance settings](config/ur_gz_controllers.yaml) · `base_link` → `tool0` · Compose domain `3`
 
-The default model is `ur5e`. Set `ROBOT_MODEL=ur10e` before starting Compose
-to use a UR10e. For a local installation, install `ros-humble-ur-simulation-gz`.
+The default is `ur5e`. For the UR10e, run `export ROBOT_MODEL=ur10e` before
+Compose or pass `model:=ur10e` to ROS launch. Choose a [model](launch/gazebo.launch.xml)
+available in your installed `ur_description`. Local runs require `ros-humble-ur-simulation-gz`.
 
 ## Docker
 

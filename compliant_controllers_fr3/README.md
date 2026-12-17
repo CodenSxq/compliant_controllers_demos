@@ -1,39 +1,36 @@
 # Franka FR3
 
-[Gazebo](gazebo/) · [MuJoCo](mujoco/) · [Hardware and RViz](hardware.md)
+| Launch guide | Default Compose `ROS_DOMAIN_ID` |
+|---|---|
+| [Gazebo](gazebo/) | `1` |
+| [MuJoCo](mujoco/) | `4` |
+| [Mock arm](#docker-and-compose) | `191` (isolated) |
+| [Hardware and RViz](hardware.md) | `11` |
 
 ## Tool presets
 
-Choose the preset that matches your assembly. Local launch previews the
-model with synthetic joint states. Compose starts a mock arm on an isolated
+Use `assembly` and `tcp` with `local.launch.xml`, `gazebo.launch.xml` or `mujoco.launch.xml`.
+Local launch previews the model with synthetic joint states. Compose starts a mock arm on an isolated
 network. Both leave physical drivers off.
+
+Other supported combinations include `kwr75b,hand` and `hand,d405`.
 
 | `assembly` | Mounted assembly | Default TCP | Driver images for hardware |
 |---|---|---|---|
 | `bare` | Flange | `fr3_link8` | — |
 | `hand` | Franka Hand | `fr3_hand_tcp` | — |
 | `kwr75b` | Kunwei | `ft_sensor` | kunwei |
-| `kwr75b,hand` | Kunwei + Hand | `fr3_hand_tcp` | kunwei |
-| `hand,d405` | Hand + D405 | `fr3_hand_tcp` | camera |
-| `kwr75b,hand,d405` | Kunwei + Hand + D405 | `fr3_hand_tcp` | kunwei, camera |
 | `onrobot` | OnRobot HEX | `onrobot_tool_mount_link` | onrobot |
-| `robotiq` | Robotiq 2F-85 | `robotiq_85_base_link` | robotiq |
+| `kwr75b,hand,d405` | Kunwei + Hand + D405 | `fr3_hand_tcp` | kunwei, camera |
 | `onrobot,robotiq` | HEX + 2F-85 | `robotiq_85_base_link` | onrobot, robotiq |
 
 The Robotiq base is the application default. For the HEX + 2F-85 Desk frame use
 `tcp:=franka_desk_ee_tcp`. The flange and the assembly's other fixed tips
 are selectable.
 
-To add or override assemblies, set `FR3_ASSEMBLY_PACKAGE` to an installed
-description package on both the model and robot hosts. Its
-`config/fr3_assemblies.yaml` maps names to Xacros under `urdf/` and lists
-the default TCP first. For example,
-
-```yaml
-kwr75b_fixture:
-  urdf: fixture.urdf.xacro
-  tips: [fixture_tcp, ft_sensor]
-```
+[Add a tool](../docs/add-a-tool.md) in a separate description package.
+For a complete FR3 workcell, `FR3_ASSEMBLY_PACKAGE` selects a package with
+`config/fr3_assemblies.yaml` and full arm Xacros. Simulators use the branches below the flange.
 
 The platform and D405 holder frames accept optional `platform_mesh` and
 `holder_mesh` Xacro arguments with mesh URIs in millimetres.
@@ -135,7 +132,7 @@ for the assembly in [compose.hardware.yaml](deploy/compose.hardware.yaml).
 Preview the selection without starting services.
 
 ```bash
-ROBOT_IP=example.invalid bash hardware.bash kwr75b_hand_d405 config --services
+ROBOT_IP=example.invalid bash hardware.bash kwr75b,hand,d405 config --services
 ```
 
 For deployment, export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.

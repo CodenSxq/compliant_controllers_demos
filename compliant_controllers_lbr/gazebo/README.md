@@ -1,6 +1,10 @@
-# KUKA LBR iiwa14 in Gazebo
+# KUKA LBR in Gazebo
 
 [Cartesian impedance settings](config/lbr_gz_controllers.yaml) · `lbr_link_0` → `lbr_link_ee` · Compose domain `2`
+
+The default is `iiwa14`. For the iiwa 7, run `export ROBOT_MODEL=iiwa7` before
+Compose or pass `model:=iiwa7` to ROS launch. The [launch file](launch/gazebo.launch.xml)
+also lists `med7` and `med14`.
 
 The Humble LBR stack builds with FRI 1.15 by default. Set `FRI_CLIENT_VERSION`
 to change the build version. Gazebo runs without a physical KUKA controller.
