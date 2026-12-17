@@ -9,6 +9,34 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.parametrize('backend,arm', [('mujoco', 'fr3-mujoco'), ('gazebo', 'franka-gazebo')])
+@pytest.mark.parametrize('workcell', [False, True])
+def test_fr3_sensors(backend, arm, workcell):
+    directory = ROOT / 'compliant_controllers_fr3' / backend
+    command = ['docker', 'compose', '--profile', 'tools', '-f', 'docker-compose.yml',
+               '-f', 'compose.sensors.yaml']
+    if workcell:
+        command += ['-f', 'compose.workcell.yaml']
+    env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
+               USER_UID='1001', USER_GID='1001', FR3_WORKCELL_INSTALL='/example/install',
+               ASSEMBLY=('plate,' if workcell else '') + 'kwr75b,hand,d405')
+    services = json.loads(subprocess.check_output(
+        command + ['config', '--format', 'json'], cwd=directory, env=env))['services']
+    for name in [arm, 'tools']:
+        service = services[name]
+        assert service['environment']['FR3_SIM_SENSORS'] == 'true'
+        assert service['environment']['DEMO_TOOLS'] == env['ASSEMBLY']
+        mounts = {v['target']: v for v in service.get('volumes', [])}
+        if name == arm:
+            assert mounts['/models']['read_only']
+            assert mounts['/models']['source'] == services['tools']['image']
+        if workcell:
+            assert mounts['/workcell']['read_only']
+            assert service['environment']['FR3_ASSEMBLY_PACKAGE'] == 'rlcl_workcell'
+        else:
+            assert '/workcell' not in mounts
+
+
 @pytest.mark.parametrize('backend', ['gazebo', 'mujoco'])
 @pytest.mark.parametrize('assembly,tcp,rviz', [
     ('bare', 'auto', None),
