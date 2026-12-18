@@ -9,10 +9,35 @@ sensor publishers. The feature is off by default.
 
 ## Docker
 
-Rebuild [demo-tools](../README.md#docker) and the selected
-simulator image from this checkout. The overlays use Docker read-only image
+### MuJoCo with Docker
+
+The [MuJoCo demo](../compliant_controllers_fr3/mujoco/) uses a site-specific
+override for sensors. A fresh checkout supports the native ROS 2 procedure
+below. For Docker, supply a local override with these settings:
+
+- Set `FR3_SIM_SENSORS=true` on both `tools` and `fr3-mujoco`. Mount the
+  Tools image's `models` subdirectory read-only at `/models` in `fr3-mujoco`
+  and include it in `AMENT_PREFIX_PATH`.
+- For the lab assembly, mount the merged workcell install read-only at
+  `/workcell` in both services. Add it to both prefix paths and set
+  `FR3_ASSEMBLY_PACKAGE=rlcl_workcell`. Make the simulator's Franka and FR3
+  description packages available to Tools for Xacro expansion.
+
+If your local `.env` selects `docker-compose.yml:compose.lab.local.yml` via
+`COMPOSE_FILE` and both images are available locally, run from the MuJoCo
+directory:
+
+```bash
+docker compose --profile tools config --quiet
+docker compose --profile tools up --no-build --pull never -d --wait
+```
+
+### Gazebo with Docker
+
+Build [demo-tools](../README.md#docker) and the Gazebo simulator image
+from this checkout. The overlays use Docker read-only image
 mounts with subpaths. They require a Compose client and engine that support
-that feature. In the selected FR3 simulator directory run
+that feature. In `compliant_controllers_fr3/gazebo` run
 
 ```bash
 export USER_UID="$(id -u)" USER_GID="$(id -g)"
@@ -35,8 +60,7 @@ docker compose --profile tools -f docker-compose.yml -f compose.sensors.yaml \
 ```
 
 For a local viewer set `HEADLESS=false` and follow the
-[display instructions](troubleshooting.md#x11-and-wayland). Include the X11
-override for MuJoCo. Use the same file list for `down`. Do not start a second
+[display instructions](troubleshooting.md#x11-and-wayland). Use the same file list for `down`. Do not start a second
 sensor preview on this domain.
 
 ## Native ROS 2

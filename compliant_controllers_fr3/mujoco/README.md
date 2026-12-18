@@ -38,15 +38,9 @@ ros2 launch compliant_controllers_fr3 mujoco.launch.xml model_dir:=/tmp/fr3-mujo
 See [the shared sensor guide](../../docs/fr3-sim-sensors.md) for lab meshes,
 frame conventions, domain isolation and the hardware-compatible topic names.
 
-Build the simulator and [Tools image](../../README.md#docker) from this checkout.
-The override mounts model assets from the Tools image and requires Compose
-support for image mounts with subpaths. From this directory, run
-
-```bash
-export USER_UID="$(id -u)" USER_GID="$(id -g)"
-ASSEMBLY=kwr75b,hand,d405 docker compose --profile tools \
-  -f docker-compose.yml -f compose.sensors.yaml up -d --wait
-```
+The base Compose file starts the arm without sensor mounts. For Docker,
+use the [local sensor setup](../../docs/fr3-sim-sensors.md#mujoco-with-docker).
+The native launch below works without a Compose override.
 
 For a native workspace, install the [FR3 tool dependencies](../README.md#prepare-dependencies)
 and generate the arm model as above. Set `MUJOCO_PYTHON` if the Python interpreter
@@ -73,13 +67,9 @@ and `/camera/d405/depth/image_rect_raw` (32-bit float metres), each with
 ## Franka Desk payload
 
 Use `FR3_SIM_PAYLOAD=desk` with `plate,kwr75b,hand,d405` at `fr3_link8`.
-Build the current `fr3-workcell` checkout as a merged install and point
-`FR3_WORKCELL_INSTALL` at its install directory. Then run:
-
-```bash
-FR3_SIM_PAYLOAD=desk ASSEMBLY=plate,kwr75b,hand,d405 docker compose --profile tools \
-  -f docker-compose.yml -f compose.sensors.yaml -f compose.workcell.yaml up --build -d --wait
-```
+For Docker, configure the workcell mounts in the local override described
+above. Set `FR3_SIM_PAYLOAD=desk` and `ASSEMBLY=plate,kwr75b,hand,d405`
+in the same environment used to start the simulator.
 
 For native ROS launch, source the workcell install and set
 `FR3_ASSEMBLY_PACKAGE=rlcl_workcell` along with `FR3_SIM_PAYLOAD=desk`.
