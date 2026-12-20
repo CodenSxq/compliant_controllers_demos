@@ -4,6 +4,8 @@
     <choice value="mujoco" />
   </arg>
   <arg name="ros_domain_id" default="" description="ROS domain, default 42 for hardware and 4 for MuJoCo" />
+  <arg name="description_topic" default="" description="Use an existing RobotModel topic and TF tree" />
+  <arg name="tf_prefix" default="" description="Namespace of the existing TF topics" />
   <arg name="description_node" default="/fr3/robot_state_publisher" />
   <arg name="asset_prefix" default="~/.local/share/fr3-view-assets" description="Optional ament prefix with meshes from the deployment" />
   <arg name="camera_only" default="false" description="Publish color feeds without starting the robot view or RViz">

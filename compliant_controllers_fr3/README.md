@@ -62,7 +62,7 @@ colcon build --base-paths "$DEPS"/{franka_description,manipulation_pipeline_inte
   "$DEMOS"/compliant_controllers_{fr3,tools,gz,mujoco} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
-ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405
+ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405 rviz:=true
 ```
 
 For a mock controller, add `hardware:=mock start_controller:=true`.

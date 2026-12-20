@@ -36,5 +36,9 @@
     <choice value="true" />
     <choice value="false" />
   </arg>
+  <arg name="rviz" default="false" description="Show the FR3 model in RViz">
+    <choice value="true" />
+    <choice value="false" />
+  </arg>
   <include file="$(dirname)/_local.py" />
 </launch>

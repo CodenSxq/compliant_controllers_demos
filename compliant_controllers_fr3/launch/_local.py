@@ -233,6 +233,21 @@ def setup(context):
                 hardware='real',
             )
         )
+    if arg('rviz') == 'true':
+        view = Path(get_package_share_directory('compliant_controllers_fr3')) / (
+            'visualization/fr3_view.launch.xml'
+        )
+        namespace = FZI if component == 'model' else '/fr3'
+        actions.append(GroupAction(scoped=True, forwarding=False, actions=[
+            IncludeLaunchDescription(
+                AnyLaunchDescriptionSource(str(view)),
+                launch_arguments={
+                    'description_topic': namespace + '/robot_description',
+                    'tf_prefix': FZI if component == 'model' else '',
+                    'start_camera': 'false',
+                }.items(),
+            ),
+        ]))
     return actions
 
 
