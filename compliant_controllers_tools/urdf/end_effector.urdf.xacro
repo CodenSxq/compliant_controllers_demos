@@ -13,6 +13,8 @@
   </xacro:if>
   <xacro:if value="${'kwr75b' in parts}">
     <xacro:include filename="$(find kunwei_ft_driver)/urdf/kunwei_sensor.urdf.xacro"/>
+    <!-- Match the FR3 assembly. The adapter and measurement frame both have
+         yaw pi relative to the flange, while the sensor body has yaw zero. -->
     <xacro:kunwei_sensor parent="${'d405_platform' if plate else base}" sensor_frame="ft_sensor"
         xyz="0 0 ${platform_flange_thickness if plate else 0}" adapter_yaw="${pi}" yaw="${pi}"/>
   </xacro:if>
@@ -36,6 +38,7 @@
   <xacro:if value="${'hand' in parts}">
     <xacro:include filename="$(find franka_description)/end_effectors/common/franka_hand.xacro"/>
     <xacro:include filename="$(find franka_description)/end_effectors/common/utils.xacro"/>
+    <!-- With KWR75B, pi + 3*pi/4 preserves the Hand's flange-relative yaw of -pi/4. -->
     <xacro:franka_hand connected_to="${mount}" robot_type="$(arg robot)" ee_id="franka_hand_white"
         ee_inertials="${xacro.load_yaml('$(find franka_description)/end_effectors/franka_hand/inertials.yaml')}"
         rpy_ee="0 0 ${3*pi/4 if 'kwr75b' in parts else -pi/4}"

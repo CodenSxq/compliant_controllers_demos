@@ -8,6 +8,9 @@
     <xacro:property name="m6_head_h" value="${0.004}"/>
     <xacro:property name="m6_length" value="${0.008 + mount_z}"/>
     <xacro:property name="m4_tip" value="${-0.005}"/>
+    <!-- A half-turn of the adapter preserves the flange M6 pattern. With the
+         body aligned to fr3_link8, all six M4 holes line up and the cable
+         exits on the intended side. The measurement axes have yaw pi. -->
     <xacro:kunwei_sensor parent="${parent}" sensor_frame="${sensor_frame}"
         xyz="0 0 ${mount_z}" adapter_yaw="${pi}" yaw="${pi}"/>
     <xacro:if value="${show_fasteners}">
