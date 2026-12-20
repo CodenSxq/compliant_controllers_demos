@@ -6,7 +6,10 @@ import math
 import xml.etree.ElementTree as ET
 
 
-DESK_PROFILE = 'fr3_kwr75b_hand_d405.endeffector-profile.json'
+DESK_PROFILES = {
+    'plate_kwr75b_hand_d405': 'fr3_kwr75b_hand_d405.endeffector-profile.json',
+    'plate_kwr75b_robotiq_xense_d405': 'fr3_kwr75b_robotiq_xense_d405.endeffector-profile.json',
+}
 FLANGE = 'fr3_link8'
 
 
@@ -52,8 +55,9 @@ def fr3_payload(mode, assembly, parent):
         return None
     if mode != 'desk':
         raise ValueError('FR3_SIM_PAYLOAD must be bare or desk')
-    if assembly.replace(',', '_') != 'plate_kwr75b_hand_d405' or parent != FLANGE:
-        raise ValueError(f'Desk payload requires assembly plate,kwr75b,hand,d405 on {FLANGE}')
+    profile = DESK_PROFILES.get(assembly.replace(',', '_'))
+    if profile is None or parent != FLANGE:
+        raise ValueError(f'Desk payload requires assembly in {list(DESK_PROFILES)} on {FLANGE}')
 
     from ament_index_python.packages import PackageNotFoundError, get_package_share_path
 
@@ -61,4 +65,4 @@ def fr3_payload(mode, assembly, parent):
         share = get_package_share_path('rlcl_workcell')
     except PackageNotFoundError as exc:
         raise ValueError('Desk payload requires the installed rlcl_workcell package') from exc
-    return Payload.from_desk(share / 'config' / DESK_PROFILE)
+    return Payload.from_desk(share / 'config' / profile)

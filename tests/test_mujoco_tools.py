@@ -12,20 +12,20 @@ from compliant_controllers_tools.sim_tools import transforms
 
 
 @pytest.fixture
-def tool_scene(tmp_path):
+def tool_scene(tmp_path, wrist_assembly):
     pytest.importorskip('mujoco')
     from compliant_controllers_mujoco.tools import prepare
 
     scene = get_package_share_path('compliant_controllers_fr3') / 'model/scene.xml'
     if not scene.is_file():
         pytest.skip('Run the FR3 model generator before exercising its mesh assets')
-    xml = tool_xml('fr3', 'fr3_link8', 'kwr75b_hand_d405')
+    xml = tool_xml('fr3', 'fr3_link8', wrist_assembly)
     output = tmp_path / 'scene.xml'
     prepare(scene, output, xml)
     return scene, output, xml
 
 
-def test_fr3_tool_scene(tool_scene):
+def test_fr3_tool_scene(tool_scene, wrist_assembly):
     import mujoco
 
     scene, output, xml = tool_scene
@@ -34,7 +34,8 @@ def test_fr3_tool_scene(tool_scene):
     assert model.nq == model.nv == model.nu == arm.nq == 7
     assert model.nmesh > arm.nmesh
     np.testing.assert_allclose(model.body_mass.sum(), arm.body_mass.sum())
-    for name in ('ft_sensor_body', 'fr3_hand', 'd405_camera_envelope'):
+    jaws = ('robotiq_85_base_link', 'left_xense', 'right_xense') if 'xense' in wrist_assembly else ('fr3_hand',)
+    for name in ('ft_sensor_body', *jaws, 'd405_camera_envelope'):
         assert model.body(name).geomnum[0] > 0
 
     data = mujoco.MjData(model)
@@ -47,6 +48,17 @@ def test_fr3_tool_scene(tool_scene):
     np.testing.assert_allclose(camera.xpos, flange.xpos + rotation @ optical[:3, 3], atol=1e-8)
     np.testing.assert_allclose(camera.xmat.reshape(3, 3),
                                rotation @ optical[:3, :3] @ np.diag([1, -1, -1]), atol=1e-8)
+
+    if 'xense' in wrist_assembly:
+        from compliant_controllers_mujoco.payload import fr3_payload
+
+        tree = ET.parse(output)
+        payload = fr3_payload('desk', wrist_assembly, 'fr3_link8')
+        payload.add_to_mjcf(tree.getroot())
+        tree.write(output)
+        loaded = mujoco.MjModel.from_xml_path(str(output))
+        np.testing.assert_allclose(loaded.body_mass.sum() - arm.body_mass.sum(), 1.4173)
+        np.testing.assert_allclose(loaded.body('fr3_link8').ipos, payload.center)
 
 
 @pytest.mark.skipif(os.getenv('MUJOCO_GL') != 'egl', reason='Set MUJOCO_GL=egl for offscreen rendering')

@@ -47,7 +47,8 @@ def setup(context):
         package='robot_state_publisher', executable='robot_state_publisher', namespace=namespace,
         parameters=[{'robot_description': ParameterValue(xml, value_type=str)}], remappings=remaps,
     ))
-    if (robot == 'fr3' and {'kwr75b', 'hand'} <= parts
+    wrist_load = {'kwr75b', 'hand'} <= parts or assembly == 'plate_kwr75b_robotiq_xense_d405'
+    if (robot == 'fr3' and wrist_load
             and os.getenv('FR3_SIM_SENSORS', '').lower() in ('1', 'true')):
         actions.append(Node(
             package='compliant_controllers_tools', executable='sim_wrist.py',

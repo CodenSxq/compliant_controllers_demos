@@ -3,7 +3,7 @@
 The [Gazebo](../compliant_controllers_fr3/gazebo/) and
 [MuJoCo](../compliant_controllers_fr3/mujoco/) demos can display the tool
 meshes in the simulator viewer, publish aligned RGB and depth, and estimate the
-free-space reaction of the Hand on the wrist. These simulated topics share
+free-space reaction of the tool on the wrist. These simulated topics share
 hardware names. Use a separate ROS domain with no hardware nodes or other
 sensor publishers. The feature is off by default.
 
@@ -72,6 +72,35 @@ the workcell install, export `FR3_ASSEMBLY_PACKAGE=rlcl_workcell` and select
 `assembly:=plate,kwr75b,hand,d405`. Keep `load_gripper` disabled.
 The independent Tools publisher supplies the expanded URDF to the simulator.
 The arm description and the seven control joints stay unchanged.
+
+## Robotiq 2F-85 with Xense G1-WS
+
+Build the workcell with the Robotiq assembly (revision `7e9575d` or
+compatible), then rebuild Tools and the chosen simulator. Use the workcell
+mounts described above. Select the following values in place of the Hand preset.
+
+```bash
+export FR3_ASSEMBLY_PACKAGE=rlcl_workcell FR3_SIM_SENSORS=true
+export ASSEMBLY=plate,kwr75b,robotiq,xense,d405 TCP=robotiq_tcp
+```
+
+Enable **both** Compose profiles with `--profile tools --profile robotiq`.
+The second starts the mock gripper. For native ROS use
+`assembly:=plate,kwr75b,robotiq,xense,d405 tcp:=robotiq_tcp` with the
+mock controller dependencies installed. Keep the arm's built-in gripper off.
+
+Display `/fr3/tools/robot_description` in RViz. The mock joint states drive
+the two contact frames `left_xense_contact` and `right_xense_contact`.
+Their nominal X separation is 85.714, 46.029 and 0.877 mm at 0, 0.4 and
+0.8 rad. The fixed TCP stays at (0, -0.375, 201.617) mm in flange axes.
+The D405 fork defaults to 0°. Rotate the holder in the workcell Xacro
+when the physical bracket changes and revisit the camera and load estimates.
+
+Both simulator previews freeze the jaws at q=0 on the moving wrist. They
+provide RGB-D and a free-space load estimate (986.2 g downstream, about
+9.675 N at rest). Grasp contact and Xense tactile data are outside this model.
+Run the wrist, camera and payload tests with the workcell environment enabled
+to include this assembly in pytest.
 
 ## Wrench conventions
 

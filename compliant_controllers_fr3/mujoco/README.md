@@ -77,10 +77,16 @@ The simulator reads `config/fr3_kwr75b_hand_d405.endeffector-profile.json`
 from the installed `rlcl_workcell` package at startup. Rebuild that package
 if its install predates the Desk export.
 
+For the [Robotiq and Xense assembly](../../docs/fr3-sim-sensors.md#robotiq-2f-85-with-xense-g1-ws),
+the same `desk` option reads the local simulation estimate
+`config/fr3_kwr75b_robotiq_xense_d405.endeffector-profile.json` instead.
+It assumes 1.4173 kg at q=0 with the camera fork at 0°. This profile has
+no hardware validation. Neither option connects to Desk.
+
 MuJoCo and the Cartesian impedance controller use the same mass, centre
 of mass and inertia tensor at the flange. The controller keeps the FZI tool
 frames and TCP and uses only the combined Desk load for tool gravity
-compensation. The KWR75B simulation still uses the downstream Hand inertia.
+compensation. The KWR75B simulation still uses the downstream gripper inertia.
 Set `FR3_SIM_PAYLOAD=bare` (the default) for the original simulator dynamics
 and tool behaviour. This setting is independent of `ASSEMBLY=bare`, which
 runs the simulator without a tool stack.

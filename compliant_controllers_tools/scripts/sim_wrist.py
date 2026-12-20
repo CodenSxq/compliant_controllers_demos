@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Model the FR3 Hand's gravity and inertial reaction at the KWR measurement face."""
+"""Estimate the tool load at the KWR measurement face with finger joints at zero."""
 
 import numpy as np
 import rclpy

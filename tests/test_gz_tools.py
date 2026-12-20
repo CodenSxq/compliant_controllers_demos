@@ -20,13 +20,15 @@ ARM = """<robot name="fr3">
 </robot>"""
 
 
-def test_gazebo_wrist():
-    tools = tool_xml('fr3', 'fr3_link8', 'kwr75b_hand_d405')
+def test_gazebo_wrist(wrist_assembly):
+    tools = tool_xml('fr3', 'fr3_link8', wrist_assembly)
     model = ET.fromstring(preview_model(ARM, tools))
     assert model.find("gazebo/plugin[@name='custom']") is not None
     assert len(model.findall('joint')) == 1
     wrist = model.find("link[@name='fr3_link7']")
-    for name in ('ft_sensor_body', 'fr3_hand', 'fr3_leftfinger', 'fr3_rightfinger'):
+    jaws = (('robotiq_85_base_link', 'left_xense', 'right_xense') if 'xense' in wrist_assembly
+            else ('fr3_hand', 'fr3_leftfinger', 'fr3_rightfinger'))
+    for name in ('ft_sensor_body', *jaws):
         mesh = wrist.find(f"visual[@name='preview_{name}_0']/geometry/mesh")
         assert mesh.get('filename').startswith('file:///')
     sensor = model.find("gazebo[@reference='fr3_link7']/sensor[@type='rgbd_camera']")

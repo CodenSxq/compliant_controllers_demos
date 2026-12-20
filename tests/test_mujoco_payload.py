@@ -37,3 +37,23 @@ def test_payload_mode_validation():
         fr3_payload('unknown', 'bare', 'fr3_link8')
     with pytest.raises(ValueError, match='requires assembly'):
         fr3_payload('desk', 'bare', 'fr3_link8')
+
+
+def test_workcell_profile_selection(wrist_assembly):
+    if 'xense' not in wrist_assembly:
+        with pytest.raises(ValueError, match='requires assembly'):
+            fr3_payload('desk', wrist_assembly, 'fr3_link8')
+        return
+    from compliant_controllers_tools.assembly import identity, tool_xml
+    from compliant_controllers_tools.sim_tools import wrist_load
+
+    name, _, tcp = identity('fr3', wrist_assembly)
+    assert tcp == 'robotiq_tcp'
+    xml = tool_xml('fr3', 'fr3_link8', name)
+    assert wrist_load(xml)[0] == pytest.approx(.9862)
+    for stack in (name, name.replace('_', ',')):
+        payload = fr3_payload('desk', stack, 'fr3_link8')
+        assert payload.mass == pytest.approx(1.4173)
+    assert fr3_payload('desk', 'plate_kwr75b_hand_d405', 'fr3_link8').mass == 1.263
+    with pytest.raises(ValueError, match='requires assembly'):
+        fr3_payload('desk', name, 'robotiq_tcp')
