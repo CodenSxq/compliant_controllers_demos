@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import tempfile
+import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -23,6 +24,16 @@ def gripper_config(namespace, com_port, mock):
     ).toxml()
     params = yaml.safe_load((share / 'config/robotiq_controllers.yaml').read_text())
     if mock:
+        # Start open like the simulator preview, keeping the driver's closed limit.
+        robot = ET.fromstring(description)
+        initial = robot.find(
+            "./ros2_control/joint[@name='robotiq_85_left_knuckle_joint']"
+            "/state_interface[@name='position']/param[@name='initial_value']"
+        )
+        if initial is None:
+            raise ValueError('Missing Robotiq mock position initial_value')
+        initial.text = '0.0'
+        description = ET.tostring(robot, encoding='unicode')
         # The activation controller requires the serial driver's GPIO interfaces.
         del params['controller_manager']['ros__parameters']['robotiq_activation_controller']
         del params['robotiq_activation_controller']
