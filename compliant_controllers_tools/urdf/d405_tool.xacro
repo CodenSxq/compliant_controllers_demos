@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="holder_mesh" default=""/>
   <xacro:property name="d405_config" value="${xacro.load_yaml('$(find compliant_controllers_tools)/config/d405_tool.yaml')}"/>
-  <xacro:macro name="d405_camera" params="parent xyz rpy show_fasteners:=false">
+  <xacro:macro name="d405_camera" params="parent xyz rpy show_fasteners:=false camera_rgba:='0.12 0.13 0.15 1'">
     <!-- Approximate camera envelope located from the holder mounting face. -->
     <joint name="d405_camera_envelope_joint" type="fixed">
       <parent link="${parent}"/><child link="d405_camera_envelope"/>
@@ -10,7 +10,7 @@
     </joint>
     <link name="d405_camera_envelope">
       <visual><geometry><box size="0.023 0.042 0.042"/></geometry>
-        <material name="camera_black"><color rgba="0.12 0.13 0.15 1"/></material>
+        <material name="camera_black"><color rgba="${camera_rgba}"/></material>
       </visual>
     </link>
     <xacro:property name="optical" value="${d405_config.tcp_frames.d405_preview_optical_frame}"/>
@@ -37,7 +37,8 @@
     </xacro:if>
   </xacro:macro>
 
-  <xacro:macro name="d405_tool" params="parent holder_xyz:=auto holder_rpy:=auto show_camera:=true show_fasteners:=false on_platform:=false camera_fork_angle_deg:=0">
+  <xacro:macro name="d405_tool" params="parent holder_xyz:=auto holder_rpy:=auto show_camera:=true show_fasteners:=false on_platform:=false camera_fork_angle_deg:=0
+      camera_rgba:='0.12 0.13 0.15 1' holder_rgba:='0.30 0.65 0.85 1'">
     <xacro:property name="mount" value="${d405_config.platform if on_platform else d405_config.hand}"/>
     <xacro:property name="default_xyz" value="${mount.holder_xyz}"/>
     <xacro:property name="default_rpy" value="${mount.holder_rpy}"/>
@@ -64,13 +65,13 @@
           <geometry>
             <mesh filename="$(arg holder_mesh)" scale="0.001 0.001 0.001"/>
           </geometry>
-          <material name="holder_blue"><color rgba="0.30 0.65 0.85 1"/></material>
+          <material name="holder_blue"><color rgba="${holder_rgba}"/></material>
         </visual>
       </xacro:if>
     </link>
     <xacro:if value="${show_camera}">
       <xacro:d405_camera parent="d405_holder" xyz="${mount.camera_mount_xyz}"
-                         rpy="${mount.camera_mount_rpy}" show_fasteners="${show_fasteners}"/>
+                         rpy="${mount.camera_mount_rpy}" camera_rgba="${camera_rgba}" show_fasteners="${show_fasteners}"/>
     </xacro:if>
   </xacro:macro>
 </robot>

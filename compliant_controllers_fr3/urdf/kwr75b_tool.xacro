@@ -2,7 +2,8 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:include filename="fastener.xacro"/>
   <xacro:include filename="$(find kunwei_ft_driver)/urdf/kunwei_sensor.urdf.xacro"/>
-  <xacro:macro name="kwr75b_tool" params="parent sensor_frame show_fasteners mount_z:=0">
+  <xacro:macro name="kwr75b_tool" params="parent sensor_frame show_fasteners mount_z:=0
+      adapter_rgba:='' sensor_rgba:=''">
     <xacro:property name="adapter_h" value="${0.006}"/>
     <xacro:property name="m6_seat" value="${adapter_h-0.0042}"/>
     <xacro:property name="m6_head_h" value="${0.004}"/>
@@ -11,8 +12,17 @@
     <!-- A half-turn of the adapter preserves the flange M6 pattern. With the
          body aligned to fr3_link8, all six M4 holes line up and the cable
          exits on the intended side. The measurement axes have yaw pi. -->
-    <xacro:kunwei_sensor parent="${parent}" sensor_frame="${sensor_frame}"
-        xyz="0 0 ${mount_z}" adapter_yaw="${pi}" yaw="${pi}"/>
+    <!-- Existing assemblies also work with drivers predating the color parameters. -->
+    <xacro:property name="custom_colors" value="${bool(adapter_rgba or sensor_rgba)}"/>
+    <xacro:unless value="${custom_colors}">
+      <xacro:kunwei_sensor parent="${parent}" sensor_frame="${sensor_frame}"
+          xyz="0 0 ${mount_z}" adapter_yaw="${pi}" yaw="${pi}"/>
+    </xacro:unless>
+    <xacro:if value="${custom_colors}">
+      <xacro:kunwei_sensor parent="${parent}" sensor_frame="${sensor_frame}"
+          adapter_rgba="${adapter_rgba or '0.35 0.38 0.42 1'}" sensor_rgba="${sensor_rgba or '0.75 0.78 0.82 1'}"
+          xyz="0 0 ${mount_z}" adapter_yaw="${pi}" yaw="${pi}"/>
+    </xacro:if>
     <xacro:if value="${show_fasteners}">
       <xacro:fastener name="robot_adapter_M6_1" parent="${sensor_frame}_mount" xyz="0.017677669529663688 0.017677669529663684 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
       <xacro:fastener name="robot_adapter_M6_2" parent="${sensor_frame}_mount" xyz="-0.017677669529663684 0.017677669529663688 0" radius="0.003" length="${m6_length}" z="${m6_seat-m6_length/2}" color="1 .48 .08 1" head_radius="0.005" head_length="${m6_head_h}" head_z="${m6_seat+m6_head_h/2}"/>
