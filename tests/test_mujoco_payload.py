@@ -39,6 +39,23 @@ def test_payload_mode_validation():
         fr3_payload('desk', 'bare', 'fr3_link8')
 
 
+@pytest.mark.parametrize('assembly', ['plate_kwr75b_hand_d405', 'plate_kwr75b_robotiq_xense_d405'])
+def test_payload_requires_installed_desk_profile(tmp_path, monkeypatch, assembly):
+    monkeypatch.setattr('ament_index_python.packages.get_package_share_path', lambda name: tmp_path)
+    name = f'fr3_{assembly.removeprefix("plate_")}.endeffector-profile.json'
+    legacy = tmp_path / 'config' / name
+    legacy.parent.mkdir()
+    legacy.write_text(json.dumps({'inertial': {
+        'mass': 1, 'centerOfMass': dict(x=0, y=0, z=0),
+        'inertia': dict(x11=1, x12=0, x13=0, x22=1, x23=0, x33=1),
+    }}))
+    with pytest.raises(ValueError, match='Cannot load Desk payload from .*/desk/'):
+        fr3_payload('desk', assembly, 'fr3_link8')
+    (tmp_path / 'desk').mkdir()
+    legacy.rename(tmp_path / 'desk' / name)
+    assert fr3_payload('desk', assembly, 'fr3_link8').mass == 1
+
+
 def test_workcell_profile_selection(wrist_assembly):
     if 'xense' not in wrist_assembly:
         with pytest.raises(ValueError, match='requires assembly'):

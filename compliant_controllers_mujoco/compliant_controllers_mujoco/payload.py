@@ -65,4 +65,4 @@ def fr3_payload(mode, assembly, parent):
         share = get_package_share_path('rlcl_workcell')
     except PackageNotFoundError as exc:
         raise ValueError('Desk payload requires the installed rlcl_workcell package') from exc
-    return Payload.from_desk(share / 'config' / profile)
+    return Payload.from_desk(share / 'desk' / profile)
