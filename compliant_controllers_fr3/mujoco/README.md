@@ -67,9 +67,10 @@ and `/camera/d405/depth/image_rect_raw` (32-bit float metres), each with
 ## Franka Desk payload
 
 Use `FR3_SIM_PAYLOAD=desk` with `plate,kwr75b,hand,d405` at `fr3_link8`.
-After upgrading from the old `config/` layout, rebuild both `rlcl_workcell`
-and `compliant_controllers_mujoco`. Profiles now load exclusively from
-`share/rlcl_workcell/desk/` in the workcell install.
+Rebuild both `rlcl_workcell` and `compliant_controllers_mujoco` after upgrading.
+The simulator resolves each assembly's UUID through the installed
+`share/rlcl_workcell/desk/profiles/profile-index.json` and checks the profile ID.
+Renaming a profile only requires updating the index and reinstalling the workcell.
 
 For Docker, rebuild the simulator image and mount the updated workcell
 install as described above. Set `FR3_SIM_PAYLOAD=desk` and `ASSEMBLY=plate,kwr75b,hand,d405`
@@ -77,14 +78,12 @@ in the same environment used to start the simulator.
 
 For native ROS launch, source the workcell install and set
 `FR3_ASSEMBLY_PACKAGE=rlcl_workcell` along with `FR3_SIM_PAYLOAD=desk`.
-At startup the simulator reads the native Franka Hand profile
-`desk/fr3_kwr75b_hand_d405.endeffector-profile.json`.
+The default Hand load for this assembly is 1.263 kg.
 
 For the [Robotiq and Xense assembly](../../docs/fr3-sim-sensors.md#robotiq-2f-85-with-xense-g1-ws),
-the same `desk` option reads the local simulation estimate
-`desk/fr3_kwr75b_robotiq_xense_d405.endeffector-profile.json` instead.
-It assumes 1.4173 kg at q=0 with the camera fork at 0°. This profile has
-no hardware validation. Neither option connects to Desk.
+the same option reads the synced Robotiq profile. It assumes 1.4173 kg
+at q=0 with the camera fork at 0°. This estimate has no hardware validation.
+Both assemblies use local files and work without a Desk connection.
 
 MuJoCo and the Cartesian impedance controller use the same mass, centre
 of mass and inertia tensor at the flange. The controller keeps the FZI tool

@@ -3,12 +3,13 @@
 from dataclasses import dataclass
 import json
 import math
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
 DESK_PROFILES = {
-    'plate_kwr75b_hand_d405': 'fr3_kwr75b_hand_d405.endeffector-profile.json',
-    'plate_kwr75b_robotiq_xense_d405': 'fr3_kwr75b_robotiq_xense_d405.endeffector-profile.json',
+    'plate_kwr75b_hand_d405': '37a14677-f2cb-11f1-8001-0030591b2518',
+    'plate_kwr75b_robotiq_xense_d405': '0d85b07d-3f63-43a1-99ef-52832f788075',
 }
 FLANGE = 'fr3_link8'
 
@@ -20,9 +21,17 @@ class Payload:
     inertia: tuple[float, float, float, float, float, float]
 
     @classmethod
-    def from_desk(cls, path):
+    def from_desk(cls, directory, profile_id):
+        path = directory / 'profile-index.json'
         try:
-            inertial = json.loads(path.read_text(encoding='utf-8'))['inertial']
+            name = json.loads(path.read_text(encoding='utf-8'))[profile_id]
+            if Path(name).name != name or not name.endswith('.endeffector-profile.json'):
+                raise ValueError('invalid Desk profile filename')
+            path = directory / name
+            profile = json.loads(path.read_text(encoding='utf-8'))
+            if profile['id'] != profile_id:
+                raise ValueError('Desk profile UUID mismatch')
+            inertial = profile['inertial']
             mass = float(inertial['mass'])
             center = tuple(float(inertial['centerOfMass'][key]) for key in 'xyz')
             inertia = tuple(float(inertial['inertia'][key])
@@ -65,4 +74,4 @@ def fr3_payload(mode, assembly, parent):
         share = get_package_share_path('rlcl_workcell')
     except PackageNotFoundError as exc:
         raise ValueError('Desk payload requires the installed rlcl_workcell package') from exc
-    return Payload.from_desk(share / 'desk' / profile)
+    return Payload.from_desk(share / 'desk' / 'profiles', profile)
