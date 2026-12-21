@@ -16,6 +16,7 @@ COPY --from=dependencies kunwei_ft_driver/meshes /models/share/kunwei_ft_driver/
 RUN mkdir -p /models/share/ament_index/resource_index/packages && \
     touch /models/share/ament_index/resource_index/packages/{kunwei_ft_driver,onrobot_ft_ros2}
 COPY --from=dependencies net_ft_description src/net_ft_description
+COPY --from=dependencies realsense2_description src/realsense2_description
 COPY --from=dependencies robotiq_description src/robotiq_description
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/
@@ -26,7 +27,7 @@ COPY compliant_controllers_fr3/compliant_controllers_fr3 src/compliant_controlle
 COPY compliant_controllers_fr3/urdf src/compliant_controllers_fr3/urdf
 COPY compliant_controllers_fr3/visualization src/compliant_controllers_fr3/visualization
 RUN source install/setup.bash && colcon build --packages-select compliant_controllers_tools net_ft_description \
-    robotiq_description compliant_controllers_fr3 --cmake-args -DBUILD_TESTING=OFF
+    realsense2_description robotiq_description compliant_controllers_fr3 --cmake-args -DBUILD_TESTING=OFF
 COPY compliant_controllers_fr3/deploy/entrypoint.sh /fr3-entrypoint
 ENTRYPOINT ["/fr3-entrypoint"]
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

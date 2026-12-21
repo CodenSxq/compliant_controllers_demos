@@ -56,15 +56,20 @@ def test_d405_mounts(tmp_path):
     </robot>''')
     platform = ET.fromstring(xacro.process_file(str(model)).toxml())
     assert platform.find("joint[@name='d405_holder_joint']/parent").get('link') == 'plate'
-    assert not platform.findall('.//mesh')
+    camera = 'package://realsense2_description/meshes/d405.stl'
+    assert (Path(get_package_share_directory('realsense2_description')) / 'meshes/d405.stl').is_file()
+    assert [m.get('filename') for m in platform.findall('.//mesh')] == [camera]
     mappings = {'platform_mesh': 'package://example/plate.stl',
                 'holder_mesh': 'package://example/holder.stl'}
     custom = ET.fromstring(xacro.process_file(str(model), mappings=mappings).toxml())
-    assert [m.get('filename') for m in custom.findall('.//mesh')] == list(mappings.values())
+    assert [m.get('filename') for m in custom.findall('.//mesh')] == [*mappings.values(), camera]
 
     hand = ET.fromstring(xacro.process_file(str(share / 'urdf/d405.urdf.xacro')).toxml())
     assert hand.find("link[@name='d405_holder']") is not None
     assert hand.find("link[@name='d405_holder']/visual") is None
     for robot in (platform, hand):
+        visual = robot.find("link[@name='d405_camera_envelope']/visual")
+        assert visual.find('geometry/mesh').attrib == {'filename': camera, 'scale': '0.001 0.001 0.001'}
+        assert visual.find('origin').get('xyz') == '0.0115 0 0'
         assert robot.find("link[@name='d405_preview_optical_frame']") is not None
         assert robot.find("joint[@name='d405_camera_envelope_joint']/parent").get('link') == 'd405_holder'
