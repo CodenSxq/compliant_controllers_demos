@@ -21,6 +21,7 @@ COPY tests/simulator_checks/ src/tests/simulator_checks/
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY compliant_controllers_mujoco/ src/compliant_controllers_mujoco/
 COPY compliant_controllers_fr3/CMakeLists.txt compliant_controllers_fr3/package.xml src/compliant_controllers_fr3/
+COPY compliant_controllers_fr3/urdf/ src/compliant_controllers_fr3/urdf/
 COPY compliant_controllers_fr3/mujoco/ src/compliant_controllers_fr3/mujoco/
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     colcon build --packages-select compliant_controllers_tools compliant_controllers_mujoco compliant_controllers_fr3 --packages-ignore mujoco_3d_lidar --cmake-args -DBUILD_TESTING=OFF && \

@@ -12,11 +12,12 @@ if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mujoco")
   install_mujoco_demo(fr3_link0 fr3_link8 ${model_args})
 endif()
 
+install(DIRECTORY urdf DESTINATION share/${PROJECT_NAME} OPTIONAL)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/launch/fr3_hardware.launch.xml")
   find_package(ament_cmake_python REQUIRED)
   ament_python_install_package(${PROJECT_NAME})
   set(share share/${PROJECT_NAME})
-  install(DIRECTORY launch config urdf visualization DESTINATION ${share}
+  install(DIRECTORY launch config visualization DESTINATION ${share}
     PATTERN "__pycache__" EXCLUDE)
   install(PROGRAMS scripts/rt_audit.py
     scripts/check_end_effector_config.py DESTINATION lib/${PROJECT_NAME})

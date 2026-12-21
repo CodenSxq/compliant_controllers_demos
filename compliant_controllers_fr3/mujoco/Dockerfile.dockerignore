@@ -4,6 +4,7 @@
 !compliant_controllers_mujoco/**
 !compliant_controllers_fr3/CMakeLists.txt
 !compliant_controllers_fr3/package.xml
+!compliant_controllers_fr3/urdf/**
 !compliant_controllers_fr3/mujoco/**
 **/__pycache__
 **/*.pyc
