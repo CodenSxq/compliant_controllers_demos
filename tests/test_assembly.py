@@ -25,6 +25,28 @@ def test_tcp(robot, parent):
         identity(robot, tools, 'onrobot_fts_link', parent)
 
 
+@pytest.mark.skipif(os.getenv('FR3_ASSEMBLY_PACKAGE') != 'rlcl_workcell', reason='Requires the FR3 workcell')
+def test_xense_closed_tcp():
+    from compliant_controllers_fr3.models import FLANGE, TIPS
+    from compliant_controllers_tools.sim_tools import transforms
+
+    tools = 'plate,kwr75b,robotiq,xense,d405'
+    name, tips, tcp = identity('fr3', tools)
+    assert TIPS[name] == tips
+    assert tcp == 'robotiq_xense_tcp'
+    assert identity('fr3', tools, tcp, FLANGE)[2] == tcp
+    model = ET.fromstring(tool_xml('fr3', FLANGE, name))
+    joint = model.find(f"joint/child[@link='{tcp}']/..")
+    assert joint.get('type') == 'fixed'
+    assert joint.find('parent').get('link') == 'robotiq_85_base_link'
+    poses = transforms(model, FLANGE)
+    assert poses[tcp][:3, 3] == pytest.approx([0, -.000375, .232626], abs=1e-6)
+    for unused in ('robotiq_tcp', 'robotiq_original_tcp'):
+        assert unused not in poses
+        with pytest.raises(ValueError, match='not a tip'):
+            identity('fr3', tools, unused, FLANGE)
+
+
 @pytest.fixture
 def package(tmp_path, monkeypatch):
     prefix = tmp_path / 'independent tool prefix'

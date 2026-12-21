@@ -75,24 +75,30 @@ The arm description and the seven control joints stay unchanged.
 
 ## Robotiq 2F-85 with Xense G1-WS
 
-Build the workcell with the Robotiq assembly (revision `7e9575d` or
-compatible), then rebuild Tools and the chosen simulator. Use the workcell
+Build the workcell with `config/tcp_references.yaml` and `robotiq_xense_tcp`
+as the first tip of the Robotiq assembly, then rebuild Tools and the chosen simulator.
+Replace any old `TCP=robotiq_tcp` environment override. Use the workcell
 mounts described above. Select the following values in place of the Hand preset.
 
 ```bash
 export FR3_ASSEMBLY_PACKAGE=rlcl_workcell FR3_SIM_SENSORS=true
-export ASSEMBLY=plate,kwr75b,robotiq,xense,d405 TCP=robotiq_tcp
+export ASSEMBLY=plate,kwr75b,robotiq,xense,d405 TCP=robotiq_xense_tcp
 ```
 
 Enable **both** Compose profiles with `--profile tools --profile robotiq`.
 The second starts the mock gripper. For native ROS use
-`assembly:=plate,kwr75b,robotiq,xense,d405 tcp:=robotiq_tcp` with the
+`assembly:=plate,kwr75b,robotiq,xense,d405 tcp:=robotiq_xense_tcp` with the
 mock controller dependencies installed. Keep the arm's built-in gripper off.
 
 Display `/fr3/tools/robot_description` in RViz. The mock joint states drive
 the two contact frames `left_xense_contact` and `right_xense_contact`.
 Their nominal X separation is 85.714, 46.029 and 0.877 mm at 0, 0.4 and
-0.8 rad. The fixed TCP stays at (0, -0.375, 201.617) mm in flange axes.
+0.8 rad. The TCP is the midpoint of the two distal fingertip ends at the
+nominal closed limit (0.8 rad), with no pad compression. It stays fixed at
+(0, -0.375, 181.126) mm in `robotiq_85_base_link`, or (0, -0.375, 232.626) mm
+in `fr3_link8`, even when open. These are uncalibrated model values.
+The controller keeps `fr3_link8` as its control frame and uses
+`robotiq_xense_tcp` for compliance. Tools transforms the wrench to this same TCP.
 The D405 fork defaults to 0°. Rotate the holder in the workcell Xacro
 when the physical bracket changes and revisit the camera and load estimates.
 
@@ -101,6 +107,24 @@ provide RGB-D and a free-space load estimate (986.2 g downstream, about
 9.675 N at rest). Grasp contact and Xense tactile data are outside this model.
 Run the wrist, camera and payload tests with the workcell environment enabled
 to include this assembly in pytest.
+
+### Check the closed TCP with FR3 Mock
+
+In separate terminals with the same sourced workspace and isolated ROS domain,
+export `ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=191 FR3_ASSEMBLY_PACKAGE=rlcl_workcell`.
+Run the following commands separately, outside the simulator stack.
+
+```bash
+ros2 launch compliant_controllers_tools robotiq.launch.xml hardware:=mock namespace:=/fr3/robotiq
+ros2 launch compliant_controllers_fr3 local.launch.xml hardware:=mock start_controller:=true \
+  assembly:=plate,kwr75b,robotiq,xense,d405
+ros2 run compliant_controllers_tools tcp_pivot.py --namespace /fr3 --frame robotiq_xense_tcp
+```
+
+The last command previews the active pivot without changing gains. In RViz,
+display `/fr3/robot_description` and TF. Check that the TCP stays fixed
+relative to the gripper base as the fingers move. The fingertip ends reach
+the TCP's Z coordinate at 0.8 rad.
 
 ## Wrench conventions
 
