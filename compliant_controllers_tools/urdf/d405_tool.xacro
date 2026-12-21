@@ -2,7 +2,25 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="holder_mesh" default=""/>
   <xacro:property name="d405_config" value="${xacro.load_yaml('$(find compliant_controllers_tools)/config/d405_tool.yaml')}"/>
-  <xacro:macro name="d405_camera" params="parent xyz rpy show_fasteners:=false camera_rgba:='0.12 0.13 0.15 1'">
+  <!-- Thin visual layers on the +X front plate, clear of the STL to avoid flicker. -->
+  <xacro:macro name="d405_lens" params="side y">
+    <visual>
+      <origin xyz="0.01155 ${y} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0056" length="0.0002"/></geometry>
+      <material name="d405_${side}_rim"><color rgba="0.42 0.44 0.47 1"/></material>
+    </visual>
+    <visual>
+      <origin xyz="0.01165 ${y} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0050" length="0.0002"/></geometry>
+      <material name="d405_${side}_glass"><color rgba="0.14 0.17 0.29 1"/></material>
+    </visual>
+    <visual>
+      <origin xyz="0.01175 ${y} 0" rpy="0 ${pi/2} 0"/>
+      <geometry><cylinder radius="0.0032" length="0.0002"/></geometry>
+      <material name="d405_${side}_aperture"><color rgba="0.025 0.028 0.045 1"/></material>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="d405_camera" params="parent xyz rpy show_fasteners:=false camera_rgba:='0.21 0.22 0.24 1'">
     <!-- Approximate camera envelope located from the holder mounting face. -->
     <joint name="d405_camera_envelope_joint" type="fixed">
       <parent link="${parent}"/><child link="d405_camera_envelope"/>
@@ -17,6 +35,8 @@
         </geometry>
         <material name="camera_black"><color rgba="${camera_rgba}"/></material>
       </visual>
+      <xacro:d405_lens side="left" y="0.009"/>
+      <xacro:d405_lens side="right" y="-0.009"/>
     </link>
     <xacro:property name="optical" value="${d405_config.tcp_frames.d405_preview_optical_frame}"/>
     <joint name="d405_preview_optical_joint" type="fixed">
@@ -43,7 +63,7 @@
   </xacro:macro>
 
   <xacro:macro name="d405_tool" params="parent holder_xyz:=auto holder_rpy:=auto show_camera:=true show_fasteners:=false on_platform:=false camera_fork_angle_deg:=0
-      camera_rgba:='0.12 0.13 0.15 1' holder_rgba:='0.30 0.65 0.85 1'">
+      camera_rgba:='0.21 0.22 0.24 1' holder_rgba:='0.30 0.65 0.85 1'">
     <xacro:property name="mount" value="${d405_config.platform if on_platform else d405_config.hand}"/>
     <xacro:property name="default_xyz" value="${mount.holder_xyz}"/>
     <xacro:property name="default_rpy" value="${mount.holder_rpy}"/>
