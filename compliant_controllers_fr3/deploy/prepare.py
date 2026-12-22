@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Export pinned package sources without touching the input checkouts."""
 import argparse
+import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import yaml
 
@@ -18,6 +20,32 @@ PACKAGES = {
 
 def export(name, repo, roots, target, offline):
     rev = repo['version']
+    # Keep provenance inside the exported directory so a rename publishes both.
+    stamp = '.fr3-source'
+    source = f"{repo['url']}\n{rev}\n"
+    missing = []
+    for package in PACKAGES.get(name, [name]):
+        dest = target / package
+        if dest.is_symlink():
+            raise SystemExit(f'Refusing symlink destination: {dest}')
+        if not dest.exists():
+            missing.append(package)
+            continue
+        if not (dest / 'package.xml').is_file():
+            raise SystemExit(f'Incomplete package at {dest}, move it aside before retrying')
+        marker = dest / stamp
+        if not marker.exists():
+            print(f'Warning: keeping {package} (unverified legacy export)', file=sys.stderr)
+        elif marker.read_text() != source:
+            raise SystemExit(
+                f'{package} source changed (requested {rev}). '
+                'Use a new destination or move the existing package aside.'
+            )
+        else:
+            print(f'Skipping {package} (exported at {rev})')
+    if not missing:
+        return
+
     src = next(
         (
             r / name
@@ -41,20 +69,25 @@ def export(name, repo, roots, target, offline):
         tree = Path(tmp) / 'tree'
         tree.mkdir()
         archive = Path(tmp) / 'source.tar'
+        paths = missing if name in PACKAGES else []
         subprocess.run(
-            ['git', '-C', src, 'archive', '-o', archive, rev, *PACKAGES.get(name, [])], check=True
+            ['git', '-C', src, 'archive', '-o', archive, rev, *paths], check=True
         )
         subprocess.run(['tar', '-xf', archive, '-C', tree], check=True)
-        if name == 'tool_changer':
+        if 'tool_change_manager' in paths:
+            # A parent worktree can make git apply silently skip every patch path.
             subprocess.run(
-                ['git', 'apply', '--no-index', HERE / 'humble.patch'], cwd=tree, check=True
+                ['git', 'apply', '--no-index', HERE / 'humble.patch'],
+                cwd=tree, check=True, env={**os.environ, 'GIT_CEILING_DIRECTORIES': str(tree.parent)},
             )
-        if name in PACKAGES:
-            for package in PACKAGES[name]:
-                (tree / package).rename(target / package)
-        else:
-            tree.rename(target / name)
-        print(name, rev)
+        for package in missing:
+            staged = tree / package if paths else tree
+            if staged.is_symlink() or not (staged / 'package.xml').is_file():
+                raise SystemExit(f'Missing package.xml for {package} at {rev}')
+            with (staged / stamp).open('x') as marker:
+                marker.write(source)
+            staged.rename(target / package)
+            print(f'Exported {package} at {rev}')
 
 
 def main():
@@ -64,7 +97,7 @@ def main():
     parser.add_argument('--offline', action='store_true')
     args = parser.parse_args()
     target = args.destination.resolve()
-    target.mkdir(parents=True, exist_ok=False)
+    target.mkdir(parents=True, exist_ok=True)
     repos = {}
     for path in [HERE.parents[1] / 'repositories.yaml', HERE / 'repositories.yaml']:
         repos.update(yaml.safe_load(path.read_text())['repositories'])
