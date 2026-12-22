@@ -24,6 +24,10 @@
   <arg name="com_port" default="/dev/ttyUSB0" />
   <arg name="sensor_host" default="192.168.1.88" />
   <arg name="sensor_port" default="5152" />
+  <arg name="zero" default="false" description="Software-zero the unloaded KWR75B once after startup">
+    <choice value="true" />
+    <choice value="false" />
+  </arg>
   <arg name="camera_serial_no" default="" />
   <arg name="onrobot_ip_address" default="" />
   <arg name="onrobot_port" default="49152" />

@@ -70,6 +70,11 @@ Use `--show-args` for all options. The `component` argument selects
 `model`, `robot`, `accessories` or the default `all`. Start the model
 before the robot if running components separately.
 
+With the KWR75B stationary and unloaded, add `zero:=true` to request one
+software tare after the first wrench sample. Check for `success=True` before
+using force readings. The request times out after 15 s and does not gate
+controller startup. The default is `zero:=false`.
+
 ## Controller and TCP
 
 The arm publishes the URDF and TF. Franka supplies gravity compensation.
