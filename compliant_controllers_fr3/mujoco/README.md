@@ -63,10 +63,20 @@ When ready, start the workcell with
 `docker compose --env-file .env.example up --no-build --pull never -d --wait`.
 The example enables private loopback, Desk payloads and simulated sensors.
 For Hand, export `ASSEMBLY=plate,kwr75b,hand,d405`. The mock gripper service
-stays idle in this configuration. For NVIDIA/X11, export
-`COMPOSE_FILE=docker-compose.yml:compose.workcell.yaml:compose.gui.yaml`
-with `DISPLAY` and `XAUTHORITY` set. Append any site-specific mount overrides
-last. The workcell URDF, meshes, config and Desk profiles plus the FR3 and
+stays idle in this configuration.
+
+For NVIDIA/X11, set `DISPLAY` and `XAUTHORITY`. On a new workstation, copy
+`.env.example` to `.env` and [the GUI template](config/compose.local.example.yaml)
+to `compose.local.yaml` in this directory. Keep any existing local files.
+Set this line in `.env` and run `docker compose up`:
+
+```dotenv
+COMPOSE_FILE=docker-compose.yml:compose.workcell.yaml:compose.local.yaml
+```
+
+Keep machine-specific mounts such as a custom RViz configuration or a local
+Kunwei checkout in the ignored `compose.local.yaml`. The workcell URDF,
+meshes, config and Desk profiles plus the FR3 and
 tool Xacros are mounted read-only. Reload affected services after edits.
 Recreate services that use rebuilt images or their model mounts.
 

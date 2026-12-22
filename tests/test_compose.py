@@ -96,7 +96,7 @@ def test_fr3_mujoco_workcell(gui):
     directory = ROOT / 'compliant_controllers_fr3/mujoco'
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'])
     if gui:
-        env.update(COMPOSE_FILE='docker-compose.yml:compose.workcell.yaml:compose.gui.yaml',
+        env.update(COMPOSE_FILE='docker-compose.yml:compose.workcell.yaml:config/compose.local.example.yaml',
                    FR3_MUJOCO_IMAGE='trial:arm', FR3_TOOLS_IMAGE='trial:tools',
                    FR3_ROBOTIQ_IMAGE='trial:mock', FR3_WORKCELL_INSTALL='/test/install',
                    DISPLAY=':123', XAUTHORITY='/test/xauth')
