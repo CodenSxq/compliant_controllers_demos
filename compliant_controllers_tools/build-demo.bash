@@ -19,7 +19,6 @@ for package in franka_description kunwei_ft_driver net_ft_description onrobot_ft
     dest="$model_dir/share/$package"
     mkdir -p "$dest"
     case "$package" in
-        realsense2_description) assets=(meshes/d405.stl) ;;
         onrobot_ft_ros2) assets=(urdf) ;;
         kunwei_ft_driver) assets=(urdf meshes/50-4-m6-adapter.stl meshes/kwr75b.stl) ;;
         franka_description) assets=(end_effectors meshes/robot_ee/franka_hand_white) ;;

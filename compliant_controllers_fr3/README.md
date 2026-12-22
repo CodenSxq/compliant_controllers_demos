@@ -40,7 +40,13 @@ The platform and D405 holder frames accept optional `platform_mesh` and
 From the workspace root, set `DEMOS` to this repository. The export reads
 [controller and FZI pins](../repositories.yaml) and [Franka description and accessory pins](deploy/repositories.yaml).
 It accepts local Git checkouts and fetches missing revisions unless
-`--offline` is given. Use a new destination for each export.
+`--offline` is given. Rerun the same command to add missing packages. Each new package records
+its repository URL and revision in `.fr3-source`. Matching exports are reused
+without checking local changes or downloading them again. Older packages
+without a record are kept with a warning. A changed pin or missing
+`package.xml` stops the export. To refresh, choose a fresh destination or
+move the affected package aside first. The record tracks the upstream
+revision only. Re-export `tool_change_manager` after changing `humble.patch`.
 
 ```bash
 export DEMOS="$PWD/src/compliant_controllers_demos"
@@ -58,7 +64,7 @@ urdfdom, TinyXML and TinyXML2. Build from the workspace root. Skip packages
 already available at the pinned versions.
 
 ```bash
-colcon build --base-paths "$DEPS"/{franka_description,manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,robotiq_description} \
+colcon build --base-paths "$DEPS"/{franka_description,manipulation_pipeline_interfaces,tool_change_interfaces,tool_change_manager,kunwei_ft_driver,net_ft_description,onrobot_ft_ros2,realsense2_description,robotiq_description} \
   "$DEMOS"/compliant_controllers_{fr3,tools,gz,mujoco} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
