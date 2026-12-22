@@ -4,7 +4,6 @@ from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
-from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
@@ -25,23 +24,10 @@ def setup(context):
                 'port': arg('port'),
                 'sensor_prefix': prefix,
                 'wrench_topic': wrench,
+                'target_frame': arg('target_frame'),
             }.items(),
         )
     ]
-    if arg('target_frame'):
-        actions.append(
-            Node(
-                package='compliant_controllers_tools',
-                executable='republish_tcp_wrench.py',
-                parameters=[
-                    {
-                        'input_topic': wrench,
-                        'output_topic': f'{wrench}_tcp',
-                        'target_frame': arg('target_frame'),
-                    }
-                ],
-            )
-        )
     return actions
 
 
