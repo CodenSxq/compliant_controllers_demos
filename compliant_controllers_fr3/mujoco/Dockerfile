@@ -1,4 +1,5 @@
 ARG BASE_IMAGE=compliant-controllers:humble-desktop-full
+FROM scratch AS franka_source
 FROM ${BASE_IMAGE}
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG MUJOCO_ROS2_CONTROL_REF
@@ -9,8 +10,13 @@ RUN bash /install-mujoco.sh
 
 ENV MUJOCO_PYTHON=/opt/mujoco-model/bin/python MUJOCO_GL=egl
 ARG FRANKA_DESCRIPTION_REF=2.7.0
-RUN git clone --depth 1 --branch ${FRANKA_DESCRIPTION_REF} \
-    https://github.com/frankarobotics/franka_description.git src/franka_description
+RUN --mount=type=bind,from=franka_source,target=/franka-source \
+    if [[ -f /franka-source/package.xml ]]; then \
+      cp -a /franka-source/. src/franka_description; \
+    else \
+      git clone --depth 1 --branch ${FRANKA_DESCRIPTION_REF} \
+        https://github.com/frankarobotics/franka_description.git src/franka_description; \
+    fi
 RUN source /controllers_ws/install/setup.bash && source install/setup.bash && \
     apt-get update && rosdep install -y --ignore-src --from-paths src/franka_description \
       --dependency-types build --dependency-types buildtool --dependency-types exec && \

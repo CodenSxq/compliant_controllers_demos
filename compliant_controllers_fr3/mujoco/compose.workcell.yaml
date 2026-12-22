@@ -1,0 +1,119 @@
+# Workcell and the ROS services share private loopback and IPC.
+x-workcell: &workcell
+  type: bind
+  source: "${FR3_WORKCELL_INSTALL:?Set FR3_WORKCELL_INSTALL to the merged install directory}"
+  target: /workcell
+  read_only: true
+  bind: {create_host_path: false}
+
+x-urdf: &urdf
+  <<: *workcell
+  source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/urdf"
+  target: /workcell/share/rlcl_workcell/urdf
+x-config: &config
+  <<: *workcell
+  source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/config"
+  target: /workcell/share/rlcl_workcell/config
+x-meshes: &meshes
+  <<: *workcell
+  source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/meshes"
+  target: /workcell/share/rlcl_workcell/meshes
+x-desk: &desk
+  <<: *workcell
+  source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/desk"
+  target: /workcell/share/rlcl_workcell/desk
+
+x-private: &private
+  network_mode: service:workcell
+  ipc: service:workcell
+x-model-env: &model-env
+  ROS_LOCALHOST_ONLY: "1"
+  FR3_ASSEMBLY_PACKAGE: "${FR3_ASSEMBLY_PACKAGE:-rlcl_workcell}"
+  FR3_SIM_SENSORS: "${FR3_SIM_SENSORS:-true}"
+
+services:
+  workcell:
+    image: osrf/ros:humble-desktop-full
+    pull_policy: never
+    init: true
+    user: "${USER_UID}:${USER_GID}"
+    network_mode: none
+    ipc: shareable
+    stop_signal: SIGINT
+    environment:
+      HOME: /tmp
+      ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
+      ROS_LOCALHOST_ONLY: "1"
+      SHOW_WORKCELL: "${SHOW_WORKCELL:-true}"
+    volumes: [*workcell, *urdf, *config, *meshes, *desk]
+    command:
+      - bash
+      - -ec
+      - |
+        if [ "$${SHOW_WORKCELL}" != true ]; then exec sleep infinity; fi
+        source /workcell/local_setup.bash
+        exec ros2 launch rlcl_workcell workcell.launch.py fr3_anchor_frame:=fr3_link0 rviz:=false
+
+  robotiq:
+    <<: *private
+    image: "${FR3_ROBOTIQ_IMAGE:-compliant-controllers:robotiq}"
+    environment:
+      ROS_LOCALHOST_ONLY: "1"
+      DEMO_TOOLS: "${ASSEMBLY:-${DEMO_TOOLS:-bare}}"
+    command:
+      - bash
+      - -ec
+      - |
+        case ",$${DEMO_TOOLS//_/,}," in
+          *,robotiq,*) exec ros2 launch compliant_controllers_tools robotiq.launch.xml hardware:=mock ;;
+          *) exec sleep infinity ;;
+        esac
+
+  tools:
+    <<: *private
+    image: &tools-image "${FR3_TOOLS_IMAGE:-compliant-controllers:demo-tools}"
+    environment:
+      <<: *model-env
+      AMENT_PREFIX_PATH: /workcell:/descriptions/franka_description:/descriptions/compliant_controllers_fr3:/models
+    volumes:
+      - *workcell
+      - *urdf
+      - *config
+      - *meshes
+      - *desk
+      - type: image
+        source: &mujoco-image "${FR3_MUJOCO_IMAGE:-compliant-controllers:fr3-mujoco-sim}"
+        target: /descriptions/franka_description
+        read_only: true
+        image: {subpath: mujoco_ws/install/franka_description}
+      - type: image
+        source: *mujoco-image
+        target: /descriptions/compliant_controllers_fr3/share/ament_index
+        read_only: true
+        image: {subpath: mujoco_ws/install/compliant_controllers_fr3/share/ament_index}
+      - ../urdf:/descriptions/compliant_controllers_fr3/share/compliant_controllers_fr3/urdf:ro
+      - ../../compliant_controllers_tools/urdf:/tools_ws/install/compliant_controllers_tools/share/compliant_controllers_tools/urdf:ro
+
+  fr3-mujoco:
+    <<: *private
+    image: *mujoco-image
+    pull_policy: never
+    environment:
+      <<: *model-env
+      AMENT_PREFIX_PATH: /workcell:/models
+    volumes:
+      - *workcell
+      - *urdf
+      - *config
+      - *meshes
+      - *desk
+      - type: image
+        source: *tools-image
+        target: /models
+        read_only: true
+        image: {subpath: models}
+
+  demo:
+    <<: *private
+    environment:
+      ROS_LOCALHOST_ONLY: "1"

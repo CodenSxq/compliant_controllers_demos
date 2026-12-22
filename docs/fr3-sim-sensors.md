@@ -11,26 +11,12 @@ sensor publishers. The feature is off by default.
 
 ### MuJoCo with Docker
 
-The [MuJoCo demo](../compliant_controllers_fr3/mujoco/) uses a site-specific
-override for sensors. A fresh checkout supports the native ROS 2 procedure
-below. For Docker, supply a local override with these settings:
-
-- Set `FR3_SIM_SENSORS=true` on both `tools` and `fr3-mujoco`. Mount the
-  Tools image's `models` subdirectory read-only at `/models` in `fr3-mujoco`
-  and include it in `AMENT_PREFIX_PATH`.
-- For the lab assembly, mount the merged workcell install read-only at
-  `/workcell` in both services. Add it to both prefix paths and set
-  `FR3_ASSEMBLY_PACKAGE=rlcl_workcell`. Make the simulator's Franka and FR3
-  description packages available to Tools for Xacro expansion.
-
-If your local `.env` selects `docker-compose.yml:compose.lab.local.yml` via
-`COMPOSE_FILE` and both images are available locally, run from the MuJoCo
-directory:
-
-```bash
-docker compose --profile tools config --quiet
-docker compose --profile tools up --no-build --pull never -d --wait
-```
+Follow the [workcell build](../compliant_controllers_fr3/mujoco/README.md#workcell-build)
+for the headless setup and the optional NVIDIA/X11 viewer. The
+[workcell overlay](../compliant_controllers_fr3/mujoco/compose.workcell.yaml)
+shares the Tools image's `/models` with the simulator and the simulator's
+Franka description with Tools. Both services use the same workcell
+installation and assembly. The base Compose file still supports a bare arm.
 
 ### Gazebo with Docker
 

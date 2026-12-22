@@ -56,6 +56,7 @@ def test_incremental_export(tmp_path):
     assert (dest / packages[1] / 'package.xml').read_text().strip() == packages[1]
     (dest / packages[0] / '.fr3-source').unlink()
     assert 'unverified legacy export' in run()
+    assert 'Unverified export' in run('--require-records', success=False)
     repo['version'] = 'f' * 40
     assert 'source changed' in run(success=False)
     assert local.read_text() == 'customized'

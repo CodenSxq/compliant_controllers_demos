@@ -1,0 +1,16 @@
+# Optional NVIDIA/X11 viewer, layered after compose.workcell.yaml.
+services:
+  fr3-mujoco:
+    gpus: all
+    environment:
+      HEADLESS: "${HEADLESS:-false}"
+      SHOW_RVIZ: "${SHOW_RVIZ:-true}"
+      DISPLAY: "${DISPLAY:?Set DISPLAY}"
+      QT_X11_NO_MITSHM: "1"
+      NVIDIA_DRIVER_CAPABILITIES: graphics,display,utility,compute
+      LIBGL_ALWAYS_SOFTWARE: "0"
+      __GLX_VENDOR_LIBRARY_NAME: nvidia
+      XAUTHORITY: /tmp/xauth
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${XAUTHORITY:?Set XAUTHORITY}:/tmp/xauth:ro

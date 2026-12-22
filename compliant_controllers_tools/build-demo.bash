@@ -33,4 +33,5 @@ done
 network=()
 if [[ -d "$deps/debs/fzi" ]]; then network=(--network none); fi
 docker build "${network[@]}" --build-context "dependencies=$deps" --build-context "descriptions=$model_dir" \
-    -f "$here/Dockerfile" --target demo -t compliant-controllers:demo-tools "$here/.."
+    -f "$here/Dockerfile" --target demo --build-arg "BASE_IMAGE=${FRANKA_BASE_IMAGE:-compliant-controllers:humble-desktop-full}" \
+    -t "${FR3_TOOLS_IMAGE:-compliant-controllers:demo-tools}" "$here/.."

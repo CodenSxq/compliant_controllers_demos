@@ -18,7 +18,7 @@ PACKAGES = {
 }
 
 
-def export(name, repo, roots, target, offline):
+def export(name, repo, roots, target, offline, require_records=False):
     rev = repo['version']
     # Keep provenance inside the exported directory so a rename publishes both.
     stamp = '.fr3-source'
@@ -35,6 +35,8 @@ def export(name, repo, roots, target, offline):
             raise SystemExit(f'Incomplete package at {dest}, move it aside before retrying')
         marker = dest / stamp
         if not marker.exists():
+            if require_records:
+                raise SystemExit(f'Unverified export at {dest}. Choose a fresh FR3_DEPS directory.')
             print(f'Warning: keeping {package} (unverified legacy export)', file=sys.stderr)
         elif marker.read_text() != source:
             raise SystemExit(
@@ -95,6 +97,8 @@ def main():
     parser.add_argument('destination', type=Path)
     parser.add_argument('--sources', nargs='*', type=Path, default=[])
     parser.add_argument('--offline', action='store_true')
+    parser.add_argument('--require-records', action='store_true',
+                        help='refuse legacy packages without export provenance')
     args = parser.parse_args()
     target = args.destination.resolve()
     target.mkdir(parents=True, exist_ok=True)
@@ -102,7 +106,7 @@ def main():
     for path in [HERE.parents[1] / 'repositories.yaml', HERE / 'repositories.yaml']:
         repos.update(yaml.safe_load(path.read_text())['repositories'])
     for name, repo in repos.items():
-        export(name, repo, args.sources, target, args.offline)
+        export(name, repo, args.sources, target, args.offline, args.require_records)
 
 
 if __name__ == '__main__':

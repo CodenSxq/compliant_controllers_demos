@@ -89,3 +89,39 @@ def test_simulator_config(robot, parent, backend, assembly, tcp, rviz):
     assert 'hardware:=mock' in grip['command']
     for name in ('tools', 'robotiq'):
         assert not services[name].get('devices')
+
+
+@pytest.mark.parametrize('gui', [False, True])
+def test_fr3_mujoco_workcell(gui):
+    directory = ROOT / 'compliant_controllers_fr3/mujoco'
+    env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'])
+    if gui:
+        env.update(COMPOSE_FILE='docker-compose.yml:compose.workcell.yaml:compose.gui.yaml',
+                   FR3_MUJOCO_IMAGE='trial:arm', FR3_TOOLS_IMAGE='trial:tools',
+                   FR3_ROBOTIQ_IMAGE='trial:mock', FR3_WORKCELL_INSTALL='/test/install',
+                   DISPLAY=':123', XAUTHORITY='/test/xauth')
+    services = json.loads(subprocess.check_output([
+        'docker', 'compose', '--env-file', '.env.example', '--profile', '*', 'config', '--format', 'json'
+    ], cwd=directory, env=env))['services']
+    arm = services['fr3-mujoco']
+    tools = services['tools']
+    assert arm['image'] == ('trial:arm' if gui else 'compliant-controllers:fr3-mujoco-sim')
+    assert tools['image'] == ('trial:tools' if gui else 'compliant-controllers:demo-tools')
+    assert services['robotiq']['image'] == ('trial:mock' if gui else 'compliant-controllers:robotiq')
+    assert 'hardware:=mock' in ' '.join(services['robotiq']['command'])
+    assert bool(arm.get('gpus')) == gui
+    assert arm['environment']['HEADLESS'] == ('false' if gui else 'true')
+    assert arm['environment']['FR3_SIM_PAYLOAD'] == 'desk'
+    for name, service in services.items():
+        assert service['network_mode'] == ('none' if name == 'workcell' else 'service:workcell')
+        assert service['ipc'] == ('shareable' if name == 'workcell' else 'service:workcell')
+        assert service['environment']['ROS_LOCALHOST_ONLY'] == '1'
+        assert not service.get('devices')
+    for service, image, count in [(arm, tools['image'], 1), (tools, arm['image'], 2)]:
+        mounts = [m for m in service['volumes'] if m['type'] == 'image']
+        assert len(mounts) == count
+        assert all(m['source'] == image and m['read_only'] for m in mounts)
+        install, = [m for m in service['volumes'] if m['target'] == '/workcell']
+        assert install['read_only']
+        if gui:
+            assert install['source'] == '/test/install'
