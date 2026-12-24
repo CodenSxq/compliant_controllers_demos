@@ -49,6 +49,7 @@ def setup(context):
     parent = LaunchConfiguration('tool_parent').perform(context)
     payload = None
     if profile.model == 'fr3':
+        profile = profile.with_assembly_home(assembly)
         payload = fr3_payload(os.getenv('FR3_SIM_PAYLOAD', 'bare'), assembly, parent)
     visuals = (profile.model == 'fr3' and os.getenv('FR3_SIM_SENSORS', '').lower() in ('1', 'true')
                and assembly != 'bare')

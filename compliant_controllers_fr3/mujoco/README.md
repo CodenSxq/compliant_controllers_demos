@@ -65,6 +65,28 @@ The example enables private loopback, Desk payloads and simulated sensors.
 For Hand, export `ASSEMBLY=plate,kwr75b,hand,d405`. The mock gripper service
 stays idle in this configuration.
 
+With `FR3_ASSEMBLY_PACKAGE=rlcl_workcell`, the simulator reads the first
+pose's seven joint angles (radians) from the installed workcell at startup.
+It does not execute a Desk task. Commas and underscores are interchangeable.
+
+| ASSEMBLY | Initial joint positions |
+| --- | --- |
+| `plate,kwr75b,robotiq,xense,d405` | `desk/task/q_home_robotiq.task` |
+| `plate,kwr75b,hand,d405` | `desk/task/q_home.task` |
+| `bare` and other assemblies | `home` in `config/mujoco.yaml` |
+
+Missing tasks or malformed joint arrays stop startup for the two workcell
+assemblies. Without the workcell package selection the YAML default applies.
+Home selection is independent of `FR3_SIM_PAYLOAD`. Use `FR3_SIM_PAYLOAD=bare`
+for a bare arm because Desk payloads require a supported tool. When switching
+from the lab configuration, stop the tool services too. The tools profile
+expects a mounted tool.
+
+```bash
+docker compose down
+COMPOSE_PROFILES="" ASSEMBLY=bare FR3_SIM_PAYLOAD=bare docker compose up -d --wait fr3-mujoco
+```
+
 For NVIDIA/X11, set `DISPLAY` and `XAUTHORITY`. On a new workstation, copy
 `.env.example` to `.env` and [the GUI template](config/compose.local.example.yaml)
 to `compose.local.yaml` in this directory. Keep any existing local files.
