@@ -25,6 +25,8 @@ def setup(context):
                 'port': arg('port'),
                 'sensor_prefix': prefix,
                 'wrench_topic': wrench,
+                # Keep the parent target_frame from enabling a second TCP publisher.
+                'target_frame': '',
             }.items(),
         )
     ]
