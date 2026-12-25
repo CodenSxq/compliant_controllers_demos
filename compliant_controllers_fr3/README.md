@@ -68,13 +68,18 @@ colcon build --base-paths "$DEPS"/{franka_description,manipulation_pipeline_inte
   "$DEMOS"/compliant_controllers_{fr3,tools,gz,mujoco} --cmake-args -DBUILD_TESTING=OFF
 source install/local_setup.bash
 export ROS_DOMAIN_ID=191 ROS_LOCALHOST_ONLY=1
-ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405
+ros2 launch compliant_controllers_fr3 local.launch.xml assembly:=kwr75b,hand,d405 rviz:=true
 ```
 
 For a mock controller, add `hardware:=mock start_controller:=true`.
 Use `--show-args` for all options. The `component` argument selects
 `model`, `robot`, `accessories` or the default `all`. Start the model
 before the robot if running components separately.
+
+With the KWR75B stationary and unloaded, add `zero:=true` to request one
+software tare after the first wrench sample. Check for `success=True` before
+using force readings. The request times out after 15 s and does not gate
+controller startup. The default is `zero:=false`.
 
 ## Controller and TCP
 

@@ -10,7 +10,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (GroupAction, IncludeLaunchDescription,
                             LogInfo, OpaqueFunction, SetEnvironmentVariable)
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -95,6 +95,14 @@ def view(context):
     rviz_config = Path(value('rviz_config')).expanduser()
     if value('rviz') == 'true' and not rviz_config.is_file():
         raise FileNotFoundError(f'RViz configuration not found: {rviz_config}')
+    if value('description_topic'):
+        prefix = value('tf_prefix')
+        return [rviz_node(rviz_config, [
+            ('/fr3_view/robot_description', value('description_topic')),
+            ('/tf', prefix + '/tf'),
+            ('/tf_static', prefix + '/tf_static'),
+        ])]
+
     model_node = '/robot_state_publisher' if simulation else value('description_node')
     description = get_description(model_node, domain_id)
     urdf = ParameterValue(description, value_type=str)
@@ -117,12 +125,7 @@ def view(context):
                 'rate': 30,
             }], output='screen',
         ),
-        Node(
-            package='rviz2', executable='rviz2', namespace='fr3_view',
-            condition=IfCondition(LaunchConfiguration('rviz')),
-            arguments=['-d', str(rviz_config)],
-            remappings=tf_remaps, output='screen',
-        ),
+        rviz_node(rviz_config, tf_remaps),
     ]
     if not simulation and value('start_camera') == 'true':
         actions.extend(camera_actions(domain_id))
@@ -134,8 +137,20 @@ def view(context):
     return actions
 
 
+def rviz_node(config, remappings):
+    return Node(
+        package='rviz2', executable='rviz2', namespace='fr3_view',
+        condition=IfCondition(LaunchConfiguration('rviz')),
+        arguments=['-d', str(config)],
+        remappings=remappings, output='screen',
+    )
+
+
 def generate_launch_description():
     return LaunchDescription([
-        SetEnvironmentVariable('ROS_LOCALHOST_ONLY', '0'),
+        SetEnvironmentVariable(
+            'ROS_LOCALHOST_ONLY', '0',
+            condition=LaunchConfigurationEquals('description_topic', ''),
+        ),
         OpaqueFunction(function=view),
     ])

@@ -104,7 +104,7 @@ def arm(context):
     return actions + [
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              name='robot_state_publisher', namespace='fr3',
-             parameters=[{'robot_description': description}],
+             parameters=[{'robot_description': description, 'publish_frequency': 100.0}],
              output='screen'),
         Node(package='controller_manager', executable='ros2_control_node', namespace='fr3',
              parameters=[arm_config, {'robot_description': description, 'robot_type': 'fr3',
@@ -116,7 +116,7 @@ def arm(context):
         *([Node(package='joint_state_publisher', executable='joint_state_publisher',
                 namespace='fr3', arguments=[description_path], parameters=[{
                     'source_list': ['arm/joint_states'] + sources,
-                    'rate': 30,
+                    'rate': 100,
                 }], output='screen')] if sources else []),
         Node(package='controller_manager', executable='spawner', namespace='fr3',
              arguments=['joint_state_broadcaster', '-c', '/fr3/controller_manager'], output='screen'),

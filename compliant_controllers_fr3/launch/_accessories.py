@@ -3,6 +3,7 @@
 from compliant_controllers_fr3.models import FT
 from launch import LaunchDescription
 from launch.actions import (
+    ExecuteProcess,
     GroupAction,
     IncludeLaunchDescription,
     OpaqueFunction,
@@ -49,6 +50,14 @@ def setup(context):
                 target_frame=arg('tcp') if arg('tcp') != FT else '',
             )
         )
+        if arg('zero') == 'true':
+            actions.append(ExecuteProcess(
+                name='zero_kwr75b', output='screen',
+                cmd=['timeout', '15s', 'sh', '-c',
+                     'ros2 topic echo /ft_sensor/wrench geometry_msgs/msg/WrenchStamped '
+                     '--qos-reliability best_effort --once >/dev/null && '
+                     'ros2 service call /ft_sensor/zero std_srvs/srv/Trigger'],
+            ))
     if enabled('hand'):
         actions.append(
             include(
