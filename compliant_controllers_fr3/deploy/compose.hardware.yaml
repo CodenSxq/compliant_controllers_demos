@@ -39,8 +39,8 @@ services:
     extends: {file: ../../compliant_controllers_tools/compose.yaml, service: kunwei}
     environment:
       WRENCH_TARGET_FRAME: "${WRENCH_TARGET_FRAME:-}"
-  camera:
-    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: camera}
+  d405:
+    extends: {file: ../../compliant_controllers_tools/compose.yaml, service: d405}
   onrobot:
     extends: {file: ../../compliant_controllers_tools/compose.yaml, service: onrobot}
     environment:

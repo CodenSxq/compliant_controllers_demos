@@ -36,7 +36,10 @@ The USB path identifier may differ from the SDK serial. D405 still accepts
   and `.3-video-index0` and `.3-video-index1` for color. Update the prefix
   if you move the camera to a different USB port.
 
-Run `docker compose up -d camera d435` for both, or specify just one service.
-Use `docker compose stop camera` or `docker compose stop d435` independently.
+Run `docker compose --profile cameras up -d` to start both cameras and
+`docker compose --profile cameras stop` to stop them together.
+For one camera, use `docker compose up -d d405` and `docker compose stop d405`,
+or substitute `d435`. The D405 service was previously named `camera`.
+Stop the old service before upgrading if it is still running.
 View `/camera/d405/color/image_raw` and `/camera/d435/color/image_raw` in
 rqt_image_view. D435 publishes internal camera frames only by default.

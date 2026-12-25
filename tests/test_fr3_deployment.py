@@ -37,7 +37,7 @@ def test_deployment(assembly, tcp):
         ['bash', DEPLOY / 'hardware.bash', assembly.replace('_', ','), 'config', '--format', 'json'], env=env
     )
     services = json.loads(output)['services']
-    aliases = {'kwr75b': 'kunwei', 'd405': 'camera'}
+    aliases = {'kwr75b': 'kunwei'}
     addons = set() if assembly == 'bare' else {aliases.get(k, k) for k in assembly.split('_')}
     assert set(services) == {'model', 'robot'} | addons
     for name, service in services.items():
@@ -46,7 +46,7 @@ def test_deployment(assembly, tcp):
         assert not any(token.endswith(':=') for token in cmd)
         if name in addons:
             package = 'compliant_controllers_fr3' if name == 'hand' else 'compliant_controllers_tools'
-            launch = {'hand': 'franka_hand', 'camera': 'd405'}.get(name, name)
+            launch = {'hand': 'franka_hand'}.get(name, name)
             assert cmd[:4] == ['ros2', 'launch', package, launch + '.launch.xml']
             assert 'hardware:=real' in cmd
             if name != 'hand':
@@ -56,7 +56,7 @@ def test_deployment(assembly, tcp):
             assert f'component:={name}' in cmd
             assert 'tcp:=' + tcp in cmd
             assert 'assembly:=' + assembly in cmd
-        if name == 'camera':
+        if name == 'd405':
             assert service['devices'] == [
                 {'source': f"{env['D405_DEVICE']}-video-index{i}", 'target': f'/dev/video{i}', 'permissions': 'rw'}
                 for i in range(6)
