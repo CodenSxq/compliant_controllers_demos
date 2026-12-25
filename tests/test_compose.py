@@ -125,3 +125,27 @@ def test_fr3_mujoco_workcell(gui):
         assert install['read_only']
         if gui:
             assert install['source'] == '/test/install'
+
+
+@pytest.mark.parametrize('override', [False, True])
+def test_realsense_services(override):
+    path = '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:5:1'
+    env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
+               USER_UID='1001', USER_GID='1001', CAMERA_SERIAL='111', D435_SERIAL='222',
+               D405_DEVICE='/dev/v4l/by-id/test', D435_DEVICE=path)
+    if override:
+        env['D405_SERIAL'] = '333'
+    services = json.loads(subprocess.check_output([
+        'docker', 'compose', '--profile', 'd405', '--profile', 'd435', 'config', '--format', 'json'
+    ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
+    assert set(services) == {'camera', 'd435'}
+    for name, model, serial in [('camera', 'd405', '333' if override else '111'), ('d435', 'd435', '222')]:
+        service = services[name]
+        assert service['image'] == 'compliant-controllers:camera'
+        assert service['command'][3:] == [model + '.launch.xml', 'hardware:=real', 'camera_serial_no:=' + serial]
+        sources = ([f"{env['D405_DEVICE']}-video-index{i}" for i in range(6)] if name == 'camera' else
+                   [f'{path}.{interface}-video-index{i}' for interface, count in [(0, 4), (3, 2)] for i in range(count)])
+        assert service['devices'] == [
+            {'source': source, 'target': f'/dev/video{i}', 'permissions': 'rw'}
+            for i, source in enumerate(sources)
+        ]

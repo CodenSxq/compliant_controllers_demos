@@ -1,4 +1,4 @@
-"""RealSense D405 with an optional mount transform."""
+"""RealSense camera with an optional mount transform."""
 
 from launch import LaunchDescription
 from launch.actions import GroupAction, IncludeLaunchDescription, OpaqueFunction
@@ -18,7 +18,7 @@ def setup(context):
     camera = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(driver),
         launch_arguments={
-            'device_type': 'D405',
+            'device_type': arg('device_type'),
             'serial_no': '_' + serial if serial and serial != 'auto' else "''",
             'camera_name': name,
             'camera_namespace': arg('camera_namespace'),

@@ -1,0 +1,11 @@
+<launch>
+  <arg name="hardware">
+    <choice value="real" />
+  </arg>
+  <arg name="device_type" default="D435" />
+  <arg name="camera_name" default="d435" />
+  <arg name="camera_namespace" default="camera" />
+  <arg name="camera_serial_no" default="auto" />
+  <arg name="mount_frame" default="" />
+  <include file="$(dirname)/_realsense.py" />
+</launch>
