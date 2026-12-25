@@ -25,6 +25,7 @@ def test_deployment(assembly, tcp):
     # Only parse compose files. Do not invoke any hardware launch or create containers.
     env = dict(
         PATH=os.environ['PATH'], HOME=os.environ['HOME'], TCP=tcp,
+        D405_DEVICE='/dev/v4l/by-id/test-camera', VIDEO_GID='987',
         USER_UID='2143',
         USER_GID='3254',
         ROBOT_IP='example.invalid',
@@ -55,10 +56,18 @@ def test_deployment(assembly, tcp):
             assert f'component:={name}' in cmd
             assert 'tcp:=' + tcp in cmd
             assert 'assembly:=' + assembly in cmd
-        if name != 'robotiq':
-            assert not service.get('devices')
-        if name != 'camera':
+        if name == 'camera':
+            assert service['devices'] == [
+                {'source': f"{env['D405_DEVICE']}-video-index{i}", 'target': f'/dev/video{i}', 'permissions': 'rw'}
+                for i in range(6)
+            ]
+            assert env['VIDEO_GID'] in service['group_add']
+            assert service['device_cgroup_rules'] == ['c 189:* rmw']
+            assert any(v['source'] == v['target'] == '/dev/bus/usb' for v in service['volumes'])
+        else:
             assert not service.get('device_cgroup_rules')
+            if name != 'robotiq':
+                assert not service.get('devices')
     assert 'start_controller:=false' in services['robot']['command']
     if 'robotiq' in addons:
         assert services['robotiq']['environment']['TOOL_NAMESPACE'] == 'fr3/robotiq'

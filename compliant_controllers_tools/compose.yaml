@@ -22,7 +22,15 @@ services:
     image: compliant-controllers:camera
     volumes: ["/dev/bus/usb:/dev/bus/usb"]
     device_cgroup_rules: ["c 189:* rmw"]
-    group_add: ["${USB_GID:-46}"]
+    group_add: ["${USB_GID:-46}", "${VIDEO_GID:-44}"]
+    # D405_DEVICE is the /dev/v4l/by-id path without the -video-indexN suffix.
+    devices:
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index0:/dev/video0:rw"
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index1:/dev/video1:rw"
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index2:/dev/video2:rw"
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index3:/dev/video3:rw"
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index4:/dev/video4:rw"
+      - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index5:/dev/video5:rw"
     command: ["ros2", "launch", "compliant_controllers_tools", "d405.launch.xml",
               "hardware:=real", "camera_serial_no:=${CAMERA_SERIAL:-auto}"]
   onrobot:
