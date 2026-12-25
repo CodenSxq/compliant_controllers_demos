@@ -76,6 +76,11 @@ Use `--show-args` for all options. The `component` argument selects
 `model`, `robot`, `accessories` or the default `all`. Start the model
 before the robot if running components separately.
 
+For real hardware, keep the full mounted assembly when another host runs a
+driver. Add `exclude_drivers:=d405` to skip the camera and its mount TF here.
+Use comma-separated driver names for multiple exclusions. The default is
+empty. An explicitly selected `driver` cannot also be excluded.
+
 With the KWR75B stationary and unloaded, add `zero:=true` to request one
 software tare after the first wrench sample. Check for `success=True` before
 using force readings. The request times out after 15 s and does not gate

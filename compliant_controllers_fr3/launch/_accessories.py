@@ -31,14 +31,10 @@ def setup(context):
     def arg(name):
         return LaunchConfiguration(name).perform(context)
 
-    assembly = arg('assembly')
-    tools = assembly.split('_')
-    selected = arg('driver')
-    if selected != 'all' and selected not in tools:
-        raise ValueError(f'{selected} is not mounted on {assembly}')
+    drivers = arg('enabled_drivers').split(',')
 
     def enabled(name):
-        return name in tools and selected in (name, 'all')
+        return name in drivers
 
     actions = []
     if enabled('kwr75b'):

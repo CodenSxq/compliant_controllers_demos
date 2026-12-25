@@ -21,6 +21,7 @@
     <choice value="onrobot" />
     <choice value="robotiq" />
   </arg>
+  <arg name="exclude_drivers" default="" description="Comma-separated accessory drivers to skip on this host" />
   <arg name="com_port" default="/dev/ttyUSB0" />
   <arg name="sensor_host" default="192.168.1.88" />
   <arg name="sensor_port" default="5152" />

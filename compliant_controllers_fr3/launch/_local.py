@@ -163,6 +163,22 @@ def start_with_model(assembly, tcp, mode, arg):
     ]
 
 
+def accessory_drivers(assembly, selected, exclude):
+    names = {'kwr75b', 'hand', 'd405', 'onrobot', 'robotiq'}
+    excluded = {item.strip() for item in exclude.split(',') if item.strip()}
+    unknown = excluded - names
+    if unknown:
+        raise ValueError(f"Unknown exclude_drivers: {', '.join(sorted(unknown))}")
+    drivers = driver_parts(assembly) & names
+    if selected != 'all':
+        if selected in excluded:
+            raise ValueError(f'{selected} is both selected and excluded')
+        if selected not in drivers:
+            raise ValueError(f'{selected} is not mounted on {assembly}')
+        drivers = {selected}
+    return drivers - excluded
+
+
 def setup(context):
     def arg(key):
         return LaunchConfiguration(key).perform(context)
@@ -177,13 +193,11 @@ def setup(context):
         raise ValueError('Set ROS_LOCALHOST_ONLY=1 and use an isolated domain for mock control')
     if tcp not in [FLANGE, *TIPS[assembly]]:
         raise ValueError(f'{tcp} is not a TCP for {assembly}')
-    if (
-        mode == 'real'
-        and component == 'all'
-        and 'onrobot' in driver_parts(assembly)
-        and not arg('onrobot_ip_address')
-    ):
-        raise ValueError('Set onrobot_ip_address for the HEX sensor')
+    drivers = set()
+    if mode == 'real' and component in ('all', 'accessories') and driver_parts(assembly):
+        drivers = accessory_drivers(assembly, arg('driver'), arg('exclude_drivers'))
+        if 'onrobot' in drivers and not arg('onrobot_ip_address'):
+            raise ValueError('Set onrobot_ip_address for the HEX sensor')
     if mode == 'real' and component in ('all', 'robot') and not arg('robot_ip'):
         raise ValueError('Set robot_ip for the real arm')
     if component == 'accessories' and assembly == 'bare':
@@ -223,12 +237,12 @@ def setup(context):
             ]
         else:
             actions.extend(start_with_model(assembly, tcp, mode, arg))
-    if mode == 'real' and component in ('all', 'accessories') and driver_parts(assembly):
+    if drivers:
         actions.append(
             include(
                 'compliant_controllers_fr3',
                 '_accessories.py',
-                assembly=assembly,
+                enabled_drivers=','.join(sorted(drivers)),
                 tcp=tcp,
                 hardware='real',
             )
