@@ -6,16 +6,44 @@ x-service: &service
   ipc: host
   init: true
   stop_signal: SIGINT
-  environment:
+  environment: &ros
     HOME: /tmp
     ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
 x-camera: &camera
   <<: *service
   image: compliant-controllers:camera
-  volumes: ["/dev/bus/usb:/dev/bus/usb"]
+  environment: &images
+    <<: *ros
+    FASTRTPS_DEFAULT_PROFILES_FILE: /sensor_transports.xml
+  volumes:
+    - /dev/bus/usb:/dev/bus/usb
+    - ./config/sensor_transports.xml:/sensor_transports.xml:ro
   device_cgroup_rules: ["c 189:* rmw"]
   group_add: ["${USB_GID:-46}", "${VIDEO_GID:-44}"]
 services:
+  xense:
+    <<: *service
+    profiles: [xense]
+    image: compliant-controllers:xense
+    gpus: all
+    environment:
+      <<: *images
+      NVIDIA_DRIVER_CAPABILITIES: graphics,compute,utility
+      XENSESDK_INFER_DEVICE: gpu
+    group_add: ["${VIDEO_GID:-44}", "${XENSE_USB_GID:-46}"]
+    volumes:
+      - ./config/sensor_transports.xml:/sensor_transports.xml:ro
+      - /run/udev/data:/run/udev/data:ro
+      - /usr/share/vulkan/icd.d/nvidia_icd.json:/etc/vulkan/icd.d/nvidia_icd.json:ro
+    # start-xense.py resolves both capture nodes and USB addresses on every run.
+    devices:
+      - "${XENSE_LEFT_VIDEO:-/dev/xense-left}:${XENSE_LEFT_VIDEO:-/dev/xense-left}:rw"
+      - "${XENSE_RIGHT_VIDEO:-/dev/xense-right}:${XENSE_RIGHT_VIDEO:-/dev/xense-right}:rw"
+      - "${XENSE_LEFT_USB:-/dev/xense-usb-left}:${XENSE_LEFT_USB:-/dev/xense-usb-left}:rw"
+      - "${XENSE_RIGHT_USB:-/dev/xense-usb-right}:${XENSE_RIGHT_USB:-/dev/xense-usb-right}:rw"
+    command: ["ros2", "launch", "xense_tac_driver", "live.launch.py",
+              "left_serial:=${XENSE_LEFT_SERIAL:-}", "right_serial:=${XENSE_RIGHT_SERIAL:-}",
+              "calibrate:=${XENSE_CALIBRATE:-false}"]
   kunwei:
     <<: *service
     profiles: [kwr75b]

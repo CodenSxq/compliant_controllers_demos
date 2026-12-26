@@ -43,3 +43,48 @@ or substitute `d435`. The D405 service was previously named `camera`.
 Stop the old service before upgrading if it is still running.
 View `/camera/d405/color/image_raw` and `/camera/d435/color/image_raw` in
 rqt_image_view. D435 publishes internal camera frames only by default.
+
+## Dual Xense fingertips
+
+Use a sibling [xense_tac_driver checkout](https://github.com/RLCL-EIT/xense_tac_driver/tree/e113408785f08f27a5b1dcc973be347c3267bfa3)
+at the linked revision. Extract the [Linux x86-64 SDK 0.2.0](https://github.com/XenseRobotics/xensesdk-cpp/releases/tag/v_0.2.0)
+outside Git. The build verifies the SDK manifest and uses the local Humble
+base image. Keep the resulting image local because it contains the vendor runtime.
+
+From compliant_controllers_tools, set XENSE_LEFT_SERIAL and XENSE_RIGHT_SERIAL
+in the ignored .env alongside USER_UID, USER_GID and ROS_DOMAIN_ID. Use the
+host video group for VIDEO_GID (default 44). Both USB devices must share a
+permission group. The GPU service needs NVIDIA Container Toolkit, Vulkan,
+Docker Compose with GPU support and host udev records.
+
+```bash
+./build-xense.bash /absolute/path/to/extracted/sdk
+# Keep both fingertips unloaded through startup.
+./start-xense.py --calibrate
+docker compose logs -f xense
+docker compose stop xense
+```
+
+Use the helper for every start, including after replugging. It resolves current
+capture and USB paths from serials, preserves device numbers and recreates just
+the xense service. The two processes use a fresh session reference and publish
+rectify, force, force_norm and force_resultant under /xense/left and /xense/right.
+
+### Joint hardware check
+
+Start the cameras as above. Check for an existing /ft_sensor/wrench publisher
+first. Only run `docker compose up -d kunwei` if the sensor has no active driver.
+Use the same ROS domain, host network and host IPC for the subscriber.
+Run from compliant_controllers_tools with ROS_DOMAIN_ID exported as in .env.
+
+```bash
+docker run --rm -i --network host --ipc host -u "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e ROS_DOMAIN_ID compliant-controllers:xense \
+  python3 -u - < ../tests/check_tools_live.py
+```
+
+The check expects a single publisher for each of eleven topics, two 30 Hz
+color cameras and a common 20-second interval. The camera and Xense publishers
+use a 64 MiB Fast DDS shared memory segment for large images and keep UDPv4
+available. This check covers same-host delivery. It does not qualify remote
+throughput, hardware synchronization or physical force accuracy.
