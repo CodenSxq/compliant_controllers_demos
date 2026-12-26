@@ -70,7 +70,7 @@ def export_driver(spec, dest):
         run('git', 'init', '-q', repo)
         run('git', '-C', repo, 'fetch', '--depth=1', spec['url'], rev)
     run('git', '-C', repo, '-c', 'tar.umask=0002', 'archive', '--format=tar',
-        '-o', dest, rev, 'CMakeLists.txt', 'package.xml', 'launch', 'src')
+        '-o', dest, rev, 'CMakeLists.txt', 'package.xml', 'cmake', 'include', 'launch', 'src')
 
 
 def xense(directory, pins, sdk_archive, install):

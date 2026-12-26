@@ -40,7 +40,7 @@ Keep .deps and the vendor image local. Preparation and image builds both
 verify SHA-256. Move a damaged file aside before preparing again. Images
 retain the pins in /tools-repositories.yaml and installed versions in
 /package-versions.tsv. For driver updates, hash the output of
-`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml launch src`
+`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml cmake include launch src`
 in the driver checkout. Update the digest and revision together.
 
 FR3 deployments with a source-only dependencies directory can still build

@@ -167,6 +167,7 @@ def test_xense_service():
     assert service['network_mode'] == service['ipc'] == 'host'
     assert service['environment']['ROS_DOMAIN_ID'] == '72'
     assert service['environment']['XENSESDK_INFER_DEVICE'] == 'gpu'
+    assert service['command'][:4] == ['ros2', 'launch', 'xense_tac_driver', 'publish.launch.py']
     assert service['command'][4:] == ['left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=true']
     assert service['environment']['XENSE_GROUPS'] == '44,1111'
     assert service['environment']['FASTRTPS_DEFAULT_PROFILES_FILE'] == '/sensor_transports.xml'

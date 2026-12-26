@@ -94,7 +94,7 @@ services:
       - ros2
       - launch
       - xense_tac_driver
-      - live.launch.py
+      - publish.launch.py
       - left_serial:=${XENSE_LEFT_SERIAL:-}
       - right_serial:=${XENSE_RIGHT_SERIAL:-}
       - calibrate:=true
