@@ -158,9 +158,7 @@ def test_realsense_services(override, profile, expected):
 def test_xense_service():
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
                USER_UID='1001', USER_GID='1001', ROS_DOMAIN_ID='72',
-               XENSE_LEFT_SERIAL='LEFT', XENSE_RIGHT_SERIAL='RIGHT',
-               XENSE_LEFT_VIDEO='/dev/video8', XENSE_RIGHT_VIDEO='/dev/video2',
-               XENSE_LEFT_USB='/dev/bus/usb/001/010', XENSE_RIGHT_USB='/dev/bus/usb/002/020')
+               XENSE_LEFT_SERIAL='LEFT', XENSE_RIGHT_SERIAL='RIGHT', XENSE_USB_GID='1111')
     services = json.loads(subprocess.check_output([
         'docker', 'compose', '--profile', 'xense', 'config', '--format', 'json'
     ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
@@ -169,7 +167,13 @@ def test_xense_service():
     assert service['network_mode'] == service['ipc'] == 'host'
     assert service['environment']['ROS_DOMAIN_ID'] == '72'
     assert service['environment']['XENSESDK_INFER_DEVICE'] == 'gpu'
-    assert service['command'][4:] == ['left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=false']
-    devices = service['devices']
-    assert all(d['target'] == d['source'] for d in devices)
-    assert {d['source'] for d in devices} == {v for v in env.values() if v.startswith('/dev/')}
+    assert service['command'][4:] == ['left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=true']
+    assert service['environment']['XENSE_GROUPS'] == '44,1111'
+    assert service['environment']['FASTRTPS_DEFAULT_PROFILES_FILE'] == '/sensor_transports.xml'
+    assert service['cap_drop'] == ['ALL']
+    assert set(service['cap_add']) == {'SETGID', 'SETUID'}
+    assert service['devices'] == [
+        {'source': f'/dev/v4l/by-id/usb-Xense_Robotics_Co_._Ltd._{side}_{side}-video-index0',
+         'target': f'/dev/xense-{side.lower()}', 'permissions': 'rw'}
+        for side in ('LEFT', 'RIGHT')
+    ]

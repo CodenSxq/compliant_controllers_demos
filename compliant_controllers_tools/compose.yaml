@@ -1,4 +1,5 @@
 name: compliant-tools
+
 x-service: &service
   pull_policy: never
   user: "${USER_UID:?Set USER_UID with id -u}:${USER_GID:?Set USER_GID with id -g}"
@@ -9,10 +10,11 @@ x-service: &service
   environment: &ros
     HOME: /tmp
     ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
+
 x-camera: &camera
   <<: *service
   image: compliant-controllers:camera
-  environment: &images
+  environment:
     <<: *ros
     FASTRTPS_DEFAULT_PROFILES_FILE: /sensor_transports.xml
   volumes:
@@ -20,36 +22,15 @@ x-camera: &camera
     - ./config/sensor_transports.xml:/sensor_transports.xml:ro
   device_cgroup_rules: ["c 189:* rmw"]
   group_add: ["${USB_GID:-46}", "${VIDEO_GID:-44}"]
+
 services:
-  xense:
-    <<: *service
-    profiles: [xense]
-    image: compliant-controllers:xense
-    gpus: all
-    environment:
-      <<: *images
-      NVIDIA_DRIVER_CAPABILITIES: graphics,compute,utility
-      XENSESDK_INFER_DEVICE: gpu
-    group_add: ["${VIDEO_GID:-44}", "${XENSE_USB_GID:-46}"]
-    volumes:
-      - ./config/sensor_transports.xml:/sensor_transports.xml:ro
-      - /run/udev/data:/run/udev/data:ro
-      - /usr/share/vulkan/icd.d/nvidia_icd.json:/etc/vulkan/icd.d/nvidia_icd.json:ro
-    # start-xense.py resolves both capture nodes and USB addresses on every run.
-    devices:
-      - "${XENSE_LEFT_VIDEO:-/dev/xense-left}:${XENSE_LEFT_VIDEO:-/dev/xense-left}:rw"
-      - "${XENSE_RIGHT_VIDEO:-/dev/xense-right}:${XENSE_RIGHT_VIDEO:-/dev/xense-right}:rw"
-      - "${XENSE_LEFT_USB:-/dev/xense-usb-left}:${XENSE_LEFT_USB:-/dev/xense-usb-left}:rw"
-      - "${XENSE_RIGHT_USB:-/dev/xense-usb-right}:${XENSE_RIGHT_USB:-/dev/xense-usb-right}:rw"
-    command: ["ros2", "launch", "xense_tac_driver", "live.launch.py",
-              "left_serial:=${XENSE_LEFT_SERIAL:-}", "right_serial:=${XENSE_RIGHT_SERIAL:-}",
-              "calibrate:=${XENSE_CALIBRATE:-false}"]
   kunwei:
     <<: *service
     profiles: [kwr75b]
     image: compliant-controllers:kunwei
     command: ["ros2", "launch", "compliant_controllers_tools", "kunwei.launch.xml",
               "hardware:=real", "host:=${KUNWEI_HOST:-192.168.1.88}", "port:=${KUNWEI_PORT:-5152}"]
+
   d405:
     <<: *camera
     profiles: [d405, cameras]
@@ -63,6 +44,7 @@ services:
       - "${D405_DEVICE:-/dev/v4l/by-id/d405}-video-index5:/dev/video5:rw"
     command: ["ros2", "launch", "compliant_controllers_tools", "d405.launch.xml",
               "hardware:=real", "camera_serial_no:=${D405_SERIAL:-${CAMERA_SERIAL:-auto}}"]
+
   d435:
     <<: *camera
     profiles: [d435, cameras]
@@ -76,12 +58,54 @@ services:
       - {source: "${D435_DEVICE:-/dev/v4l/by-path/d435}.3-video-index1", target: /dev/video5, permissions: rw}
     command: ["ros2", "launch", "compliant_controllers_tools", "d435.launch.xml",
               "hardware:=real", "camera_serial_no:=${D435_SERIAL:-auto}"]
+
+  xense:
+    <<: *service
+    profiles: [xense]
+    image: compliant-controllers:xense
+    gpus: all
+    # Create private video aliases before dropping to the shared tools user.
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      <<: *ros
+      USER_UID: "${USER_UID}"
+      USER_GID: "${USER_GID}"
+      FASTRTPS_DEFAULT_PROFILES_FILE: /sensor_transports.xml
+      NVIDIA_DRIVER_CAPABILITIES: graphics,compute,utility
+      XENSESDK_INFER_DEVICE: gpu
+      XENSE_GROUPS: "${VIDEO_GID:-44},${XENSE_USB_GID:-46}"
+    volumes:
+      - ./config/sensor_transports.xml:/sensor_transports.xml:ro
+      - /run/udev/data:/run/udev/data:ro
+      - /dev/bus/usb:/dev/bus/usb:ro
+      - /usr/share/vulkan/icd.d/nvidia_icd.json:/etc/vulkan/icd.d/nvidia_icd.json:ro
+    device_cgroup_rules: ["c 189:* rw"]
+    devices:
+      - source: /dev/v4l/by-id/usb-Xense_Robotics_Co_._Ltd._${XENSE_LEFT_SERIAL:-missing}_${XENSE_LEFT_SERIAL:-missing}-video-index0
+        target: /dev/xense-left
+        permissions: rw
+      - source: /dev/v4l/by-id/usb-Xense_Robotics_Co_._Ltd._${XENSE_RIGHT_SERIAL:-missing}_${XENSE_RIGHT_SERIAL:-missing}-video-index0
+        target: /dev/xense-right
+        permissions: rw
+    command:
+      - ros2
+      - launch
+      - xense_tac_driver
+      - live.launch.py
+      - left_serial:=${XENSE_LEFT_SERIAL:-}
+      - right_serial:=${XENSE_RIGHT_SERIAL:-}
+      - calibrate:=true
+
   onrobot:
     <<: *service
     profiles: [onrobot]
     image: compliant-controllers:onrobot
     command: ["ros2", "launch", "compliant_controllers_tools", "onrobot.launch.xml",
               "hardware:=real", "ip_address:=${ONROBOT_IP:-}", "port:=${ONROBOT_PORT:-49152}"]
+
   robotiq:
     <<: *service
     profiles: [robotiq]

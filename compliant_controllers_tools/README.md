@@ -53,22 +53,31 @@ base image. Keep the resulting image local because it contains the vendor runtim
 
 From compliant_controllers_tools, set XENSE_LEFT_SERIAL and XENSE_RIGHT_SERIAL
 in the ignored .env alongside USER_UID, USER_GID and ROS_DOMAIN_ID. Use the
-host video group for VIDEO_GID (default 44). Both USB devices must share a
-permission group. The GPU service needs NVIDIA Container Toolkit, Vulkan,
+host video group for VIDEO_GID (default 44). Set XENSE_USB_GID to the numeric
+group owning the Xense USB devices (for example, `getent group xense | cut -d: -f3`).
+Both USB devices must share that group. The GPU service needs NVIDIA Container Toolkit, Vulkan,
 Docker Compose with GPU support and host udev records.
 
 ```bash
 ./build-xense.bash /absolute/path/to/extracted/sdk
 # Keep both fingertips unloaded through startup.
-./start-xense.py --calibrate
+docker compose up -d xense
 docker compose logs -f xense
 docker compose stop xense
 ```
 
-Use the helper for every start, including after replugging. It resolves current
-capture and USB paths from serials, preserves device numbers and recreates just
-the xense service. The two processes use a fresh session reference and publish
-rectify, force, force_norm and force_resultant under /xense/left and /xense/right.
+Each process warms up for 30 SDK reads and automatically calibrates once
+on startup. Keep the fingers unloaded until both session calibration messages
+appear. Starting an already running service leaves the reference unchanged.
+Use `docker compose restart xense` to warm up and calibrate again.
+
+Compose maps the two OG capture interfaces by their serial-based V4L2 by-id
+paths. A restricted entrypoint creates matching video aliases inside the
+container, then switches to USER_UID and USER_GID before launching ROS.
+USB bus access uses the host device permissions. After replugging, use
+`docker compose up -d --force-recreate xense` to refresh the mappings.
+The two processes publish rectify, force, force_norm and force_resultant
+under /xense/left and /xense/right.
 
 ### Joint hardware check
 
