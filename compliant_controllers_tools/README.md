@@ -13,16 +13,42 @@ A mismatched frame stops the command. Select the TCP at bringup.
 The gains persist. Use `--reset --send` to restore the configured initial gains
 at the current pose.
 
-## Local RealSense cameras
+## Build local sensor images
 
-Build the shared `camera` target from the repository root with the existing
-dependencies directory (`DEPS`).
+[repositories.yaml](repositories.yaml) pins the shared D405/D435 Debian packages
+(Jammy amd64), Xense driver commit and SDK archive. Install Python 3 with
+PyYAML, Git, curl and dpkg. With the Humble base image available locally,
+run from the repository root.
 
 ```bash
-docker build --build-context "dependencies=$DEPS" --target camera \
-  -f compliant_controllers_tools/Dockerfile -t compliant-controllers:camera .
-cd compliant_controllers_tools
+TOOLS=compliant_controllers_tools
+python3 "$TOOLS/scripts/prepare.py"
+for target in camera xense; do
+  docker build --network none --build-context "dependencies=$PWD/$TOOLS/.deps" \
+    --target "$target" -f "$TOOLS/Dockerfile" -t "compliant-controllers:$target" .
+done
+cd "$TOOLS"
 ```
+
+Use `--target camera` or `--target xense` on the preparation command for one
+image and build only that target. Use `--sdk-archive /path/to/sdk.tar.gz`
+for an existing vendor archive. The script exports the pinned Git object
+from a sibling xense_tac_driver checkout if available, otherwise it fetches
+that commit without modifying the checkout.
+
+Keep .deps and the vendor image local. Preparation and image builds both
+verify SHA-256. Move a damaged file aside before preparing again. Images
+retain the pins in /tools-repositories.yaml and installed versions in
+/package-versions.tsv. For driver updates, hash the output of
+`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml launch src`
+in the driver checkout. Update the digest and revision together.
+
+FR3 deployments with a source-only dependencies directory can still build
+the camera target online. It retrieves the same pinned packages when
+debs/camera is absent. Prepopulate that directory with
+`python3 scripts/prepare.py "$DEPS" --target camera` for offline use.
+
+## Local RealSense cameras
 
 Set `USER_UID`, `USER_GID` and the viewer's `ROS_DOMAIN_ID` in the local
 `.env`. Use `rs-enumerate-devices -s` for `D405_SERIAL` and `D435_SERIAL`.
@@ -46,11 +72,6 @@ rqt_image_view. D435 publishes internal camera frames only by default.
 
 ## Dual Xense fingertips
 
-Use a sibling [xense_tac_driver checkout](https://github.com/RLCL-EIT/xense_tac_driver/tree/e113408785f08f27a5b1dcc973be347c3267bfa3)
-at the linked revision. Extract the [Linux x86-64 SDK 0.2.0](https://github.com/XenseRobotics/xensesdk-cpp/releases/tag/v_0.2.0)
-outside Git. The build verifies the SDK manifest and uses the local Humble
-base image. Keep the resulting image local because it contains the vendor runtime.
-
 From compliant_controllers_tools, set XENSE_LEFT_SERIAL and XENSE_RIGHT_SERIAL
 in the ignored .env alongside USER_UID, USER_GID and ROS_DOMAIN_ID. Use the
 host video group for VIDEO_GID (default 44). Set XENSE_USB_GID to the numeric
@@ -59,7 +80,6 @@ Both USB devices must share that group. The GPU service needs NVIDIA Container T
 Docker Compose with GPU support and host udev records.
 
 ```bash
-./build-xense.bash /absolute/path/to/extracted/sdk
 # Keep both fingertips unloaded through startup.
 docker compose up -d xense
 docker compose logs -f xense

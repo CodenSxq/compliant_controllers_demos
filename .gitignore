@@ -7,3 +7,6 @@ __pycache__
 # Machine-specific Compose overrides
 /compliant_controllers_fr3/mujoco/compose.local.yaml
 /examples/spacemouse_teleop/compose.local.yaml
+
+# Local driver and vendor archives
+/compliant_controllers_tools/.deps/

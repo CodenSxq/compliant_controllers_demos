@@ -16,16 +16,11 @@ ENTRYPOINT ["/tool-entrypoint"]
 CMD ["ros2", "pkg", "list"]
 
 FROM base AS xense
-# Only copy verified SDK files, excluding any local calibration or recordings.
-RUN --mount=from=xense_sdk,target=/sdk cd /sdk \
-    && echo 'c71f22c8a9986d09a5cb21556cc9a486563ee4eadfe3567d8e2fc398b06fd8b5  SHA256SUMS' | sha256sum -c - \
-    && sha256sum -c SHA256SUMS && test "$(cat VERSION)" = 0.2.0 \
-    && mkdir /opt/xensesdk \
-    && awk '$2 ~ /^(assets|env|include|lib)\// || $2 == "VERSION" {print $2}' SHA256SUMS \
-       | xargs cp --parents -t /opt/xensesdk
-COPY --from=xense_driver CMakeLists.txt package.xml src/xense_tac_driver/
-COPY --from=xense_driver src src/xense_tac_driver/src
-COPY --from=xense_driver launch src/xense_tac_driver/launch
+RUN --mount=from=dependencies,target=/deps \
+    --mount=type=bind,source=compliant_controllers_tools/repositories.yaml,target=/tools/repositories.yaml \
+    --mount=type=bind,source=compliant_controllers_tools/scripts/prepare.py,target=/tools/scripts/prepare.py \
+    python3 /tools/scripts/prepare.py /deps --install xense \
+    && cp /tools/repositories.yaml /tools-repositories.yaml
 RUN source /opt/ros/humble/setup.bash && colcon build --packages-select xense_tac_driver \
     --cmake-args -DXenseSDK_DIR=/opt/xensesdk/lib/cmake/XenseSDK -DCMAKE_BUILD_TYPE=Release
 COPY compliant_controllers_tools/docker/xense-entrypoint.bash /xense-entrypoint
@@ -71,9 +66,10 @@ RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.
 
 FROM base AS camera
 RUN --mount=from=dependencies,target=/deps \
-    if [ -d /deps/debs/camera ]; then dpkg -i /deps/debs/camera/*.deb; else \
-    apt-get update && apt-get install -y --no-install-recommends ros-humble-realsense2-camera \
-    && rm -rf /var/lib/apt/lists/*; fi
+    --mount=type=bind,source=compliant_controllers_tools/repositories.yaml,target=/tools/repositories.yaml \
+    --mount=type=bind,source=compliant_controllers_tools/scripts/prepare.py,target=/tools/scripts/prepare.py \
+    python3 /tools/scripts/prepare.py /deps --install camera \
+    && cp /tools/repositories.yaml /tools-repositories.yaml
 RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py
 
 # Model assets only. Driver containers are built separately.

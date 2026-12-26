@@ -11,3 +11,4 @@
 !compliant_controllers_tools/compliant_controllers_tools/**
 !compliant_controllers_tools/docker/install-fzi.bash
 !compliant_controllers_tools/docker/xense-entrypoint.bash
+!compliant_controllers_tools/repositories.yaml

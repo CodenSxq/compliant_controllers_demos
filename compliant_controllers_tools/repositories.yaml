@@ -1,0 +1,36 @@
+# Local Humble tools, Ubuntu Jammy amd64. Both RealSense models use this stack.
+packages:
+  ros-humble-realsense2-camera:
+    version: 4.59.2-1jammy.20261116.194334
+    pool: https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu/pool/main/r/ros-humble-realsense2-camera
+    sha256: 0acc4888f69d53a94d1672e48718adde6c09ec80a11f64e886d77683bcd86c9e
+  ros-humble-realsense2-camera-msgs:
+    version: 4.59.2-1jammy.20261116.182445
+    pool: https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu/pool/main/r/ros-humble-realsense2-camera-msgs
+    sha256: 7f4a7360a2f576430554614d90c41c9aed7f6bd271d4b8758ca12c9c165436ec
+  ros-humble-librealsense2:
+    version: 2.59.2-1jammy.20261116.181917
+    pool: https://mirrors.tuna.tsinghua.edu.cn/ros2/ubuntu/pool/main/r/ros-humble-librealsense2
+    sha256: 2e1bb190dd8e259084d4857384577a6d369acd5b83aa4c5705dfaeb95e722e33
+  libglfw3:
+    version: 3.3.6-1
+    pool: https://mirrors.tuna.tsinghua.edu.cn/ubuntu/pool/universe/g/glfw3
+    sha256: a7fe08d4ded1c376e8b008fdeef220b8a0335258a05c542982424cdb43b61af3
+  libglfw3-dev:
+    version: 3.3.6-1
+    pool: https://mirrors.tuna.tsinghua.edu.cn/ubuntu/pool/universe/g/glfw3
+    sha256: 2b2a68725a34dd69bcce045282806f1d1ffa6c43376aa1023058683f51a31b02
+
+repositories:
+  xense_tac_driver:
+    type: git
+    url: https://github.com/RLCL-EIT/xense_tac_driver.git
+    version: 4982da68c2498ea6e316777576ef5031257e89fb
+    # git archive over the four build inputs listed in scripts/prepare.py
+    sha256: c4d31da8bf09053585455cd6c488d89c998701684182e525acc4b326c262df6b
+
+sdks:
+  xensesdk-cpp:
+    version: 0.2.0
+    url: https://github.com/XenseRobotics/xensesdk-cpp/releases/download/v_{version}/xensesdk-cpp-sdk-{version}-x86_64-unknown-linux-gnu.tar.gz
+    sha256: 11fe3bee957b6836b441dca3ac93572e51c47619f2fb6202990cc25ca2803766
