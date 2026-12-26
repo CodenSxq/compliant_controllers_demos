@@ -28,7 +28,7 @@ def main():
         assert stamp > 0 and (not history or stamp > history[-1]), (topic, stamp)
         frame = msg.header.frame_id
         if topic.startswith('/xense/'):
-            assert frame == f'xense_{topic.split("/")[2]}_link', frame
+            assert frame == f'{topic.split("/")[2]}_xense', frame
         if isinstance(msg, WrenchStamped):
             f, t = msg.wrench.force, msg.wrench.torque
             assert all(map(math.isfinite, (f.x, f.y, f.z, t.x, t.y, t.z))), topic

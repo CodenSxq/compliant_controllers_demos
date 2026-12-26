@@ -40,7 +40,7 @@ Keep .deps and the vendor image local. Preparation and image builds both
 verify SHA-256. Move a damaged file aside before preparing again. Images
 retain the pins in /tools-repositories.yaml and installed versions in
 /package-versions.tsv. For driver updates, hash the output of
-`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml cmake include launch src`
+`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml cmake include launch meshes rviz src urdf`
 in the driver checkout. Update the digest and revision together.
 
 FR3 deployments with a source-only dependencies directory can still build
@@ -97,7 +97,11 @@ container, then switches to USER_UID and USER_GID before launching ROS.
 USB bus access uses the host device permissions. After replugging, use
 `docker compose up -d --force-recreate xense` to refresh the mappings.
 The two processes publish rectify, force, force_norm and force_resultant
-under /xense/left and /xense/right.
+under /xense/left and /xense/right with body frames `left_xense` and
+`right_xense`. In a graphical ROS shell with the same domain and the
+driver installed, run `ros2 launch xense_tac_driver visualize.launch.py`
+to view both images and a fixed pair of G1-WS models. The preview uses
+isolated TF topics and does not start another capture session.
 
 ### Joint hardware check
 
