@@ -48,6 +48,21 @@ the camera target online. It retrieves the same pinned packages when
 debs/camera is absent. Prepopulate that directory with
 `python3 scripts/prepare.py "$DEPS" --target camera` for offline use.
 
+## Wired DDS for RealSense and Xense
+
+Set `ROBOT_DDS_IP` in this directory's `.env` to the **local** IPv4 address
+of the connected Ethernet adapter, for example `ROBOT_DDS_IP=192.168.1.25`.
+Check it with `ip -br -4 addr`. Run `docker compose up -d d405 d435 xense`
+to apply the setting to all three sensors, or name only the services you use.
+The startup script runs inside the existing Humble images with Python and
+`psutil`. An invalid address, a disconnected link or a wireless adapter
+stops startup. Leaving the value empty preserves unrestricted UDP discovery.
+
+Fast DDS uses the selected address for UDPv4 and retains the 64 MiB shared
+memory transport. Traffic addressed to the same host can traverse loopback.
+Recreate affected services after changing the adapter or IP. Other tools
+and separately launched subscribers have their own DDS settings.
+
 ## Local RealSense cameras
 
 Set `USER_UID`, `USER_GID` and the viewer's `ROS_DOMAIN_ID` in the local

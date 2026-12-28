@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -158,6 +159,40 @@ def test_realsense_services(override, profile, expected, path):
         ]
 
 
+def test_wired_sensor_services():
+    env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
+               USER_UID='1001', USER_GID='1001', ROBOT_DDS_IP='192.0.2.10')
+    services = json.loads(subprocess.check_output([
+        'docker', 'compose', '--profile', '*', 'config', '--format', 'json'
+    ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
+    for name, service in services.items():
+        if name not in ('d405', 'd435', 'xense'):
+            assert 'ROBOT_DDS_IP' not in service['environment']
+            continue
+        entry = '/xense-entrypoint' if name == 'xense' else '/tool-entrypoint'
+        assert service['entrypoint'] == [entry, 'python3', '/sensor_dds.py']
+        assert service['environment']['ROBOT_DDS_IP'] == env['ROBOT_DDS_IP']
+        mounts = {v['target'] for v in service['volumes'] if v.get('read_only')}
+        assert {'/sensor_dds.py', '/sensor_transports.xml'} <= mounts
+
+
+@pytest.mark.parametrize('address', ['', '192.0.2.10'])
+def test_sensor_profile(monkeypatch, tmp_path, address):
+    tools = ROOT / 'compliant_controllers_tools'
+    monkeypatch.syspath_prepend(str(tools / 'docker'))
+    import sensor_dds
+
+    monkeypatch.setattr(sensor_dds, 'wired_address', lambda value: value)
+    output = tmp_path / 'profile.xml'
+    sensor_dds.configure(tools / 'config/sensor_transports.xml', output, address)
+    profile = ET.parse(output)
+    assert profile.findtext('.//{*}segment_size') == '67108864'
+    assert profile.findtext('.//{*}useBuiltinTransports') == 'false'
+    udp = profile.find(".//{*}transport_descriptor[{*}type='UDPv4']")
+    assert [a.text for a in udp.findall('{*}interfaceWhiteList/{*}address')] == (
+        [address] if address else [])
+
+
 def test_xense_service():
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
                USER_UID='1001', USER_GID='1001', ROS_DOMAIN_ID='72',
@@ -173,7 +208,7 @@ def test_xense_service():
     assert service['command'][:4] == ['ros2', 'launch', 'xense_tac_driver', 'publish.launch.py']
     assert service['command'][4:] == ['left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=true']
     assert service['environment']['XENSE_GROUPS'] == '44,1111'
-    assert service['environment']['FASTRTPS_DEFAULT_PROFILES_FILE'] == '/sensor_transports.xml'
+    assert service['environment']['FASTRTPS_DEFAULT_PROFILES_FILE'] == '/tmp/sensor_transports.xml'
     assert service['cap_drop'] == ['ALL']
     assert set(service['cap_add']) == {'SETGID', 'SETUID'}
     assert service['devices'] == [

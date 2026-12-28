@@ -11,13 +11,18 @@ x-service: &service
     HOME: /tmp
     ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-11}"
 
+x-sensor-env: &sensor-env
+  <<: *ros
+  ROBOT_DDS_IP: "${ROBOT_DDS_IP:-}"
+  FASTRTPS_DEFAULT_PROFILES_FILE: /tmp/sensor_transports.xml
+
 x-camera: &camera
   <<: *service
   image: compliant-controllers:camera
-  environment:
-    <<: *ros
-    FASTRTPS_DEFAULT_PROFILES_FILE: /sensor_transports.xml
+  entrypoint: ["/tool-entrypoint", "python3", "/sensor_dds.py"]
+  environment: *sensor-env
   volumes:
+    - ./docker/sensor_dds.py:/sensor_dds.py:ro
     - /dev/bus/usb:/dev/bus/usb
     - ./config/sensor_transports.xml:/sensor_transports.xml:ro
   device_cgroup_rules: ["c 189:* rmw"]
@@ -63,6 +68,7 @@ services:
     <<: *service
     profiles: [xense]
     image: compliant-controllers:xense
+    entrypoint: ["/xense-entrypoint", "python3", "/sensor_dds.py"]
     gpus: all
     # Create private video aliases before dropping to the shared tools user.
     user: "0:0"
@@ -70,14 +76,14 @@ services:
     cap_add: [SETUID, SETGID]
     security_opt: ["no-new-privileges:true"]
     environment:
-      <<: *ros
+      <<: *sensor-env
       USER_UID: "${USER_UID}"
       USER_GID: "${USER_GID}"
-      FASTRTPS_DEFAULT_PROFILES_FILE: /sensor_transports.xml
       NVIDIA_DRIVER_CAPABILITIES: graphics,compute,utility
       XENSESDK_INFER_DEVICE: gpu
       XENSE_GROUPS: "${VIDEO_GID:-44},${XENSE_USB_GID:-46}"
     volumes:
+      - ./docker/sensor_dds.py:/sensor_dds.py:ro
       - ./config/sensor_transports.xml:/sensor_transports.xml:ro
       - /run/udev/data:/run/udev/data:ro
       - /dev/bus/usb:/dev/bus/usb:ro
