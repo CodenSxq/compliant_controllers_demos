@@ -56,7 +56,24 @@ The USB path identifier may differ from the SDK serial. D405 still accepts
 `CAMERA_SERIAL` when `D405_SERIAL` is unset.
 
 - Set `D405_DEVICE` to its `/dev/v4l/by-id/` path without `-video-indexN`.
-- For D435/D435i, inspect `ls -l /dev/v4l/by-path/`. Set `D435_DEVICE` to
+- For D435i (USB `8086:0b3a`), install the rule below to keep the same
+  device prefix across USB ports. Run once per host from this directory
+  with the D435i connected and its camera service stopped.
+
+  ```bash
+  sudo install -m 0644 udev/99-realsense-d435i.rules /etc/udev/rules.d/
+  sudo udevadm control --reload-rules
+  sudo udevadm trigger --settle --subsystem-match=video4linux --property-match=ID_MODEL_ID=0b3a
+  ls -l /dev/realsense/d435i-*
+  ```
+
+  Set `D435_DEVICE=/dev/realsense/d435i-<USB_SERIAL>` in `.env`, using
+  the prefix before `.0-video-index0` in the listing. Keep the SDK serial
+  in `D435_SERIAL`. The rule distinguishes the two interfaces that reuse
+  indices 0 and 1. Expect six distinct video nodes per camera. After
+  reconnecting, use `docker compose up -d --force-recreate d435` to refresh
+  the container's device mappings.
+- For D435 or D435i without the rule, inspect `ls -l /dev/v4l/by-path/`. Set `D435_DEVICE` to
   the common prefix, e.g. `/dev/v4l/by-path/pci-0000:00:14.0-usb-0:5:1`.
   Verify suffixes `.0-video-index0` through `.0-video-index3` for depth
   and `.3-video-index0` and `.3-video-index1` for color. Update the prefix

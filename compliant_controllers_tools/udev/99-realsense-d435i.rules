@@ -1,0 +1,12 @@
+# Keep the interface suffixes used by the D435 service in compose.yaml.
+ACTION!="add|change", GOTO="compliant_d435i_end"
+SUBSYSTEM!="video4linux", GOTO="compliant_d435i_end"
+KERNEL!="video[0-9]*", GOTO="compliant_d435i_end"
+ENV{ID_VENDOR_ID}!="8086", GOTO="compliant_d435i_end"
+ENV{ID_MODEL_ID}!="0b3a", GOTO="compliant_d435i_end"
+ENV{ID_SERIAL_SHORT}!="?*", GOTO="compliant_d435i_end"
+
+ENV{ID_USB_INTERFACE_NUM}=="00", ATTR{index}=="[0-3]", SYMLINK+="realsense/d435i-$env{ID_SERIAL_SHORT}.0-video-index$attr{index}"
+ENV{ID_USB_INTERFACE_NUM}=="03", ATTR{index}=="[01]", SYMLINK+="realsense/d435i-$env{ID_SERIAL_SHORT}.3-video-index$attr{index}"
+
+LABEL="compliant_d435i_end"

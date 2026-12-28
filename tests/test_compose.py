@@ -131,8 +131,11 @@ def test_fr3_mujoco_workcell(gui):
 @pytest.mark.parametrize('profile, expected', [
     ('d405', {'d405'}), ('d435', {'d435'}), ('cameras', {'d405', 'd435'}),
 ])
-def test_realsense_services(override, profile, expected):
-    path = '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:5:1'
+@pytest.mark.parametrize('path', [
+    '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:5:1',
+    '/dev/realsense/d435i-123456789012',
+])
+def test_realsense_services(override, profile, expected, path):
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
                USER_UID='1001', USER_GID='1001', CAMERA_SERIAL='111', D435_SERIAL='222',
                D405_DEVICE='/dev/v4l/by-id/test', D435_DEVICE=path)
