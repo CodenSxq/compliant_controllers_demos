@@ -50,8 +50,8 @@ debs/camera is absent. Prepopulate that directory with
 
 ## Wired DDS for RealSense and Xense
 
-Set `ROBOT_DDS_IP` in this directory's `.env` to the **local** IPv4 address
-of the connected Ethernet adapter, for example `ROBOT_DDS_IP=192.168.1.25`.
+Set `DDS_IP` in this directory's `.env` to the **local** IPv4 address
+of the connected Ethernet adapter, for example `DDS_IP=192.168.1.25`.
 Check it with `ip -br -4 addr`. Run `docker compose up -d d405 d435 xense`
 to apply the setting to all three sensors, or name only the services you use.
 The startup script runs inside the existing Humble images with Python and

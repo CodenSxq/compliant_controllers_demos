@@ -13,7 +13,7 @@ x-service: &service
 
 x-sensor-env: &sensor-env
   <<: *ros
-  ROBOT_DDS_IP: "${ROBOT_DDS_IP:-}"
+  DDS_IP: "${DDS_IP:-}"
   FASTRTPS_DEFAULT_PROFILES_FILE: /tmp/sensor_transports.xml
 
 x-camera: &camera

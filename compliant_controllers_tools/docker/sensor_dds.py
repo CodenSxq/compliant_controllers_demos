@@ -41,7 +41,7 @@ def configure(template, output, address):
 if __name__ == '__main__':
     try:
         configure('/sensor_transports.xml', os.environ['FASTRTPS_DEFAULT_PROFILES_FILE'],
-                  os.environ.get('ROBOT_DDS_IP'))
+                  os.environ.get('DDS_IP'))
     except (ValueError, OSError, ET.ParseError) as exc:
-        sys.exit(f'Sensor DDS setup failed (ROBOT_DDS_IP): {exc}')
+        sys.exit(f'Sensor DDS setup failed (DDS_IP): {exc}')
     os.execvp(sys.argv[1], sys.argv[1:])

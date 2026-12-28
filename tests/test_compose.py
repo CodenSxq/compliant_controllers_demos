@@ -161,17 +161,17 @@ def test_realsense_services(override, profile, expected, path):
 
 def test_wired_sensor_services():
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
-               USER_UID='1001', USER_GID='1001', ROBOT_DDS_IP='192.0.2.10')
+               USER_UID='1001', USER_GID='1001', DDS_IP='192.0.2.10')
     services = json.loads(subprocess.check_output([
         'docker', 'compose', '--profile', '*', 'config', '--format', 'json'
     ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
     for name, service in services.items():
         if name not in ('d405', 'd435', 'xense'):
-            assert 'ROBOT_DDS_IP' not in service['environment']
+            assert 'DDS_IP' not in service['environment']
             continue
         entry = '/xense-entrypoint' if name == 'xense' else '/tool-entrypoint'
         assert service['entrypoint'] == [entry, 'python3', '/sensor_dds.py']
-        assert service['environment']['ROBOT_DDS_IP'] == env['ROBOT_DDS_IP']
+        assert service['environment']['DDS_IP'] == env['DDS_IP']
         mounts = {v['target'] for v in service['volumes'] if v.get('read_only')}
         assert {'/sensor_dds.py', '/sensor_transports.xml'} <= mounts
 
