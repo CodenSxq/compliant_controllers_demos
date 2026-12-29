@@ -13,6 +13,7 @@ PACKAGES = {
     'tool_changer': ['tool_change_interfaces', 'tool_change_manager'],
     'manipulation_pipeline': ['manipulation_pipeline_interfaces'],
     'realsense-ros': ['realsense2_description'],
+    'ros2_controllers': ['parallel_gripper_controller'],
     'ros2_net_ft_driver': ['net_ft_description'],
     'ros2_robotiq_gripper': ['robotiq_description', 'robotiq_driver', 'robotiq_controllers'],
 }

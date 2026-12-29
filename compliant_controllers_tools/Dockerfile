@@ -1,5 +1,7 @@
 ARG BASE_IMAGE=compliant-controllers:humble-desktop-full
 ARG ROBOTIQ_BASE_IMAGE=ros:humble-ros-core
+ARG ROBOTIQ_BUILD_IMAGE=robotiq-sdk
+ARG ROBOTIQ_RUNTIME_IMAGE=robotiq-runtime
 FROM ${BASE_IMAGE} AS base
 USER root
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
@@ -46,10 +48,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-joint-state-broadcaster ros-humble-xacro \
     ros-humble-launch-ros ros-humble-launch-xml && rm -rf /var/lib/apt/lists/*
 
-FROM robotiq-runtime AS robotiq-build
+FROM robotiq-runtime AS robotiq-sdk
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential cmake python3-colcon-common-extensions ros-humble-ament-cmake
+
+# Override the two image args for offline builds with local Humble images.
+FROM ${ROBOTIQ_BUILD_IMAGE} AS robotiq-build
+USER root
+SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
+WORKDIR /tools_ws
 COPY compliant_controllers_tools/ src/compliant_controllers_tools/
+COPY --from=dependencies parallel_gripper_controller src/parallel_gripper_controller
 COPY --from=dependencies robotiq_description src/robotiq_description
 COPY --from=dependencies serial src/serial
 COPY --from=dependencies robotiq_driver src/robotiq_driver
@@ -57,7 +66,8 @@ COPY --from=dependencies robotiq_controllers src/robotiq_controllers
 RUN source /opt/ros/humble/setup.bash && colcon build --merge-install \
     --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 
-FROM robotiq-runtime AS robotiq
+FROM ${ROBOTIQ_RUNTIME_IMAGE} AS robotiq
+WORKDIR /tools_ws
 COPY --from=robotiq-build /tools_ws/install/ install/
 COPY compliant_controllers_tools/entrypoint.sh /tool-entrypoint
 ENTRYPOINT ["/tool-entrypoint"]
