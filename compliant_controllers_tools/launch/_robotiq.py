@@ -28,11 +28,21 @@ def gripper_config(namespace, com_port, mock, parallel=False):
         mappings={'use_fake_hardware': str(mock).lower(), 'com_port': com_port},
     ).toxml()
     params = yaml.safe_load((share / 'config/robotiq_controllers.yaml').read_text())
+    key = 'robotiq_gripper_controller'
+    manager = params['controller_manager']['ros__parameters']
+    official = manager[key]['type'] == 'robotiq_controllers/GripperActionController'
+    if official:
+        # This standalone launch only spawns the gripper, activation and joint
+        # state controllers. Drop the vendor launch's unresolved substitutions.
+        for name in ('robotiq_normalized_position_broadcaster', 'robotiq_gripper_status_broadcaster'):
+            manager.pop(name, None)
+            params.pop(name, None)
+        if not parallel:
+            manager[key]['type'] = 'position_controllers/GripperActionController'
+            params[key]['ros__parameters'] = {'joint': JOINT}
     if parallel:
-        key = 'robotiq_gripper_controller'
-        params['controller_manager']['ros__parameters'][key]['type'] = (
-            'parallel_gripper_action_controller/GripperActionController'
-        )
+        if not official:
+            manager[key]['type'] = 'parallel_gripper_action_controller/GripperActionController'
         # Match the 2F-85 driver's 100% speed and 50% force defaults.
         params[key]['ros__parameters'] = {
             'joint': JOINT,
@@ -41,6 +51,13 @@ def gripper_config(namespace, com_port, mock, parallel=False):
             'max_velocity': 0.15,
             'max_effort': 117.5,
         }
+        if official:
+            # Humble cannot infer the profile from the robot description.
+            # GenericSystem has no object_status, unlike the serial driver.
+            params[key]['ros__parameters'].update(
+                gripper_profile='2f_85', gripper_closed_position=0.7929,
+                goal_tolerance=0.02, use_object_status=not mock, allow_stalling=not mock,
+            )
     if mock:
         # Start open like the simulator preview, keeping the driver's closed limit.
         robot = ET.fromstring(description)
@@ -54,11 +71,12 @@ def gripper_config(namespace, com_port, mock, parallel=False):
         if parallel:
             # GenericSystem mirrors commands to these test-only state interfaces.
             for name in (SPEED, FORCE):
-                ET.SubElement(joint, 'command_interface', name=name)
+                if joint.find(f"command_interface[@name='{name}']") is None:
+                    ET.SubElement(joint, 'command_interface', name=name)
                 ET.SubElement(joint, 'state_interface', name=name)
         description = ET.tostring(robot, encoding='unicode')
         # The activation controller requires the serial driver's GPIO interfaces.
-        del params['controller_manager']['ros__parameters']['robotiq_activation_controller']
+        del manager['robotiq_activation_controller']
         del params['robotiq_activation_controller']
     return description, {prefix_namespace(namespace, name): cfg for name, cfg in params.items()}
 

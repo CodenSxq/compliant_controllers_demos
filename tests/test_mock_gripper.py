@@ -51,7 +51,13 @@ def check_active(node, namespace, parallel):
         time.sleep(0.1)
 
     gripper = next(c for c in controllers if c.name == CONTROLLER)
-    plugin = 'parallel_gripper_action_controller' if parallel else 'position_controllers'
+    plugin = 'position_controllers'
+    if parallel:
+        share = Path(get_package_share_directory('robotiq_description'))
+        plugin = (
+            'robotiq_controllers' if (share / 'config/robotiq_controllers.humble.yaml').is_file()
+            else 'parallel_gripper_action_controller'
+        )
     assert gripper.type == plugin + '/GripperActionController'
     interfaces = ['position'] + (LIMITS if parallel else [])
     assert sorted(gripper.claimed_interfaces) == sorted(f'{JOINT}/{i}' for i in interfaces)
@@ -128,7 +134,22 @@ def exercise(node, namespace, mode):
         ]
         values.clear()
         until(node, lambda: [values.get(k) for k in ['position', *LIMITS]] == pytest.approx(expected))
-        print('reached, observed', [values[k] for k in ['position', *LIMITS]])
+        print('reached, observed', [values[k] for k in ['position', *LIMITS]],
+              'result effort', list(result.state.effort))
+
+    if parallel:
+        # Characterize raw Action validation separately from driver clamping.
+        # These probes must stay in the disconnected GenericSystem test.
+        for speed, force in [(-0.1, 236.0), (float('inf'), float('nan'))]:
+            goal = action.Goal()
+            goal.command.name = [JOINT]
+            goal.command.position = [0.0]
+            goal.command.velocity = [speed]
+            goal.command.effort = [force]
+            handle = wait(node, client.send_goal_async(goal))
+            print('invalid limits', speed, force, 'accepted', handle.accepted)
+            if handle.accepted:
+                wait(node, handle.get_result_async())
 
 
 def test_parallel_requires_mock():

@@ -1,0 +1,38 @@
+# Offline experiment. Build with scripts/build-robotiq-official.bash.
+FROM compliant-controllers:humble-desktop-full AS official-build
+USER root
+SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
+WORKDIR /tools_ws
+COPY --from=dependencies parallel_gripper_controller src/parallel_gripper_controller
+COPY --from=official robotiq-sdk/VERSION /sdk/
+COPY --from=official robotiq-sdk/cmake /sdk/cmake
+COPY --from=official robotiq-sdk/common /sdk/common
+COPY --from=official robotiq-sdk/grippers /sdk/grippers
+COPY --from=official robotiq-ros/grippers/ src/
+# Humble lacks ament_cmake_vendor_package. Consume the same static SDK as
+# a CMake subproject and keep the vendor package and nanoMODBUS license.
+COPY compliant_controllers_tools/docker/official-sdk.cmake src/robotiq_grippers_sdk_vendor/CMakeLists.txt
+RUN source /opt/ros/humble/setup.bash && CMAKE_BUILD_PARALLEL_LEVEL=4 colcon build --merge-install --packages-ignore robotiq_test_support \
+    --packages-select robotiq_grippers_sdk_vendor robotiq_driver robotiq_msgs parallel_gripper_controller \
+    --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+# Select the upstream Parallel variant even on Humble.
+RUN sed -i 's/if("$ENV{ROS_DISTRO}" STREQUAL "humble")/if(FALSE)/' src/robotiq_controllers/CMakeLists.txt \
+    && sed -i 's/ condition="$ROS_DISTRO != humble"//; /condition="$ROS_DISTRO == humble"/d' \
+        src/{robotiq_controllers,robotiq_description}/package.xml \
+    && source /opt/ros/humble/setup.bash && source install/local_setup.bash \
+    && CMAKE_BUILD_PARALLEL_LEVEL=4 colcon build --merge-install --packages-ignore robotiq_test_support \
+        --packages-select robotiq_controllers robotiq_description \
+        --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
+RUN source /opt/ros/humble/setup.bash && source install/local_setup.bash \
+    && colcon build --merge-install --packages-ignore robotiq_test_support --packages-select compliant_controllers_tools --cmake-args -DBUILD_TESTING=OFF
+
+FROM compliant-controllers:robotiq AS robotiq-official
+WORKDIR /tools_ws
+# Reuse the Humble runtime only. Remove the entire old overlay before copying.
+RUN rm -rf /tools_ws/install
+COPY --from=official-build /tools_ws/install/ install/
+COPY compliant_controllers_tools/entrypoint.sh /tool-entrypoint
+ENTRYPOINT ["/tool-entrypoint"]
+CMD ["ros2", "pkg", "list"]
+RUN --mount=type=bind,source=compliant_controllers_tools/docker/record_versions.py,target=/record_versions.py python3 /record_versions.py

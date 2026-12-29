@@ -106,7 +106,7 @@ class Device:
 
 
 @contextmanager
-def controller(device, work):
+def controller(device, work, controller_library='libparallel_gripper_action_controller.so'):
     master, slave = os.openpty()
     tty.setraw(slave)
     port = os.ttyname(slave)
@@ -135,9 +135,9 @@ def controller(device, work):
                 subprocess.run([directory / 'spawner', name, '-c', manager], check=True,
                                timeout=12, stdout=sys.stderr)
             maps = Path(f'/proc/{process.pid}/maps').read_text()
-            for lib in ('librobotiq_driver.so', 'libparallel_gripper_action_controller.so'):
+            for lib in ('librobotiq_driver.so', controller_library):
                 assert '/tools_ws/install/lib/' + lib in maps, lib
-            yield
+            yield maps
         finally:
             if process.poll() is None:
                 process.send_signal(signal.SIGINT)
