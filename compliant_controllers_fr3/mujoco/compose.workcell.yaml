@@ -14,6 +14,10 @@ x-config: &config
   <<: *workcell
   source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/config"
   target: /workcell/share/rlcl_workcell/config
+x-output: &output
+  <<: *workcell
+  source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/output"
+  target: /workcell/share/rlcl_workcell/output
 x-meshes: &meshes
   <<: *workcell
   source: "${FR3_WORKCELL_SOURCE:?Set FR3_WORKCELL_SOURCE}/meshes"
@@ -45,7 +49,7 @@ services:
       ROS_DOMAIN_ID: "${MUJOCO_ROS_DOMAIN_ID:-${ROS_DOMAIN_ID:-4}}"
       ROS_LOCALHOST_ONLY: "1"
       SHOW_WORKCELL: "${SHOW_WORKCELL:-true}"
-    volumes: [*workcell, *urdf, *config, *meshes, *desk]
+    volumes: [*workcell, *urdf, *config, *output, *meshes, *desk]
     command:
       - bash
       - -ec
@@ -79,6 +83,7 @@ services:
       - *workcell
       - *urdf
       - *config
+      - *output
       - *meshes
       - *desk
       - type: image
@@ -105,6 +110,7 @@ services:
       - *workcell
       - *urdf
       - *config
+      - *output
       - *meshes
       - *desk
       - type: image

@@ -65,6 +65,11 @@ The example enables private loopback, Desk payloads and simulated sensors.
 For Hand, export `ASSEMBLY=plate,kwr75b,hand,d405`. The mock gripper service
 stays idle in this configuration.
 
+The workcell, tools and simulator mount `config/` and `output/` read-only
+from `FR3_WORKCELL_SOURCE`. After a D435 calibration update, restart the stack
+to refresh the preview without rebuilding. Keep `output/` present even when
+empty so the workcell can use the nominal camera pose.
+
 With `FR3_ASSEMBLY_PACKAGE=rlcl_workcell`, the simulator reads the first
 pose's seven joint angles (radians) from the installed workcell at startup.
 It does not execute a Desk task. Commas and underscores are interchangeable.

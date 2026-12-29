@@ -53,6 +53,7 @@ def test_fr3_mujoco_base(payload):
         assert service['environment']['DEMO_TOOLS'] == env['ASSEMBLY']
         targets = {v['target'] for v in service.get('volumes', [])}
         assert targets.isdisjoint({'/models', '/workcell'})
+        assert not any(target.startswith('/workcell/') for target in targets)
 
 
 @pytest.mark.parametrize('backend', ['gazebo', 'mujoco'])
@@ -99,6 +100,7 @@ def test_fr3_mujoco_workcell(gui):
         env.update(COMPOSE_FILE='docker-compose.yml:compose.workcell.yaml:config/compose.local.example.yaml',
                    FR3_MUJOCO_IMAGE='trial:arm', FR3_TOOLS_IMAGE='trial:tools',
                    FR3_ROBOTIQ_IMAGE='trial:mock', FR3_WORKCELL_INSTALL='/test/install',
+                   FR3_WORKCELL_SOURCE='/test/source',
                    DISPLAY=':123', XAUTHORITY='/test/xauth')
     services = json.loads(subprocess.check_output([
         'docker', 'compose', '--env-file', '.env.example', '--profile', '*', 'config', '--format', 'json'
@@ -121,7 +123,15 @@ def test_fr3_mujoco_workcell(gui):
         mounts = [m for m in service['volumes'] if m['type'] == 'image']
         assert len(mounts) == count
         assert all(m['source'] == image and m['read_only'] for m in mounts)
-        install, = [m for m in service['volumes'] if m['target'] == '/workcell']
-        assert install['read_only']
+    source = Path(env.get('FR3_WORKCELL_SOURCE', ROOT.parent / 'rlcl_workcell'))
+    for service in (services['workcell'], arm, tools):
+        mounts = {m['target']: m for m in service['volumes']}
+        assert mounts['/workcell']['read_only']
         if gui:
-            assert install['source'] == '/test/install'
+            assert mounts['/workcell']['source'] == '/test/install'
+        for folder in ('config', 'output'):
+            mount = mounts[f'/workcell/share/rlcl_workcell/{folder}']
+            assert mount['type'] == 'bind'
+            assert mount['source'] == str(source / folder)
+            assert mount['read_only']
+            assert not mount['bind']['create_host_path']
