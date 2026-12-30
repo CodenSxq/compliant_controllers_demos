@@ -16,7 +16,8 @@ at the current pose.
 ## Build local sensor images
 
 [repositories.yaml](repositories.yaml) pins the shared D405/D435 Debian packages
-(Jammy amd64), Xense driver commit and SDK archive. Install Python 3 with
+(Jammy amd64), Xense driver commit, SDK 0.4.1 and TensorRT 10.13.3.9.
+Install Python 3 with
 PyYAML, Git, curl and dpkg. With the Humble base image available locally,
 run from the repository root.
 
@@ -35,6 +36,11 @@ image and build only that target. Use `--sdk-archive /path/to/sdk.tar.gz`
 for an existing vendor archive. The script exports the pinned Git object
 from a sibling xense_tac_driver checkout if available, otherwise it fetches
 that commit without modifying the checkout.
+
+Xense preparation downloads the NVIDIA TensorRT CU12 Linux x86-64 wheel
+(about 3 GiB). For offline preparation place the pinned wheel with its
+original filename under `.deps/xense/`. The image extracts only the
+Linux runtime and builder libraries and needs no host TensorRT installation.
 
 Keep .deps and the vendor image local. Preparation and image builds both
 verify SHA-256. Move a damaged file aside before preparing again. Images
@@ -135,6 +141,11 @@ docker compose stop xense
 ```
 
 The default rollout mode publishes force, force_norm and force_resultant.
+Check each publisher's `accel_info` for `"backend":"tensorrt"`. If TensorRT
+is unavailable the SDK logs a fallback reason and uses NCNN with Vulkan.
+Allow time for the first engine build before recording. Compose persists
+the SDK cache in the local `xense-engine-cache` volume across recreations.
+Keep it private to this deployment and use the same USER_UID for restarts.
 For capture without force inference, use
 `XENSE_CAPTURE_ONLY=true docker compose up -d xense`. To return to rollout,
 set the variable to `false` and repeat the command. Change modes between

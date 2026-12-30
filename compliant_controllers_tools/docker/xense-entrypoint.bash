@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 source /opt/xensesdk/env/setup_xensesdk.sh
+export LD_LIBRARY_PATH="/opt/tensorrt:$LD_LIBRARY_PATH"
 umask 077
 
 # The SDK enumerates host camera numbers via udev. Docker resolves the two

@@ -22,6 +22,7 @@ RUN --mount=from=dependencies,target=/deps \
     --mount=type=bind,source=compliant_controllers_tools/repositories.yaml,target=/tools/repositories.yaml \
     --mount=type=bind,source=compliant_controllers_tools/scripts/prepare.py,target=/tools/scripts/prepare.py \
     python3 /tools/scripts/prepare.py /deps --install xense \
+    && install -d -m 1777 /tmp/.xensesdk /tmp/.xensesdk/cache \
     && cp /tools/repositories.yaml /tools-repositories.yaml
 # Explicitly include the nested interface package so colcon builds it first.
 RUN source /opt/ros/humble/setup.bash \

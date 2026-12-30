@@ -90,6 +90,7 @@ services:
       - ./config/sensor_transports.xml:/sensor_transports.xml:ro
       - /run/udev/data:/run/udev/data:ro
       - /dev/bus/usb:/dev/bus/usb:ro
+      - xense-engine-cache:/tmp/.xensesdk/cache
       - /usr/share/vulkan/icd.d/nvidia_icd.json:/etc/vulkan/icd.d/nvidia_icd.json:ro
     device_cgroup_rules: ["c 189:* rw"]
     devices:
@@ -124,3 +125,6 @@ services:
     group_add: ["${SERIAL_GID:-20}"]
     command: ["ros2", "launch", "compliant_controllers_tools", "robotiq.launch.xml",
               "hardware:=real", "com_port:=/dev/ttyUSB0"]
+
+volumes:
+  xense-engine-cache:

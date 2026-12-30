@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import zipfile
 
 import yaml
 
@@ -87,6 +88,10 @@ def xense(directory, pins, sdk_archive, install):
     driver = checked(directory / f"driver-{repo['version']}.tar", repo,
                      None if install else lambda dest: export_driver(repo, dest))
     archive = checked(directory / Path(url).name, sdk, None if install else get_sdk)
+    trt = pins['sdks']['tensorrt-cu12-libs']
+    trt_url = trt['url'].format(version=trt['version'])
+    wheel = checked(directory / Path(trt_url).name, trt,
+                    None if install else lambda dest: download(trt_url, dest))
     if install:
         src = Path('/tools_ws/src/xense_tac_driver')
         src.mkdir()
@@ -97,6 +102,15 @@ def xense(directory, pins, sdk_archive, install):
             '*/VERSION', '*/assets/*', '*/env/*', '*/include/*', '*/lib/*')
         if (root / 'VERSION').read_text().strip() != sdk['version']:
             raise SystemExit('Wrong SDK version')
+
+        # The C++ SDK only needs the native runtime and Linux engine builder.
+        root = Path('/opt/tensorrt')
+        root.mkdir()
+        version = trt['version'].rsplit('.', 1)[0]
+        with zipfile.ZipFile(wheel) as package:
+            for name in ('libnvinfer.so.10', f'libnvinfer_builder_resource.so.{version}'):
+                with package.open(f'tensorrt_libs/{name}') as source, (root / name).open('xb') as dest:
+                    shutil.copyfileobj(source, dest)
 
 
 def main():

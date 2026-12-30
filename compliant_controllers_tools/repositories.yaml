@@ -25,12 +25,16 @@ repositories:
   xense_tac_driver:
     type: git
     url: https://github.com/RLCL-EIT/xense_tac_driver.git
-    version: c90c7164d9a3687994df8ad6958ea207a2f3cf8e
+    version: 3f46d6697a6fbe13059742956ab9c1e972fa04e3
     # git archive over the build inputs listed in scripts/prepare.py
-    sha256: 1226f5c3664fa7c78f6596e793b345a3d505d5e42cd25ce5796a04c43be0b63d
+    sha256: 947b88aca3be712646844fc5814522c603e14d105d559978b7019f9697b3e77a
 
 sdks:
   xensesdk-cpp:
-    version: 0.2.0
+    version: 0.4.1
     url: https://github.com/XenseRobotics/xensesdk-cpp/releases/download/v_{version}/xensesdk-cpp-sdk-{version}-x86_64-unknown-linux-gnu.tar.gz
-    sha256: 11fe3bee957b6836b441dca3ac93572e51c47619f2fb6202990cc25ca2803766
+    sha256: 4472fa2c6d24dbf25d3660bc0469b9b6de3a5afe5e072ca1b680c024d27e5150
+  tensorrt-cu12-libs:
+    version: 10.13.3.9
+    url: https://pypi.nvidia.com/tensorrt-cu12-libs/tensorrt_cu12_libs-{version}-py2.py3-none-manylinux_2_28_x86_64.whl
+    sha256: bf2008eca911411aa93b852825ea992de33396451ea11713a6eb97c411d3b2e9
