@@ -23,8 +23,13 @@ RUN --mount=from=dependencies,target=/deps \
     --mount=type=bind,source=compliant_controllers_tools/scripts/prepare.py,target=/tools/scripts/prepare.py \
     python3 /tools/scripts/prepare.py /deps --install xense \
     && cp /tools/repositories.yaml /tools-repositories.yaml
-RUN source /opt/ros/humble/setup.bash && colcon build --packages-select xense_tac_driver \
-    --cmake-args -DXenseSDK_DIR=/opt/xensesdk/lib/cmake/XenseSDK -DCMAKE_BUILD_TYPE=Release
+# Explicitly include the nested interface package so colcon builds it first.
+RUN source /opt/ros/humble/setup.bash \
+    && revision=$(python3 -c 'import yaml; print(yaml.safe_load(open("/tools-repositories.yaml"))["repositories"]["xense_tac_driver"]["version"])') \
+    && [[ $revision =~ ^[0-9a-f]{40}$ ]] \
+    && MAKEFLAGS=-j3 colcon build --paths src/xense_tac_driver src/xense_tac_driver/xense_msgs \
+        --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release \
+        -DXenseSDK_DIR=/opt/xensesdk/lib/cmake/XenseSDK -DDRIVER_COMMIT="$revision"
 COPY compliant_controllers_tools/docker/xense-entrypoint.bash /xense-entrypoint
 ENTRYPOINT ["/xense-entrypoint"]
 CMD ["ros2", "pkg", "list"]
