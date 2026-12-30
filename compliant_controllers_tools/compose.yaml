@@ -81,7 +81,10 @@ services:
       USER_GID: "${USER_GID}"
       NVIDIA_DRIVER_CAPABILITIES: graphics,compute,utility
       XENSESDK_INFER_DEVICE: gpu
+      TMPDIR: /run/xense-calibration
       XENSE_GROUPS: "${VIDEO_GID:-44},${XENSE_USB_GID:-46}"
+    tmpfs:
+      - /run/xense-calibration:mode=1777,size=16m
     volumes:
       - ./docker/sensor_dds.py:/sensor_dds.py:ro
       - ./config/sensor_transports.xml:/sensor_transports.xml:ro
@@ -104,6 +107,7 @@ services:
       - left_serial:=${XENSE_LEFT_SERIAL:-}
       - right_serial:=${XENSE_RIGHT_SERIAL:-}
       - calibrate:=true
+      - capture_only:=${XENSE_CAPTURE_ONLY:-false}
 
   onrobot:
     <<: *service

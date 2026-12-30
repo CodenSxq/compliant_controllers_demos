@@ -40,13 +40,29 @@ Keep .deps and the vendor image local. Preparation and image builds both
 verify SHA-256. Move a damaged file aside before preparing again. Images
 retain the pins in /tools-repositories.yaml and installed versions in
 /package-versions.tsv. For driver updates, hash the output of
-`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml cmake include launch meshes rviz src urdf`
+`git -c tar.umask=0002 archive --format=tar REV CMakeLists.txt package.xml cmake include launch meshes rviz src urdf xense_msgs`
 in the driver checkout. Update the digest and revision together.
 
 FR3 deployments with a source-only dependencies directory can still build
 the camera target online. It retrieves the same pinned packages when
 debs/camera is absent. Prepopulate that directory with
 `python3 scripts/prepare.py "$DEPS" --target camera` for offline use.
+
+### Offline Xense verification
+
+The Xense target builds the nested xense_msgs package before the publisher.
+The publisher reports the pinned commit in its calibration message. To
+exercise both modes without device access, run from the repository root
+with the matching sibling driver checkout and the image just built.
+
+```bash
+revision=$(python3 -c 'import yaml; print(yaml.safe_load(open("compliant_controllers_tools/repositories.yaml"))["repositories"]["xense_tac_driver"]["version"])')
+docker run --rm --network none --ipc private --shm-size 512m --pull never \
+  --user "$(id -u):$(id -g)" --tmpfs /work:mode=1777,exec \
+  -e HOME=/work -e TMPDIR=/work -e DRIVER_COMMIT="$revision" \
+  -v "$PWD/../xense_tac_driver/test:/driver/test:ro" \
+  compliant-controllers:xense python3 -B /driver/test/check_offline.py
+```
 
 ## Wired DDS for RealSense and Xense
 
@@ -118,6 +134,12 @@ docker compose logs -f xense
 docker compose stop xense
 ```
 
+The default rollout mode publishes force, force_norm and force_resultant.
+For capture without force inference, use
+`XENSE_CAPTURE_ONLY=true docker compose up -d xense`. To return to rollout,
+set the variable to `false` and repeat the command. Change modes between
+recordings only. Compose recreates the service and recalibrates both fingers.
+
 Each process warms up for 30 SDK reads and automatically calibrates once
 on startup. Keep the fingers unloaded until both session calibration messages
 appear. Starting an already running service leaves the reference unchanged.
@@ -128,9 +150,14 @@ paths. A restricted entrypoint creates matching video aliases inside the
 container, then switches to USER_UID and USER_GID before launching ROS.
 USB bus access uses the host device permissions. After replugging, use
 `docker compose up -d --force-recreate xense` to refresh the mappings.
-The two processes publish rectify, force, force_norm and force_resultant
-under /xense/left and /xense/right with body frames `left_xense` and
-`right_xense`. In a graphical ROS shell with the same domain and the
+Both modes publish rectify and metadata under /xense/left and /xense/right
+with body frames `left_xense` and `right_xense`. Each publisher exports its
+runtime to a private temporary directory on tmpfs, publishes it once on
+its calibration topic (reliable, transient local, depth 1), and removes
+the temporary export. Use a trusted ROS domain because late subscribers
+can also receive the calibration data and device serial.
+
+In a graphical ROS shell with the same domain and the
 driver installed, run `ros2 launch xense_tac_driver visualize.launch.py`
 to view both images and a fixed pair of G1-WS models. The preview uses
 isolated TF topics and does not start another capture session.

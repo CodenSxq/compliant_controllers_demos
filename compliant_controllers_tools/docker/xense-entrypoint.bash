@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 source /opt/xensesdk/env/setup_xensesdk.sh
+umask 077
 
 # The SDK enumerates host camera numbers via udev. Docker resolves the two
 # serial-based paths at creation, even if Linux has renumbered the cameras.
