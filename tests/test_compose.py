@@ -193,10 +193,13 @@ def test_sensor_profile(monkeypatch, tmp_path, address):
         [address] if address else [])
 
 
-def test_xense_service():
+@pytest.mark.parametrize('capture,expected', [(None, 'false'), ('true', 'true'), ('false', 'false')])
+def test_xense_service(capture, expected):
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
                USER_UID='1001', USER_GID='1001', ROS_DOMAIN_ID='72',
                XENSE_LEFT_SERIAL='LEFT', XENSE_RIGHT_SERIAL='RIGHT', XENSE_USB_GID='1111')
+    if capture is not None:
+        env['XENSE_CAPTURE_ONLY'] = capture
     services = json.loads(subprocess.check_output([
         'docker', 'compose', '--profile', 'xense', 'config', '--format', 'json'
     ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
@@ -206,7 +209,11 @@ def test_xense_service():
     assert service['environment']['ROS_DOMAIN_ID'] == '72'
     assert service['environment']['XENSESDK_INFER_DEVICE'] == 'gpu'
     assert service['command'][:4] == ['ros2', 'launch', 'xense_tac_driver', 'publish.launch.py']
-    assert service['command'][4:] == ['left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=true']
+    assert service['command'][4:] == [
+        'left_serial:=LEFT', 'right_serial:=RIGHT', 'calibrate:=true', f'capture_only:={expected}'
+    ]
+    assert service['environment']['TMPDIR'] == '/run/xense-calibration'
+    assert service['tmpfs'] == ['/run/xense-calibration:mode=1777,size=16m']
     assert service['environment']['XENSE_GROUPS'] == '44,1111'
     assert service['environment']['FASTRTPS_DEFAULT_PROFILES_FILE'] == '/tmp/sensor_transports.xml'
     assert service['cap_drop'] == ['ALL']
