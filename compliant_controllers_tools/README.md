@@ -142,7 +142,7 @@ docker compose logs -f xense
 docker compose stop xense
 ```
 
-The default rollout mode publishes force, force_norm and force_resultant.
+The default rollout mode publishes [`force` and `force_resultant`](https://github.com/RLCL-EIT/xense_tac_driver/blob/main/README.md#g1-ws-force-outputs).
 Check each publisher's `accel_info` for `"backend":"tensorrt"`. If TensorRT
 is unavailable the SDK logs a fallback reason and uses NCNN with Vulkan.
 Allow time for the first engine build before recording. Compose persists
@@ -188,7 +188,7 @@ docker run --rm -i --network host --ipc host -u "$(id -u):$(id -g)" \
   python3 -u - < ../tests/check_tools_live.py
 ```
 
-The check expects a single publisher for each of eleven topics, two 30 Hz
+The check expects a single publisher for each of nine topics, two 30 Hz
 color cameras and a common 20-second interval. The camera and Xense publishers
 use a 64 MiB Fast DDS shared memory segment for large images and keep UDPv4
 available. This check covers same-host delivery. It does not qualify remote

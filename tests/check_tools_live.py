@@ -1,4 +1,4 @@
-"""Subscribe to the eleven live sensor streams in one overlapping 20 s window."""
+"""Subscribe to the nine live sensor streams in one overlapping 20 s window."""
 
 import math
 import time
@@ -10,7 +10,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 SIDES = ('left', 'right')
-OUTPUTS = ('rectify', 'force', 'force_norm', 'force_resultant')
+OUTPUTS = ('rectify', 'force', 'force_resultant')
 WRENCH = '/ft_sensor/wrench'
 
 
@@ -75,6 +75,7 @@ def main():
         if topic != WRENCH:
             assert 28 <= len(stamps[topic]) * 1e9 / (end - start) <= 32, topic
     for side in SIDES:
+        assert not node.count_publishers(f'/xense/{side}/force_norm')
         group = [stamps[f'/xense/{side}/{key}'] for key in OUTPUTS]
         assert all(seq == group[0] for seq in group), side
     node.destroy_node()

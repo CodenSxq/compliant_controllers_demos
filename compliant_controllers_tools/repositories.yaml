@@ -25,9 +25,9 @@ repositories:
   xense_tac_driver:
     type: git
     url: https://github.com/RLCL-EIT/xense_tac_driver.git
-    version: 3f46d6697a6fbe13059742956ab9c1e972fa04e3
+    version: 939c038f25143f9269dba2aab04e161fd86dc7fa
     # git archive over the build inputs listed in scripts/prepare.py
-    sha256: 947b88aca3be712646844fc5814522c603e14d105d559978b7019f9697b3e77a
+    sha256: 76589a6bd8c59d411c11eb787a530bc18ae898b525549041e4ed4397c850c786
 
 sdks:
   xensesdk-cpp:
