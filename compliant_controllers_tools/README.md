@@ -126,6 +126,8 @@ rqt_image_view. D435 publishes internal camera frames only by default.
 
 ## Dual Xense fingertips
 
+Before setting Robotiq grip force, review the [G1-WS force ranges and contact examples](https://github.com/RLCL-EIT/xense_tac_driver/blob/main/README.md#g1-ws-force-ranges).
+
 From compliant_controllers_tools, set XENSE_LEFT_SERIAL and XENSE_RIGHT_SERIAL
 in the ignored .env alongside USER_UID, USER_GID and ROS_DOMAIN_ID. Use the
 host video group for VIDEO_GID (default 44). Set XENSE_USB_GID to the numeric
