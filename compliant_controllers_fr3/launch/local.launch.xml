@@ -25,6 +25,8 @@
   <arg name="com_port" default="/dev/ttyUSB0" />
   <arg name="sensor_host" default="192.168.1.88" />
   <arg name="sensor_port" default="5152" />
+  <arg name="sensor_acquisition_mode" default="continuous" />
+  <arg name="sensor_polling_rate_hz" default="200" />
   <arg name="zero" default="false" description="Software-zero the unloaded KWR75B once after startup">
     <choice value="true" />
     <choice value="false" />

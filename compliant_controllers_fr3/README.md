@@ -81,6 +81,10 @@ driver. Add `exclude_drivers:=d405` to skip the camera and its mount TF here.
 Use comma-separated driver names for multiple exclusions. The default is
 empty. An explicitly selected `driver` cannot also be excluded.
 
+KWR75B defaults to continuous streaming. For polling, set
+`sensor_acquisition_mode:=polling` and optionally `sensor_polling_rate_hz:=200`
+(1–1000 Hz, default 200). The rate alone does not switch modes.
+
 With the KWR75B stationary and unloaded, add `zero:=true` to request one
 software tare after the first wrench sample. Check for `success=True` before
 using force readings. The request times out after 15 s and does not gate
@@ -155,7 +159,8 @@ ROBOT_IP=example.invalid bash hardware.bash kwr75b,hand,d405 config --services
 
 For deployment, export the actual `ROBOT_IP` and, for HEX, `ONROBOT_IP`.
 Set `FRANKA_CPUSET`, `ROS_DOMAIN_ID` and `TCP` as
-needed. Sensor options include `KUNWEI_HOST`, `KUNWEI_PORT`, `ONROBOT_PORT`,
+needed. Sensor options include `KUNWEI_HOST`, `KUNWEI_PORT`,
+`KUNWEI_ACQUISITION_MODE`, `KUNWEI_POLLING_RATE_HZ`, `ONROBOT_PORT`,
 `CAMERA_SERIAL`, `USB_GID`, `ROBOTIQ_PORT` and `SERIAL_GID`. The camera
 service alone receives USB bus access and only Robotiq maps a serial port.
 Use `bash hardware.bash ASSEMBLY up -d` for a real deployment and

@@ -6,7 +6,7 @@ repositories:
   kunwei_ft_driver:
     type: git
     url: https://github.com/RLCL-EIT/kunwei_ft_driver.git
-    version: 6c5db7fd8126ad029f05aade975a387503814de3
+    version: 70935d2985a144b7ae731702680ffae688986f96
   onrobot_ft_ros2:
     type: git
     url: https://github.com/smihael/onrobot_ft_ros2.git

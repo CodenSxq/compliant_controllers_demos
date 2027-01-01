@@ -22,6 +22,8 @@ def setup(context):
             launch_arguments={
                 'host': arg('host'),
                 'port': arg('port'),
+                'acquisition_mode': arg('acquisition_mode'),
+                'polling_rate_hz': arg('polling_rate_hz'),
                 'sensor_prefix': prefix,
                 'wrench_topic': wrench,
                 'target_frame': arg('target_frame'),

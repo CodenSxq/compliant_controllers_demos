@@ -43,6 +43,8 @@ def setup(context):
                 'kunwei',
                 host=arg('sensor_host'),
                 port=arg('sensor_port'),
+                acquisition_mode=arg('sensor_acquisition_mode'),
+                polling_rate_hz=arg('sensor_polling_rate_hz'),
                 target_frame=arg('tcp') if arg('tcp') != FT else '',
             )
         )

@@ -161,10 +161,12 @@ def test_realsense_services(override, profile, expected, path):
 
 def test_wired_sensor_services():
     env = dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'], COMPOSE_DISABLE_ENV_FILE='1',
-               USER_UID='1001', USER_GID='1001', DDS_IP='192.0.2.10')
+               USER_UID='1001', USER_GID='1001', DDS_IP='192.0.2.10',
+               KUNWEI_ACQUISITION_MODE='polling', KUNWEI_POLLING_RATE_HZ='500')
     services = json.loads(subprocess.check_output([
         'docker', 'compose', '--profile', '*', 'config', '--format', 'json'
     ], cwd=ROOT / 'compliant_controllers_tools', env=env))['services']
+    assert {'acquisition_mode:=polling', 'polling_rate_hz:=500'} <= set(services['kunwei']['command'])
     for name, service in services.items():
         if name not in ('d405', 'd435', 'xense'):
             assert 'DDS_IP' not in service['environment']

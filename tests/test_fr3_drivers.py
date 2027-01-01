@@ -10,7 +10,7 @@ import pytest
 LAUNCH = get_package_share_path('compliant_controllers_fr3') / 'launch'
 
 
-def plan(*, robotiq_args=None, **settings):
+def plan(*, robotiq_args=None, kunwei_args=None, **settings):
     context = LaunchContext()
     context.launch_configurations.update(dict(
         hardware='real', assembly='kwr75b,hand,d405', robot_ip='example.invalid', zero='true',
@@ -30,6 +30,8 @@ def plan(*, robotiq_args=None, **settings):
     def inspect_driver(name, **kw):
         if name == 'robotiq' and robotiq_args is not None:
             robotiq_args.update(kw)
+        if name == 'kunwei' and kunwei_args is not None:
+            kunwei_args.update(kw)
         return name
 
     for action in local(context):
@@ -49,6 +51,18 @@ def test_default_and_remote_camera():
     assert plan(exclude_drivers='kwr75b, d405') == (models, ['franka_hand'])
     assert plan(exclude_drivers='robotiq', driver='d405') == (models, ['d405'])
     assert plan(exclude_drivers='kwr75b,hand,d405') == (models, [])
+
+
+@pytest.mark.parametrize('settings,mode,rate', [
+    ({}, 'continuous', '200'),
+    ({'sensor_polling_rate_hz': '500'}, 'continuous', '500'),
+    ({'sensor_acquisition_mode': 'polling', 'sensor_polling_rate_hz': '1000'}, 'polling', '1000'),
+])
+def test_kunwei(settings, mode, rate):
+    args = {}
+    plan(kunwei_args=args, **settings)
+    assert args == dict(host='192.168.1.88', port='5152', target_frame='fr3_hand_tcp',
+                        acquisition_mode=mode, polling_rate_hz=rate)
 
 
 def test_workcell(monkeypatch):

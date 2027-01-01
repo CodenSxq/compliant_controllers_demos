@@ -74,6 +74,9 @@ def test_deployment(assembly, tcp):
     if 'onrobot' in addons:
         assert services['onrobot']['environment']['TOOL_NAMESPACE'] == 'fr3'
     if 'kunwei' in addons:
+        cmd = services['kunwei']['command']
+        assert 'acquisition_mode:=continuous' in cmd
+        assert 'polling_rate_hz:=200' in cmd
         frame = 'fr3_hand_tcp' if 'hand' in addons else ''
         if tcp != 'auto':
             frame = '' if tcp == 'ft_sensor' else tcp
