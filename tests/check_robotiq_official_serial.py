@@ -1,29 +1,39 @@
 """Isolated 2F-85 PTY test for Robotiq ROS 1.4.1 + SDK 3.2.0.
 
 Run in the official Humble test image with --network none and no devices.
-The original probe supplies the guarded private PTY and controller launcher.
 """
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import runpy
 import select
+import signal
 import socket
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
 from time import monotonic
+import tty
+import xml.etree.ElementTree as ET
 
 from action_msgs.msg import GoalStatus
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from control_msgs.action import ParallelGripperCommand
 from control_msgs.msg import DynamicJointState
 from controller_manager_msgs.srv import ListControllers
 import rclpy
 from rclpy.action import ActionClient
+from rclpy.action.graph import get_action_names_and_types
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState
+import yaml
 
-from check_robotiq_serial import CONTROLLER, JOINT, NS, controller, frame
+JOINT = 'robotiq_85_left_knuckle_joint'
+NS = '/fr3/robotiq'
+CONTROLLER = 'robotiq_gripper_controller'
 
 # Independent 2F-85 byte expectations, rounded over the profile's spans:
 # 0..0.7929 rad -> 3..230, 0.02..0.15 m/s and 0..235 N -> 0..255.
@@ -37,6 +47,15 @@ CASES = [
     ('cancel', (.18, .11, 105.), (55, 177, 114), 190, 0),
 ]
 DEFAULT = (3, 255, 128)
+
+
+def frame(data):
+    crc = 0xffff
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ (0xa001 if crc & 1 else 0)
+    return data + crc.to_bytes(2, 'little')
 
 
 class Device:
@@ -106,6 +125,55 @@ class Device:
             self.error = exc
 
 
+@contextmanager
+def controller(device, work):
+    master, slave = os.openpty()
+    tty.setraw(slave)
+    port = os.ttyname(slave)
+    worker = threading.Thread(target=device.serve, args=(master,), daemon=True)
+    worker.start()
+    try:
+        directory = Path(get_package_share_directory('compliant_controllers_tools')) / 'launch'
+        configure = runpy.run_path(str(directory / '_robotiq.py'))['gripper_config']
+        description, params = configure(NS, port, mock=False)
+        hardware, = ET.fromstring(description).findall('./ros2_control/hardware')
+        ports = hardware.findall("param[@name='COM_port']")
+        if (not port.startswith('/dev/pts/') or [p.text for p in ports] != [port]
+                or hardware.findtext('plugin') != 'robotiq_driver/RobotiqGripperHardwareInterface'
+                or hardware.findtext("param[@name='use_dummy']") != 'false'):
+            raise RuntimeError('Expected the serial driver on our private PTY only')
+        manager = NS + '/controller_manager'
+        params[manager]['ros__parameters']['robot_description'] = description
+        config = work / 'config.yaml'
+        config.write_text(yaml.safe_dump(params))
+        directory = Path(get_package_prefix('controller_manager')) / 'lib/controller_manager'
+        cmd = [directory / 'ros2_control_node', '--ros-args', '-r', '__ns:=' + NS,
+               '--params-file', config]
+        process = subprocess.Popen(cmd, stdout=sys.stderr)
+        try:
+            for name in ('joint_state_broadcaster', CONTROLLER):
+                subprocess.run([directory / 'spawner', name, '-c', manager], check=True,
+                               timeout=12, stdout=sys.stderr)
+            maps = Path(f'/proc/{process.pid}/maps').read_text()
+            yield maps
+        finally:
+            if process.poll() is None:
+                process.send_signal(signal.SIGINT)
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    raise
+            if device.error:
+                raise device.error
+    finally:
+        device.stop.set()
+        worker.join(timeout=1)
+        os.close(master)
+        os.close(slave)
+
+
 def diagnose(node, device, maps):
     states = []
 
@@ -125,7 +193,9 @@ def diagnose(node, device, maps):
 
     node.create_subscription(DynamicJointState, NS + '/dynamic_joint_states',
                              observe, qos_profile_sensor_data)
-    client = ActionClient(node, ParallelGripperCommand, NS + '/' + CONTROLLER + '/gripper_cmd')
+    action = NS + '/' + CONTROLLER + '/gripper_cmd'
+    wait(lambda: dict(get_action_names_and_types(node)).get(action) == ['control_msgs/action/ParallelGripperCommand'])
+    client = ActionClient(node, ParallelGripperCommand, action)
     assert client.wait_for_server(timeout_sec=5)
     listing = node.create_client(ListControllers, NS + '/controller_manager/list_controllers')
     assert listing.wait_for_service(timeout_sec=5)
@@ -137,8 +207,9 @@ def diagnose(node, device, maps):
     libraries = sorted({line.split()[-1] for line in maps.splitlines()
                         if '/librobotiq' in line or '/libparallel_gripper' in line})
     for lib in ('robotiq_controllers', 'robotiq_driver'):
-        assert f'/tools_ws/install/lib/lib{lib}.so' in libraries, libraries
-    print(json.dumps(dict(plugin=gripper.type, interfaces=gripper.claimed_interfaces,
+        expected = Path(get_package_prefix(lib)) / 'lib' / f'lib{lib}.so'
+        assert str(expected.resolve(strict=True)) in libraries, libraries
+    print(json.dumps(dict(action=action, plugin=gripper.type, interfaces=gripper.claimed_interfaces,
                           libraries=libraries)), flush=True)
     previous = DEFAULT
     wait(lambda: states and [f[1] for f in device.frames[-3:]] == [previous] * 3)
@@ -225,8 +296,7 @@ def main():
     os.environ.update(ROS_LOCALHOST_ONLY='1', ROS_DOMAIN_ID='185')
     os.environ.pop('ROS_DISCOVERY_SERVER', None)
     device = Device()
-    with TemporaryDirectory() as tmp, controller(
-            device, Path(tmp), 'librobotiq_controllers.so') as maps:
+    with TemporaryDirectory() as tmp, controller(device, Path(tmp)) as maps:
         rclpy.init()
         node = rclpy.create_node('official_serial_probe')
         try:

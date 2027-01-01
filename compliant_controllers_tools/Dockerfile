@@ -50,27 +50,41 @@ FROM ${ROBOTIQ_BASE_IMAGE} AS robotiq-runtime
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 WORKDIR /tools_ws
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ros-humble-controller-manager ros-humble-gripper-controllers \
+    ros-humble-controller-manager ros-humble-control-toolbox ros-humble-control-msgs \
+    ros-humble-backward-ros ros-humble-generate-parameter-library ros-humble-tinyxml2-vendor \
     ros-humble-joint-state-broadcaster ros-humble-xacro \
     ros-humble-launch-ros ros-humble-launch-xml && rm -rf /var/lib/apt/lists/*
 
 FROM robotiq-runtime AS robotiq-sdk
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential cmake python3-colcon-common-extensions ros-humble-ament-cmake
+    build-essential cmake python3-colcon-common-extensions ros-humble-ament-cmake \
+    ros-humble-rosidl-default-generators
 
 # Override the two image args for offline builds with local Humble images.
 FROM ${ROBOTIQ_BUILD_IMAGE} AS robotiq-build
 USER root
 SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
 WORKDIR /tools_ws
-COPY compliant_controllers_tools/ src/compliant_controllers_tools/
 COPY --from=dependencies parallel_gripper_controller src/parallel_gripper_controller
-COPY --from=dependencies robotiq_description src/robotiq_description
-COPY --from=dependencies serial src/serial
-COPY --from=dependencies robotiq_driver src/robotiq_driver
-COPY --from=dependencies robotiq_controllers src/robotiq_controllers
-RUN source /opt/ros/humble/setup.bash && colcon build --merge-install \
-    --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+COPY --from=dependencies robotiq-sdk/VERSION /sdk/
+COPY --from=dependencies robotiq-sdk/cmake /sdk/cmake
+COPY --from=dependencies robotiq-sdk/common /sdk/common
+COPY --from=dependencies robotiq-sdk/grippers /sdk/grippers
+COPY --from=dependencies robotiq-ros/grippers/ src/
+# Humble lacks ament_cmake_vendor_package. Consume the same static SDK as
+# a CMake subproject and keep the vendor package and nanoMODBUS license.
+COPY compliant_controllers_tools/docker/official-sdk.cmake src/robotiq_grippers_sdk_vendor/CMakeLists.txt
+# Select the upstream Parallel variant even on Humble.
+RUN sed -i 's/if("$ENV{ROS_DISTRO}" STREQUAL "humble")/if(FALSE)/' src/robotiq_controllers/CMakeLists.txt \
+    && sed -i 's/ condition="$ROS_DISTRO != humble"//; /condition="$ROS_DISTRO == humble"/d' \
+        src/{robotiq_controllers,robotiq_description}/package.xml \
+    && source /opt/ros/humble/setup.bash \
+    && CMAKE_BUILD_PARALLEL_LEVEL=4 colcon build --merge-install --packages-ignore robotiq_test_support \
+        --packages-up-to robotiq_description \
+        --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+COPY compliant_controllers_tools/ src/compliant_controllers_tools/
+RUN source /opt/ros/humble/setup.bash && source install/local_setup.bash \
+    && colcon build --merge-install --packages-ignore robotiq_test_support --packages-select compliant_controllers_tools --cmake-args -DBUILD_TESTING=OFF
 
 FROM ${ROBOTIQ_RUNTIME_IMAGE} AS robotiq
 WORKDIR /tools_ws

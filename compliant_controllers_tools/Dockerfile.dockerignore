@@ -12,3 +12,4 @@
 !compliant_controllers_tools/docker/install-fzi.bash
 !compliant_controllers_tools/docker/xense-entrypoint.bash
 !compliant_controllers_tools/repositories.yaml
+!compliant_controllers_tools/docker/official-sdk.cmake

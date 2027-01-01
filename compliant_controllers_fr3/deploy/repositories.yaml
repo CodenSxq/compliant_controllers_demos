@@ -27,7 +27,11 @@ repositories:
     type: git
     url: https://github.com/PickNikRobotics/ros2_robotiq_gripper.git
     version: a29c69b7516b7a97737b5e43e118e6598ace0832
-  serial:
+  robotiq-ros:
     type: git
-    url: https://github.com/tylerjw/serial.git
-    version: d8d160678aa0b31cdf467c052b954fa287cc6cdf
+    url: https://github.com/robotiq/robotiq-ros.git
+    version: 2aa9724d6f74a24595ae1eadd9eae0176d447966  # 1.4.1
+  robotiq-sdk:
+    type: git
+    url: https://github.com/robotiq/robotiq-sdk.git
+    version: e9a54a19f9ddc7a8f47bf6691c571f4051455093  # 3.2.0

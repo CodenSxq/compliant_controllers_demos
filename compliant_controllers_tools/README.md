@@ -124,6 +124,14 @@ Stop the old service before upgrading if it is still running.
 View `/camera/d405/color/image_raw` and `/camera/d435/color/image_raw` in
 rqt_image_view. D435 publishes internal camera frames only by default.
 
+## Robotiq 2F-85
+
+Both mock and serial launches use the official Robotiq controller with
+`control_msgs/action/ParallelGripperCommand`. The FR3 Action endpoint is
+`/fr3/robotiq/robotiq_gripper_controller/gripper_cmd`. Pass only the hardware,
+namespace and serial port settings. Remove previous mode flags and rebuild
+the Robotiq image before upgrading. See the [offline checks](../tests/README.md#robotiq-2f-85-on-humble).
+
 ## Dual Xense fingertips
 
 Before setting Robotiq grip force, review the [G1-WS force ranges and contact examples](https://github.com/RLCL-EIT/xense_tac_driver/blob/main/README.md#g1-ws-force-ranges).

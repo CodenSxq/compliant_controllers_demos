@@ -15,7 +15,7 @@ PACKAGES = {
     'realsense-ros': ['realsense2_description'],
     'ros2_controllers': ['parallel_gripper_controller'],
     'ros2_net_ft_driver': ['net_ft_description'],
-    'ros2_robotiq_gripper': ['robotiq_description', 'robotiq_driver', 'robotiq_controllers'],
+    'ros2_robotiq_gripper': ['robotiq_description'],  # Shared model assets only.
 }
 
 
@@ -24,6 +24,9 @@ def export(name, repo, roots, target, offline, require_records=False):
     # Keep provenance inside the exported directory so a rename publishes both.
     stamp = '.fr3-source'
     source = f"{repo['url']}\n{rev}\n"
+    # The official repositories contain several packages or a standalone SDK.
+    manifest = {'robotiq-ros': 'grippers/robotiq_driver/package.xml',
+                'robotiq-sdk': 'VERSION'}.get(name, 'package.xml')
     missing = []
     for package in PACKAGES.get(name, [name]):
         dest = target / package
@@ -32,7 +35,7 @@ def export(name, repo, roots, target, offline, require_records=False):
         if not dest.exists():
             missing.append(package)
             continue
-        if not (dest / 'package.xml').is_file():
+        if not (dest / manifest).is_file():
             raise SystemExit(f'Incomplete package at {dest}, move it aside before retrying')
         marker = dest / stamp
         if not marker.exists():
@@ -85,8 +88,8 @@ def export(name, repo, roots, target, offline, require_records=False):
             )
         for package in missing:
             staged = tree / package if paths else tree
-            if staged.is_symlink() or not (staged / 'package.xml').is_file():
-                raise SystemExit(f'Missing package.xml for {package} at {rev}')
+            if staged.is_symlink() or not (staged / manifest).is_file():
+                raise SystemExit(f'Missing {manifest} for {package} at {rev}')
             with (staged / stamp).open('x') as marker:
                 marker.write(source)
             staged.rename(target / package)

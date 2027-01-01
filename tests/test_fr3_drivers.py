@@ -10,7 +10,7 @@ import pytest
 LAUNCH = get_package_share_path('compliant_controllers_fr3') / 'launch'
 
 
-def plan(**settings):
+def plan(*, robotiq_args=None, **settings):
     context = LaunchContext()
     context.launch_configurations.update(dict(
         hardware='real', assembly='kwr75b,hand,d405', robot_ip='example.invalid', zero='true',
@@ -26,11 +26,17 @@ def plan(**settings):
     local.__globals__['model_nodes'] = lambda *args: models.append(args) or []
     local.__globals__['start_with_model'] = lambda *args: []
     drivers = []
+
+    def inspect_driver(name, **kw):
+        if name == 'robotiq' and robotiq_args is not None:
+            robotiq_args.update(kw)
+        return name
+
     for action in local(context):
         if isinstance(action, IncludeLaunchDescription):
             context.launch_configurations.update(action.launch_arguments)
             accessories = runpy.run_path(str(LAUNCH / '_accessories.py'))['setup']
-            accessories.__globals__['include'] = lambda name, **kw: name
+            accessories.__globals__['include'] = inspect_driver
             for child in accessories(context):
                 drivers.append('zero' if isinstance(child, ExecuteProcess) else child)
     return models, drivers
@@ -49,7 +55,10 @@ def test_workcell(monkeypatch):
     from compliant_controllers_fr3.models import TIPS
     name = 'plate_kwr75b_robotiq_xense_d405'
     monkeypatch.setitem(TIPS, name, ['robotiq_xense_tcp'])
-    _, drivers = plan(assembly=name, component='accessories', exclude_drivers='d405')
+    args = {}
+    _, drivers = plan(assembly=name, component='accessories', exclude_drivers='d405',
+                      com_port='unused', robotiq_args=args)
+    assert args == {'namespace': 'fr3/robotiq', 'com_port': 'unused'}
     assert drivers == ['kunwei', 'zero', 'robotiq']
 
 

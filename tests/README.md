@@ -8,37 +8,30 @@ From the repository root, source the built ROS 2 Humble workspace and run the of
 
 For additional FR3 mock integration checks, run `./tests/fr3_offline.bash`.
 
-## Robotiq 2F-85 on Humble (offline experiment)
+## Robotiq 2F-85 on Humble
 
-Run from the repository root. The separate image builds the Robotiq Jazzy
-Action plugin on Humble with ROS 2 parallel_gripper_controller 4.22.0.
-The default launch still uses GripperCommand. ParallelGripperCommand is
-restricted to mock launch. Only the serial test loads the official driver
-against a private pseudo-terminal.
-
-The build uses local images `compliant-controllers:humble-desktop-full` and
-`compliant-controllers:robotiq`. Prepare any missing source caches once
-before going offline. Keep both vendor checkouts clean.
+Run from the repository root. Export the pinned sources while online.
+With a local Humble desktop build image, the standard Robotiq target
+can then build offline. Use a test tag to keep the deployed image intact.
 
 ```bash
-deps="$HOME/.cache/fr3-robotiq-official-deps"
-git clone --depth 1 --branch v1.4.1 https://github.com/robotiq/robotiq-ros.git "$deps/robotiq-ros"
-git clone --depth 1 --branch v3.2.0 https://github.com/robotiq/robotiq-sdk.git "$deps/robotiq-sdk"
-python3 -B compliant_controllers_fr3/deploy/prepare.py \
-  "$HOME/.cache/fr3-robotiq-speed-force-deps" --require-records --sources ..
+deps="$HOME/.cache/fr3-robotiq-deps"
+python3 -B compliant_controllers_fr3/deploy/prepare.py "$deps" --require-records --sources ..
+base=compliant-controllers:humble-desktop-full
+docker build --network none --build-context "dependencies=$deps" \
+  --build-arg ROBOTIQ_BUILD_IMAGE="$base" --build-arg ROBOTIQ_RUNTIME_IMAGE="$base" \
+  -f compliant_controllers_tools/Dockerfile --target robotiq -t compliant-controllers:robotiq-test .
 ```
 
-Build and run the checks in order. Keep networking disabled and do not
-pass through any devices.
+Keep networking disabled and pass no devices. The driver uses a private pseudo-terminal.
 
 ```bash
-bash compliant_controllers_tools/scripts/build-robotiq-official.bash
 docker run --rm --network none --read-only --tmpfs /run:rw,nosuid,nodev \
   -e HOME=/run -e TMPDIR=/run -e PYTHONDONTWRITEBYTECODE=1 \
-  -v "$PWD/tests:/tests:ro" compliant-controllers:robotiq-official-m1 python3 -B -m pytest -p no:cacheprovider -q -s /tests/test_mock_gripper.py
+  -v "$PWD/tests:/tests:ro" compliant-controllers:robotiq-test python3 -B -m pytest -p no:cacheprovider -q -s /tests/test_mock_gripper.py
 docker run --rm --network none --read-only --tmpfs /run:rw,nosuid,nodev \
   -e HOME=/run -e TMPDIR=/run -e PYTHONDONTWRITEBYTECODE=1 \
-  -v "$PWD/tests:/tests:ro" compliant-controllers:robotiq-official-m1 python3 -B /tests/check_robotiq_official_serial.py
+  -v "$PWD/tests:/tests:ro" compliant-controllers:robotiq-test python3 -B /tests/check_robotiq_official_serial.py
 ```
 
 The mock checks command interfaces. The serial test checks Modbus requests

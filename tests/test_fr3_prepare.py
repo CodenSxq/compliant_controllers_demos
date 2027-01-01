@@ -1,10 +1,22 @@
 """Exercise incremental FR3 exports without network access or a ROS install."""
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 
+import pytest
 import yaml
+
+
+def commit_fixture(source):
+    def git(*args):
+        return subprocess.check_output(['git', '-C', source, *args], text=True).strip()
+
+    git('init', '-q')
+    git('add', '.')
+    git('-c', 'user.email=test@example.org', '-c', 'user.name=Test', 'commit', '-qm', 'fixture')
+    return {'url': source.as_uri(), 'version': git('rev-parse', 'HEAD')}
 
 
 def test_incremental_export(tmp_path):
@@ -28,13 +40,7 @@ def test_incremental_export(tmp_path):
         (source / name).mkdir()
         (source / name / 'package.xml').write_text(name + '\n')
 
-    def git(*args):
-        return subprocess.check_output(['git', '-C', source, *args], text=True).strip()
-
-    git('init', '-q')
-    git('add', '.')
-    git('-c', 'user.email=test@example.org', '-c', 'user.name=Test', 'commit', '-qm', 'fixture')
-    repo = {'url': source.as_uri(), 'version': git('rev-parse', 'HEAD')}
+    repo = commit_fixture(source)
     dest = tmp_path / 'deps'
 
     def run(*args, success=True):
@@ -60,3 +66,26 @@ def test_incremental_export(tmp_path):
     repo['version'] = 'f' * 40
     assert 'source changed' in run(success=False)
     assert local.read_text() == 'customized'
+
+
+@pytest.mark.parametrize('name,entry,output', [
+    ('robotiq-ros', 'grippers/robotiq_driver/package.xml', 'robotiq-ros'),
+    ('robotiq-sdk', 'VERSION', 'robotiq-sdk'),
+    ('ros2_robotiq_gripper', 'robotiq_description/package.xml', 'robotiq_description'),
+])
+def test_robotiq_exports(tmp_path, name, entry, output):
+    prepare = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'compliant_controllers_fr3/deploy/prepare.py'))
+    source = tmp_path / name
+    (source / entry).parent.mkdir(parents=True)
+    (source / entry).write_text('pinned')
+    repo = commit_fixture(source)
+    dest = tmp_path / 'deps'
+    dest.mkdir()
+    prepare['export'](name, repo, [tmp_path], dest, offline=True, require_records=True)
+    assert list(dest.iterdir()) == [dest / output]
+    prepare['export'](name, repo, [], dest, offline=True, require_records=True)
+    exported = dest / (entry if name == 'ros2_robotiq_gripper' else Path(output) / entry)
+    assert exported.read_text() == 'pinned'
+    exported.unlink()
+    with pytest.raises(SystemExit, match='Incomplete package'):
+        prepare['export'](name, repo, [], dest, offline=True, require_records=True)

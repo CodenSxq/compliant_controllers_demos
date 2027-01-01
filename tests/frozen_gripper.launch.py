@@ -13,10 +13,10 @@ def generate_launch_description():
     directory = Path(get_package_share_directory('compliant_controllers_tools')) / 'launch'
     launch = runpy.run_path(str(directory / '_robotiq.py'))
 
-    def frozen(namespace, com_port, mock, parallel):
-        if not mock or not parallel:
+    def frozen(namespace, com_port, mock):
+        if not mock:
             raise ValueError('This test only supports a parallel mock')
-        description, params = launch['gripper_config'](namespace, com_port, mock, parallel)
+        description, params = launch['gripper_config'](namespace, com_port, mock)
         root = ET.fromstring(description)
         hardware = root.find('./ros2_control/hardware')
         ET.SubElement(hardware, 'param', name='disable_commands').text = 'true'

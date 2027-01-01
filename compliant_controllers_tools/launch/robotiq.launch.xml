@@ -5,9 +5,5 @@
   </arg>
   <arg name="namespace" default="$(env TOOL_NAMESPACE robotiq)" />
   <arg name="com_port" default="/dev/ttyUSB0" />
-  <arg name="parallel" default="false" description="Experimental ParallelGripperCommand (mock only)">
-    <choice value="true" />
-    <choice value="false" />
-  </arg>
   <include file="$(dirname)/_robotiq.py" />
 </launch>

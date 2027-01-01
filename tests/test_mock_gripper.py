@@ -1,6 +1,7 @@
-"""Exercise both Robotiq Action types strictly against GenericSystem."""
+"""Exercise the Robotiq Parallel Action on GenericSystem and inspect serial configuration offline."""
 
 import os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import runpy
 import signal
@@ -9,10 +10,9 @@ import time
 
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
-from control_msgs.action import GripperCommand, ParallelGripperCommand
+from control_msgs.action import ParallelGripperCommand
 from control_msgs.msg import DynamicJointState
 from controller_manager_msgs.srv import ListControllers
-from launch import LaunchContext
 import pytest
 import rclpy
 from rclpy.action import ActionClient
@@ -37,7 +37,7 @@ def until(node, condition, timeout=4):
         rclpy.spin_once(node, timeout_sec=0.1)
 
 
-def check_active(node, namespace, parallel):
+def check_active(node, namespace):
     client = node.create_client(ListControllers, namespace + '/controller_manager/list_controllers')
     assert client.wait_for_service(timeout_sec=10)
     deadline = time.monotonic() + 10
@@ -51,35 +51,23 @@ def check_active(node, namespace, parallel):
         time.sleep(0.1)
 
     gripper = next(c for c in controllers if c.name == CONTROLLER)
-    plugin = 'position_controllers'
-    if parallel:
-        share = Path(get_package_share_directory('robotiq_description'))
-        plugin = (
-            'robotiq_controllers' if (share / 'config/robotiq_controllers.humble.yaml').is_file()
-            else 'parallel_gripper_action_controller'
-        )
-    assert gripper.type == plugin + '/GripperActionController'
-    interfaces = ['position'] + (LIMITS if parallel else [])
+    assert gripper.type == 'robotiq_controllers/GripperActionController'
+    interfaces = ['position', *LIMITS]
     assert sorted(gripper.claimed_interfaces) == sorted(f'{JOINT}/{i}' for i in interfaces)
     print(gripper.type, gripper.claimed_interfaces)
 
 
 def exercise(node, namespace, mode):
-    parallel = mode != 'legacy'
-    check_active(node, namespace, parallel)
-    action = ParallelGripperCommand if parallel else GripperCommand
-    client = ActionClient(node, action, namespace + '/' + CONTROLLER + '/gripper_cmd')
+    check_active(node, namespace)
+    client = ActionClient(node, ParallelGripperCommand, namespace + '/' + CONTROLLER + '/gripper_cmd')
     assert client.wait_for_server(timeout_sec=4)
 
     def send(position, speed=None, force=None):
-        goal = action.Goal()
-        if parallel:
-            goal.command.name = [JOINT]
-            goal.command.position = [position]
-            goal.command.velocity = [] if speed is None else [speed]
-            goal.command.effort = [] if force is None else [force]
-        else:
-            goal.command.position = position
+        goal = ParallelGripperCommand.Goal()
+        goal.command.name = [JOINT]
+        goal.command.position = [position]
+        goal.command.velocity = [] if speed is None else [speed]
+        goal.command.effort = [] if force is None else [force]
         handle = wait(node, client.send_goal_async(goal))
         assert handle.accepted
         return handle
@@ -110,23 +98,17 @@ def exercise(node, namespace, mode):
         interfaces = msg.interface_values[msg.joint_names.index(JOINT)]
         values.update(zip(interfaces.interface_names, interfaces.values))
 
-    if parallel:
-        node.create_subscription(
-            DynamicJointState, namespace + '/dynamic_joint_states', observe,
-            qos_profile_sensor_data,
-        )
-    cases = [(0.4, None, None), (0.0, None, None)]
-    if parallel:
-        cases = [(0.4, 0.08, 60.0), (0.4, 0.04, 60.0), (0.4, 0.04, 30.0)] + cases
+    node.create_subscription(
+        DynamicJointState, namespace + '/dynamic_joint_states', observe,
+        qos_profile_sensor_data,
+    )
+    cases = [(0.4, 0.08, 60.0), (0.4, 0.04, 60.0), (0.4, 0.04, 30.0),
+             (0.4, None, None), (0.0, None, None)]
     for position, speed, force in cases:
         response = wait(node, send(position, speed, force).get_result_async())
         result = response.result
         assert response.status == GoalStatus.STATUS_SUCCEEDED
         assert result.reached_goal and not result.stalled
-        if not parallel:
-            assert result.position == pytest.approx(position)
-            print('legacy reached', result.position)
-            continue
         assert list(result.state.position) == pytest.approx([position])
         # Check actual mock hardware echoes, independently of the Action result.
         expected = [
@@ -137,32 +119,40 @@ def exercise(node, namespace, mode):
         print('reached, observed', [values[k] for k in ['position', *LIMITS]],
               'result effort', list(result.state.effort))
 
-    if parallel:
-        # Characterize raw Action validation separately from driver clamping.
-        # These probes must stay in the disconnected GenericSystem test.
-        for speed, force in [(-0.1, 236.0), (float('inf'), float('nan'))]:
-            goal = action.Goal()
-            goal.command.name = [JOINT]
-            goal.command.position = [0.0]
-            goal.command.velocity = [speed]
-            goal.command.effort = [force]
-            handle = wait(node, client.send_goal_async(goal))
-            print('invalid limits', speed, force, 'accepted', handle.accepted)
-            if handle.accepted:
-                wait(node, handle.get_result_async())
+    # Invalid-limit probes stay in the disconnected GenericSystem test.
+    for speed, force in [(-0.1, 236.0), (float('inf'), float('nan'))]:
+        goal = ParallelGripperCommand.Goal()
+        goal.command.name = [JOINT]
+        goal.command.position = [0.0]
+        goal.command.velocity = [speed]
+        goal.command.effort = [force]
+        handle = wait(node, client.send_goal_async(goal))
+        print('invalid limits', speed, force, 'accepted', handle.accepted)
+        if handle.accepted:
+            wait(node, handle.get_result_async())
 
 
-def test_parallel_requires_mock():
-    # Evaluate only the launch guard. No launch service or child process runs.
+def test_serial_config(monkeypatch):
+    # Render only. No node starts and no serial device is opened.
     directory = Path(get_package_share_directory('compliant_controllers_tools')) / 'launch'
-    setup = runpy.run_path(str(directory / '_robotiq.py'))['setup']
-    context = LaunchContext()
-    context.launch_configurations.update(namespace='robotiq', hardware='real', parallel='true')
-    with pytest.raises(ValueError, match='requires hardware:=mock'):
-        setup(context)
+    configure = runpy.run_path(str(directory / '_robotiq.py'))['gripper_config']
+    namespace = '/fr3/robotiq'
+    xml, params = configure(namespace, 'unused', mock=False)
+    hardware = ET.fromstring(xml).find('./ros2_control/hardware')
+    assert hardware.findtext('plugin') == 'robotiq_driver/RobotiqGripperHardwareInterface'
+    assert hardware.findtext("param[@name='COM_port']") == 'unused'
+    controller = params[namespace + '/' + CONTROLLER]['ros__parameters']
+    assert controller['use_object_status'] and controller['allow_stalling']
+
+    manager = params[namespace + '/controller_manager']['ros__parameters']
+    for plugin in ('position_controllers', 'parallel_gripper_action_controller'):
+        manager[CONTROLLER]['type'] = plugin + '/GripperActionController'
+        monkeypatch.setattr('yaml.safe_load', lambda _: {'controller_manager': {'ros__parameters': manager}})
+        with pytest.raises(ValueError, match='official Robotiq'):
+            configure(namespace, 'unused', mock=False)
 
 
-@pytest.mark.parametrize('mode', ['legacy', 'parallel', 'frozen'])
+@pytest.mark.parametrize('mode', ['parallel', 'frozen'])
 def test_mock_gripper(tmp_path, monkeypatch, mode):
     monkeypatch.setenv('ROS_LOCALHOST_ONLY', '1')
     monkeypatch.setenv('ROS_DOMAIN_ID', '186')
@@ -173,8 +163,6 @@ def test_mock_gripper(tmp_path, monkeypatch, mode):
     if mode == 'frozen':
         args = [str(Path(__file__).with_name('frozen_gripper.launch.py')), 'com_port:=unused']
     args += ['hardware:=mock', 'namespace:=' + namespace]
-    if mode != 'legacy':
-        args.append('parallel:=true')
     logfile = tmp_path / 'mock.log'
     with logfile.open('w') as log:
         process = subprocess.Popen(
