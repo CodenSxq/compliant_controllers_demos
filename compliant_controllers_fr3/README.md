@@ -81,7 +81,7 @@ driver. Add `exclude_drivers:=d405` to skip the camera and its mount TF here.
 Use comma-separated driver names for multiple exclusions. The default is
 empty. An explicitly selected `driver` cannot also be excluded.
 
-KWR75B defaults to continuous streaming. For polling, set
+KWR75B defaults to continuous streaming (`0x48`). For polling (`0x49`), set
 `sensor_acquisition_mode:=polling` and optionally `sensor_polling_rate_hz:=200`
 (1–1000 Hz, default 200). The rate alone does not switch modes.
 
